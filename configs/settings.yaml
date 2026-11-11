@@ -1,0 +1,59 @@
+# ScholarRAG System Configuration
+app:
+  name: "ScholarRAG"
+  version: "0.1.0"
+  env: "development"
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  log_dir: "logs"
+  log_file: "logs/scholar_rag.log"
+
+arxiv:
+  categories:
+    - "cs.LG"
+    - "cs.CL"
+  default_limit: 2000
+  pilot_limit: 30
+  batch_page_size: 50
+  request_delay_seconds: 3.0
+  max_retries: 5
+  backoff_factor: 2.0
+  metadata_path: "data/metadata/papers_metadata.jsonl"
+  checkpoint_path: "data/metadata/download_checkpoint.json"
+
+storage:
+  raw_pdf_dir: "data/raw"
+  processed_dir: "data/processed"
+  metadata_dir: "data/metadata"
+  qdrant_path: "storage/qdrant"
+  collection_name: "scholar_papers"
+
+embedding:
+  model_name: "BAAI/bge-base-en-v1.5"
+  dimension: 768
+  batch_size: 32
+  normalize_embeddings: true
+  device: "cpu"
+  query_instruction: ""  # Optional BGE instruction: "Represent this sentence for searching relevant passages: " (default empty baseline)
+
+chunking:
+  chunk_size: 512
+  chunk_overlap: 64
+  min_chunk_length: 50
+
+retrieval:
+  top_k: 5
+  similarity_threshold: 0.0
+  exclude_sections:
+    - "References"
+
+llm:
+  provider: "ollama"
+  base_url: "http://localhost:11434"
+  model: "qwen2.5:3b"
+  temperature: 0.1
+  max_tokens: 512
+  timeout_seconds: 180
+

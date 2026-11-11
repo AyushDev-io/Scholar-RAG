@@ -1,0 +1,13 @@
+# ScholarRAG - Core Dependencies
+arxiv>=2.1.0
+pymupdf>=1.23.0
+sentence-transformers>=2.6.0
+qdrant-client>=1.8.0
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+pyyaml>=6.0
+tqdm>=4.66.0
+requests>=2.31.0
+pytest>=8.0.0
+pytest-mock>=3.12.0
+
