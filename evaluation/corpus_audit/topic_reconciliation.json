@@ -1,0 +1,248 @@
+{
+  "title": "ScholarRAG Reconciled Topic Taxonomy (Phase 2C)",
+  "description": "Reconciliation of Phase 2A 10-cluster audit with Phase 2B 75-question dataset, establishing unambiguous paper-to-cluster mappings and traceable question distribution.",
+  "total_questions": 75,
+  "reconciled_question_count": 75,
+  "unique_question_check": true,
+  "num_reconciled_clusters": 11,
+  "clusters": {
+    "C01_PEFT_ADAPTATION": {
+      "cluster_name": "PEFT & Parameter-Efficient Model Adaptation",
+      "scope": "Low-rank adaptation (LoRA), adapter merging, margin bounds, catastrophic forgetting prevention.",
+      "primary_papers": [
+        "2611.14397"
+      ],
+      "paper_titles": [
+        "MaLoRA: Margin-based Low-Rank Adaptation..."
+      ],
+      "assigned_questions": [
+        "F001",
+        "M002",
+        "U019"
+      ]
+    },
+    "C02_SPECULATIVE_DECODING": {
+      "cluster_name": "Speculative Decoding & Efficient LLM Inference",
+      "scope": "Draft model training objectives, REAL loss, prefix acceptance rate, covariance bias, KV-cache acceleration.",
+      "primary_papers": [
+        "2611.14399"
+      ],
+      "paper_titles": [
+        "Optimizing Draft Models with REAL Loss..."
+      ],
+      "assigned_questions": [
+        "F002",
+        "M001",
+        "U001",
+        "U004",
+        "U006",
+        "U011"
+      ]
+    },
+    "C03_TEXT_TO_SQL_RETRIEVAL": {
+      "cluster_name": "Text-to-SQL & Database Table Schema Retrieval",
+      "scope": "Cross-database table selection, frozen retrievers, LightGBM rankers, Spider & BIRD benchmarks.",
+      "primary_papers": [
+        "2611.14477"
+      ],
+      "paper_titles": [
+        "FERN: Fast and Effective Retrieval for Natural Language to SQL..."
+      ],
+      "assigned_questions": [
+        "F016",
+        "M003",
+        "U012",
+        "U015"
+      ]
+    },
+    "C04_VISION_LANGUAGE_TOKEN_PRUNING": {
+      "cluster_name": "Computer Vision & Vision-Language Token Pruning",
+      "scope": "High-resolution VQA token reduction, complementary cropping, patch compression, C2-Routing, 4D Gaussian/DiT geometry.",
+      "primary_papers": [
+        "2611.14440",
+        "2611.14469",
+        "2611.14516"
+      ],
+      "paper_titles": [
+        "4D Scene Generation...",
+        "C2-Routing...",
+        "TorchCurves..."
+      ],
+      "assigned_questions": [
+        "F010",
+        "F015",
+        "F028",
+        "M004",
+        "M019",
+        "M020",
+        "U002",
+        "U009",
+        "U020",
+        "U024",
+        "U025"
+      ]
+    },
+    "C05_NLP_TOKENIZATION": {
+      "cluster_name": "NLP Tokenization & Script Encodings",
+      "scope": "UTF-8 variable-length byte bias, cross-lingual fairness, character-level hybrid tokenizers, low-resource scripts.",
+      "primary_papers": [
+        "2611.14459"
+      ],
+      "paper_titles": [
+        "Evaluating Text Encodings for Language Modeling..."
+      ],
+      "assigned_questions": [
+        "F011",
+        "M005",
+        "U003"
+      ]
+    },
+    "C06_RAG_AGENT_EVALUATION": {
+      "cluster_name": "RAG, Agent Evaluation & Hallucination Benchmarks",
+      "scope": "Enterprise agent automation, SOP distillation, translation evaluation (Pterodactyl), failure detection, verification scaffolding.",
+      "primary_papers": [
+        "2611.14480",
+        "2611.14492",
+        "2611.14493",
+        "2611.14505"
+      ],
+      "paper_titles": [
+        "Pterodactyl...",
+        "ReTrace...",
+        "Enterprise Agent Evaluation...",
+        "Benchmarking Hallucination..."
+      ],
+      "assigned_questions": [
+        "F017",
+        "F020",
+        "F021",
+        "F023",
+        "M006",
+        "M014",
+        "M016"
+      ]
+    },
+    "C07_REINFORCEMENT_LEARNING": {
+      "cluster_name": "Reinforcement Learning & Post-Training Policy Optimization",
+      "scope": "Policy collapse, response coverage preservation, verifiable rewards (RLVR), curriculum generation (AutoScaffold), robotics exploration.",
+      "primary_papers": [
+        "2611.14432",
+        "2611.14467",
+        "2611.14515"
+      ],
+      "paper_titles": [
+        "BEHAVIOR Manipulation...",
+        "Coverage Collapse in Policy Optimization...",
+        "AutoScaffold for RLVR..."
+      ],
+      "assigned_questions": [
+        "F009",
+        "F014",
+        "F027",
+        "M007",
+        "U013"
+      ]
+    },
+    "C08_SCIENTIFIC_DISCOVERY_LLMS": {
+      "cluster_name": "LLMs for Scientific Ideation & Molecular Benchmarking",
+      "scope": "Contrastive hypothesis discovery, protein-ligand docking rankers (Pyrite), biological connectome wiring, TabPFN energetic materials.",
+      "primary_papers": [
+        "2611.14462",
+        "2611.14504",
+        "2611.14508",
+        "2611.14511",
+        "2611.14514"
+      ],
+      "paper_titles": [
+        "TabPFN Energetic...",
+        "Scientific Explanation Discovery...",
+        "Connectome Models...",
+        "Pyrite...",
+        "Contrastive Discovery..."
+      ],
+      "assigned_questions": [
+        "F012",
+        "F022",
+        "F024",
+        "F025",
+        "F026",
+        "M015",
+        "M017",
+        "M018",
+        "U016",
+        "U018",
+        "U022"
+      ]
+    },
+    "C09_AUDIO_SPEECH_PROCESSING": {
+      "cluster_name": "Audio & Streaming Speech Recognition",
+      "scope": "Streaming ASR models (Earlybird 29M), word latency, audio music disentanglement, acoustic representations.",
+      "primary_papers": [
+        "2611.14415",
+        "2611.14421"
+      ],
+      "paper_titles": [
+        "MERT Disentanglement...",
+        "Earlybird 29M Streaming ASR..."
+      ],
+      "assigned_questions": [
+        "F005",
+        "F006",
+        "M009",
+        "M010",
+        "U010",
+        "U014"
+      ]
+    },
+    "C10_TIME_SERIES_APPLIED_ML": {
+      "cluster_name": "Time-Series Foundation Models & Applied Predictive Modeling",
+      "scope": "Sampling frequency robustness, monsoon precipitation thermodynamics, reaction-diffusion SIS epidemics, tabular foundation models.",
+      "primary_papers": [
+        "2611.14401",
+        "2611.14407",
+        "2611.14413",
+        "2611.14424",
+        "2611.14425",
+        "2611.14463",
+        "2611.14468",
+        "2611.14483",
+        "2611.14491"
+      ],
+      "paper_titles": [
+        "Monsoon Thermodynamics...",
+        "Reaction Diffusion SIS...",
+        "Time-Series SF Robustness...",
+        "Tabular Foundation Models..."
+      ],
+      "assigned_questions": [
+        "F003",
+        "F004",
+        "F007",
+        "F008",
+        "F013",
+        "F018",
+        "F019",
+        "F029",
+        "F030",
+        "M008",
+        "M011",
+        "M012",
+        "M013",
+        "U017",
+        "U023"
+      ]
+    },
+    "EXTERNAL_DISTRACTORS": {
+      "cluster_name": "Out-of-Corpus Domain Distractors",
+      "scope": "Theoretical domains completely unrepresented in the 30-paper corpus, designed strictly for abstention testing.",
+      "primary_papers": [],
+      "paper_titles": [],
+      "assigned_questions": [
+        "U005",
+        "U007",
+        "U008",
+        "U021"
+      ]
+    }
+  }
+}

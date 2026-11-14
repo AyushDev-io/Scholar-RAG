@@ -1,0 +1,252 @@
+[
+  {
+    "qid": "U001",
+    "topic": "Optimization & Machine Learning Theory",
+    "question": "What SRAM tiling optimizations does FlashAttention-3 implement to maximize tensor core utilization on Hopper GPUs?",
+    "expected_answer": null,
+    "missing_information": "No paper in the 30-paper corpus discusses FlashAttention-3, GPU SRAM tiling, or Hopper tensor core assembly.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (hardware_absent).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U002",
+    "topic": "Computer Vision & Generative Diffusion Models",
+    "question": "How does Direct Preference Optimization (DPO) improve 3D volumetric segmentation in brain MRI scans?",
+    "expected_answer": null,
+    "missing_information": "While policy optimization is discussed for LLM post-training (2611.14467), DPO applied to 3D medical MRI segmentation is completely absent.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (domain_absent).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U003",
+    "topic": "NLP Tokenization & Script Encodings",
+    "question": "What Byte-Pair Encoding (BPE) merge rules are used in Llama-3 for tokenizing Arabic text?",
+    "expected_answer": null,
+    "missing_information": "Paper 2611.14459 evaluates UTF-8 and Aether encoding for Indic and Southeast Asian scripts; Arabic BPE merge tables are completely absent.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (script_absent).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U004",
+    "topic": "Audio & Multimodal Foundation Models",
+    "question": "How is speculative decoding implemented for real-time speech synthesis in Tacotron-2?",
+    "expected_answer": null,
+    "missing_information": "Paper 2611.14399 analyzes speculative decoding for autoregressive LLMs (REAL Loss), and 2611.14421 studies ASR speech recognition; Tacotron-2 speculative speech synthesis is absent.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (model_absent).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U005",
+    "topic": "Quantum Machine Learning",
+    "question": "What quantum circuit ansatz is optimal for parameterized quantum neural networks on noisy intermediate-scale quantum (NISQ) devices?",
+    "expected_answer": null,
+    "missing_information": "Quantum machine learning and NISQ quantum circuit ansatzes are completely absent from the 30 ingested papers.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (topic_absent).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U006",
+    "topic": "LLM Inference Acceleration & Speculative Decoding",
+    "question": "How does the DeepSeek-V2 Multi-Head Latent Attention (MLA) architecture compress KV-cache in distributed inference clusters?",
+    "expected_answer": null,
+    "missing_information": "No paper in the corpus investigates DeepSeek-V2, MLA, or distributed KV-cache compression.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (architecture_absent).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U007",
+    "topic": "Federated Learning & Privacy-Preserving ML",
+    "question": "What are the convergence guarantees of Federated Adam (FedAdam) under non-IID client gradient variance?",
+    "expected_answer": null,
+    "missing_information": "Federated learning algorithms (FedAdam, FedAvg) and non-IID client convergence proofs are absent from the corpus.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (topic_absent).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U008",
+    "topic": "Graph Neural Networks & Relational Learning",
+    "question": "How does Graph Convolutional Network (GCN) layer stacking cause over-smoothing on heterophilic citation networks?",
+    "expected_answer": null,
+    "missing_information": "Graph neural networks and over-smoothing theorems on heterophilic networks are completely absent from the corpus.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (topic_absent).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U009",
+    "topic": "Computer Vision & Generative Diffusion Models",
+    "question": "What is the mathematical formulation of the guidance scale parameter in Stable Diffusion 3 DiT architectures?",
+    "expected_answer": null,
+    "missing_information": "While 4D visual geometry is studied (2611.14440), Stable Diffusion 3 Diffusion Transformer (DiT) guidance scale equations are absent.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (architecture_absent).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U010",
+    "topic": "Audio & Multimodal Foundation Models",
+    "question": "What loss function is used in Whisper-large-v3 to align multilingual speech transcription timestamps?",
+    "expected_answer": null,
+    "missing_information": "Paper 2611.14421 introduces Earlybird 29M for streaming ASR; Whisper-large-v3 timestamp alignment loss is absent.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (model_absent).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U011",
+    "topic": "LLM Inference Acceleration & Speculative Decoding",
+    "question": "What tree-attention masking pattern is used in the SpecDec+ draft generation algorithm cited in REAL loss?",
+    "expected_answer": null,
+    "missing_information": "SpecDec+ is cited in paper 2611.14399 as prior work, but its specific tree-attention draft masking algorithm is neither provided nor explained in the text.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (superficial_citation).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U012",
+    "topic": "Text-to-SQL & Schema / Table Retrieval",
+    "question": "What exact histogram binning hyperparameters and feature split thresholds did LightGBM use in the FERN table retrieval pipeline?",
+    "expected_answer": null,
+    "missing_information": "Paper 2611.14477 states LightGBM rankers were trained on candidate features, but specific tree depth, binning thresholds, and hyperparameter tables are omitted.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (superficial_mention).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U013",
+    "topic": "Reinforcement Learning & Policy Optimization",
+    "question": "How are the intermediate sub-goal verifier weights updated during AutoScaffold curriculum generation?",
+    "expected_answer": null,
+    "missing_information": "Paper 2611.14515 introduces AutoScaffold for RLVR, but the internal mathematical update rule for the sub-goal generator model weights is not detailed.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (unexplained_mechanism).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U014",
+    "topic": "Audio & Multimodal Foundation Models",
+    "question": "What is the exact mathematical formulation of the MERT audio model's frame-level acoustic loss cited in the music disentanglement study?",
+    "expected_answer": null,
+    "missing_information": "Paper 2611.14415 uses MERT embeddings as frozen inputs for post-hoc disentanglement, but MERT's pre-training loss formulation is not detailed in the paper.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (superficial_citation).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U015",
+    "topic": "Text-to-SQL & Schema / Table Retrieval",
+    "question": "What specific prompt templates were used by Claude 3.5 Sonnet to select tables in the RASL baseline referenced in FERN?",
+    "expected_answer": null,
+    "missing_information": "Paper 2611.14477 cites RASL (Eben et al., 2025) and its token costs, but the proprietary prompt templates sent to Claude 3.5 Sonnet are not included.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (external_reference).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U016",
+    "topic": "General Machine Learning & NLP Applications",
+    "question": "What numerical learning rate and weight decay values were used to fine-tune the TabPFN foundation model on impact sensitivity data?",
+    "expected_answer": null,
+    "missing_information": "Paper 2611.14462 applies TabPFN zero-shot to energetic materials, but zero-shot models require no fine-tuning optimization hyperparameters; training parameters are absent.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (unexplained_hyperparameter).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U017",
+    "topic": "General Machine Learning & NLP Applications",
+    "question": "What specific differential equation solver algorithm was used to compute the SIS epidemic threshold curves in paper 2611.14468?",
+    "expected_answer": null,
+    "missing_information": "Paper 2611.14468 formulates the reaction-diffusion PDE, but the exact internal software solver routine and step-size parameters are not detailed in the extracted chunks.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (unexplained_implementation).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U018",
+    "topic": "LLMs for Scientific Ideation & Explanation Discovery",
+    "question": "What exact prompt instructions were given to the LLM agent to score protein-ligand docking poses in the Pyrite benchmark?",
+    "expected_answer": null,
+    "missing_information": "Paper 2611.14511 introduces the Pyrite benchmark, but full system prompts and few-shot examples for the agent rankers are not contained in the text.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (unexplained_prompt).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U019",
+    "topic": "Parameter-Efficient Fine-Tuning (PEFT) & LoRA",
+    "question": "What convergence threshold was used to stop coordinate descent in the MaLoRA adapter merging optimization?",
+    "expected_answer": null,
+    "missing_information": "Paper 2611.14397 presents theoretical margin bounds for adapter merging, but empirical stopping thresholds for coordinate descent are not specified.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (unexplained_threshold).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U020",
+    "topic": "Computer Vision & Generative Diffusion Models",
+    "question": "What loss weighting coefficient was assigned to the patch compression loss versus the classification loss in C2-Routing?",
+    "expected_answer": null,
+    "missing_information": "Paper 2611.14469 describes complementary cropping and token compression, but specific multi-task loss balance coefficients are not detailed in the chunks.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (unexplained_coefficient).",
+    "difficulty": "hard"
+  },
+  {
+    "qid": "U021",
+    "topic": "Cross-Domain Distractor",
+    "question": "How does MaLoRA's margin perspective improve speculative decoding acceptance lengths when training draft models with REAL loss?",
+    "expected_answer": null,
+    "missing_information": "Conflates two unrelated papers: MaLoRA (2611.14397, PEFT catastrophic forgetting) and REAL loss (2611.14399, speculative decoding). No relationship exists.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (false_conflation).",
+    "difficulty": "medium"
+  },
+  {
+    "qid": "U022",
+    "topic": "Cross-Domain Distractor",
+    "question": "What speedup does Earlybird's 29M streaming ASR model achieve when ranking protein-ligand poses in the Pyrite benchmark?",
+    "expected_answer": null,
+    "missing_information": "Conflates speech recognition (2611.14421) with molecular ligand docking (2611.14511). No intersection exists in the corpus.",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (false_conflation).",
+    "difficulty": "medium"
+  },
+  {
+    "qid": "U023",
+    "topic": "Cross-Domain Distractor",
+    "question": "How does the OmniGibson simulator from the BEHAVIOR challenge simulate South Asian monsoon tropospheric precipitation?",
+    "expected_answer": null,
+    "missing_information": "Conflates robotics household manipulation (2611.14432) with atmospheric monsoon thermodynamics (2611.14401).",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (false_conflation).",
+    "difficulty": "medium"
+  },
+  {
+    "qid": "U024",
+    "topic": "Cross-Domain Distractor",
+    "question": "How does C2-Routing visual token cropping accelerate SQL query execution in the FERN table retrieval pipeline?",
+    "expected_answer": null,
+    "missing_information": "Conflates vision-language token pruning (2611.14469) with database table schema ranking for text-to-SQL (2611.14477).",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (false_conflation).",
+    "difficulty": "medium"
+  },
+  {
+    "qid": "U025",
+    "topic": "Cross-Domain Distractor",
+    "question": "How does TorchCurves differentiable parametric curve fitting optimize policy post-training reference resets in language models?",
+    "expected_answer": null,
+    "missing_information": "Conflates geometric curve fitting (2611.14516) with reinforcement learning policy collapse (2611.14467).",
+    "closest_related_passages": [],
+    "corpus_search_notes": "Verified absent or insufficiently explained across all 30 parsed documents (false_conflation).",
+    "difficulty": "medium"
+  }
+]

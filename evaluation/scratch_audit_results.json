@@ -1,0 +1,1747 @@
+{
+  "factual": [
+    {
+      "qid": "F001",
+      "question": "What is Low-Rank Adaptation (LoRA) and what efficiency benefits does it offer for large neural networks?",
+      "expected_answer": "LoRA is a parameter-efficient fine-tuning method for large neural networks that achieves strong task adaptation with minimal trainable parameters and low optimization cost.",
+      "paper_id": "2611.14397",
+      "chunk_id": "2611.14397#c1_be58ee527444f3a2",
+      "section": "Abstract",
+      "quote": "low - rank adaptation ( lora ) is the de facto method for parameter - efficient finetuning",
+      "evidence_contained": true,
+      "word_overlap": 0.35,
+      "difficulty": "easy",
+      "topic": "Parameter-Efficient Fine-Tuning (PEFT) & LoRA"
+    },
+    {
+      "qid": "F002",
+      "question": "How does speculative decoding accelerate LLM inference during generation?",
+      "expected_answer": "Speculative decoding accelerates LLM inference by having a smaller draft model propose multiple tokens that the larger target model verifies in a single forward pass.",
+      "paper_id": "2611.14399",
+      "chunk_id": "2611.14399#c1_8eb9f1ba1a347d9e",
+      "section": "Abstract",
+      "quote": "speculative decoding accelerates llm inference by having a draft model propose multiple tokens",
+      "evidence_contained": true,
+      "word_overlap": 0.5789473684210527,
+      "difficulty": "easy",
+      "topic": "LLM Inference Acceleration & Speculative Decoding"
+    },
+    {
+      "qid": "F003",
+      "question": "Why are concept-based explanations considered important for autonomous neural systems?",
+      "expected_answer": "Concept-based explanations are important for the development, certification, and adoption of autonomous systems by making model reasoning interpretable.",
+      "paper_id": "2611.14407",
+      "chunk_id": "2611.14407#c1_fc0fd6a87b0add08",
+      "section": "Abstract",
+      "quote": "concept - based explanations in neural models are important for the development, certification, and adoption of autonomous systems",
+      "evidence_contained": true,
+      "word_overlap": 0.7692307692307693,
+      "difficulty": "easy",
+      "topic": "General Machine Learning & NLP Applications"
+    },
+    {
+      "qid": "F004",
+      "question": "How can local language models save memory according to the study on inference budgets?",
+      "expected_answer": "Local language models can save memory by storing weights in fewer bits through quantization.",
+      "paper_id": "2611.14413",
+      "chunk_id": "2611.14413#c1_b202046c4419f5e9",
+      "section": "Abstract",
+      "quote": "local language models can save memory by storing weights in fewer bits",
+      "evidence_contained": true,
+      "word_overlap": 0.8181818181818182,
+      "difficulty": "easy",
+      "topic": "General Machine Learning & NLP Applications"
+    },
+    {
+      "qid": "F005",
+      "question": "Which audio foundation models are noted for capturing general musical similarity in the post-hoc disentanglement study?",
+      "expected_answer": "CLAP, MuQ, and MERT are noted as audio foundation models that excel at capturing general musical similarity.",
+      "paper_id": "2611.14415",
+      "chunk_id": "2611.14415#c1_6b259e36fd70cbdd",
+      "section": "Abstract",
+      "quote": "audio foundation models like clap, muq, and mert excel at capturing general musical similarity",
+      "evidence_contained": true,
+      "word_overlap": 0.8333333333333334,
+      "difficulty": "easy",
+      "topic": "Audio & Multimodal Foundation Models"
+    },
+    {
+      "qid": "F006",
+      "question": "What is the typical output latency for streaming speech recognizers when a speaker finishes a word?",
+      "expected_answer": "Streaming speech recognizers typically output a word 90 to 400 ms after the speaker has finished it.",
+      "paper_id": "2611.14421",
+      "chunk_id": "2611.14421#c1_66491bb334a92fb6",
+      "section": "Abstract",
+      "quote": "streaming speech recognizers output a word only after the speaker has finished it, typically 90 \u2013 400 ms later",
+      "evidence_contained": true,
+      "word_overlap": 1.0,
+      "difficulty": "easy",
+      "topic": "Audio & Multimodal Foundation Models"
+    },
+    {
+      "qid": "F007",
+      "question": "What are Neural Processes (NPs) characterized as in meta-learning?",
+      "expected_answer": "Neural Processes are flexible meta-learning models capable of uncertainty quantification across diverse applications.",
+      "paper_id": "2611.14424",
+      "chunk_id": "2611.14424#c1_4cc636cbaba7c4f7",
+      "section": "Abstract",
+      "quote": "neural processes ( nps ) are flexible meta - learning models capable of uncertainty quantification",
+      "evidence_contained": true,
+      "word_overlap": 0.75,
+      "difficulty": "easy",
+      "topic": "General Machine Learning & NLP Applications"
+    },
+    {
+      "qid": "F008",
+      "question": "What challenge arises when deploying time-series foundation models (TSFMs) in sensor data applications?",
+      "expected_answer": "Sampling frequency (SF) varies across sensors and devices, which challenges models trained on fixed frequencies.",
+      "paper_id": "2611.14425",
+      "chunk_id": "2611.14425#c1_e67f78d57478dbe9",
+      "section": "Abstract",
+      "quote": "time - series foundation models ( tsfms ) are increasingly used in sensor applications, where sampling frequency ( sf ) varies",
+      "evidence_contained": true,
+      "word_overlap": 0.3333333333333333,
+      "difficulty": "easy",
+      "topic": "General Machine Learning & NLP Applications"
+    },
+    {
+      "qid": "F009",
+      "question": "What simulation environment and task count were used in the 2026 BEHAVIOR Challenge?",
+      "expected_answer": "The 2026 BEHAVIOR Challenge consisted of 100 long-horizon household tasks in the OmniGibson simulator.",
+      "paper_id": "2611.14432",
+      "chunk_id": "2611.14432#c1_b855e46c3336e975",
+      "section": "Abstract",
+      "quote": "100 long - horizon household tasks in the omnigibson simulator",
+      "evidence_contained": true,
+      "word_overlap": 0.6,
+      "difficulty": "easy",
+      "topic": "Reinforcement Learning & Policy Optimization"
+    },
+    {
+      "qid": "F010",
+      "question": "What three elements must models jointly capture to understand 4D dynamic scenes according to the UGG paper?",
+      "expected_answer": "Models must jointly capture scene geometry, appearance, and dynamics.",
+      "paper_id": "2611.14440",
+      "chunk_id": "2611.14440#c1_0ea073ae56825e3c",
+      "section": "Abstract",
+      "quote": "understanding 4d scenes is a core challenge in visual intelligence, requiring models to jointly capture scene geometry, appearance, and dynamics",
+      "evidence_contained": true,
+      "word_overlap": 0.875,
+      "difficulty": "easy",
+      "topic": "Computer Vision & Generative Diffusion Models"
+    },
+    {
+      "qid": "F011",
+      "question": "Why does UTF-8 introduce cross-lingual inequities in language models according to the study on text encodings?",
+      "expected_answer": "UTF-8 introduces cross-lingual inequities due to its variable-length byte design, requiring more bytes for non-Latin scripts.",
+      "paper_id": "2611.14459",
+      "chunk_id": "2611.14459#c1_fa47d0c66b4a1eee",
+      "section": "Abstract",
+      "quote": "utf - 8 \u2019 s role as the de facto encoding standard in language models introduces cross - lingual inequities due to its variable - length design",
+      "evidence_contained": true,
+      "word_overlap": 0.5384615384615384,
+      "difficulty": "medium",
+      "topic": "NLP Tokenization & Script Encodings"
+    },
+    {
+      "qid": "F012",
+      "question": "Which foundation model is evaluated for predicting energetic material properties like impact sensitivity and decomposition energy?",
+      "expected_answer": "TabPFN, a tabular foundation model, is used to predict impact sensitivity and decomposition energy of energetic materials.",
+      "paper_id": "2611.14462",
+      "chunk_id": "2611.14462#c1_7f42663b9ddd5929",
+      "section": "Abstract",
+      "quote": "we use tabpfn, a recently developed tabular foundation model, to predict three properties of energetic materials : impact sensitivity, decomposition temperature",
+      "evidence_contained": true,
+      "word_overlap": 0.8333333333333334,
+      "difficulty": "easy",
+      "topic": "General Machine Learning & NLP Applications"
+    },
+    {
+      "qid": "F013",
+      "question": "How does cross-validation estimate predictive performance?",
+      "expected_answer": "Cross-validation estimates predictive performance by repeatedly splitting data into training and validation sets, fitting the model on the training set, and evaluating on the validation set.",
+      "paper_id": "2611.14463",
+      "chunk_id": "2611.14463#c1_633a3495d70534c2",
+      "section": "Abstract",
+      "quote": "cross - validation estimates predictive performance by repeatedly splitting the data into training and validation sets",
+      "evidence_contained": true,
+      "word_overlap": 0.8235294117647058,
+      "difficulty": "easy",
+      "topic": "General Machine Learning & NLP Applications"
+    },
+    {
+      "qid": "F014",
+      "question": "What role does policy optimization play in modern language model development according to the study on coverage collapse?",
+      "expected_answer": "Policy optimization is central to language model post-training (such as reinforcement learning from human feedback).",
+      "paper_id": "2611.14467",
+      "chunk_id": "2611.14467#c1_bad628963c009c2c",
+      "section": "Abstract",
+      "quote": "policy optimization plays a central role in language model post - training",
+      "evidence_contained": true,
+      "word_overlap": 0.5384615384615384,
+      "difficulty": "easy",
+      "topic": "Reinforcement Learning & Policy Optimization"
+    },
+    {
+      "qid": "F015",
+      "question": "What computational challenge motivates model-agnostic input routing in Visual Question Answering (VQA)?",
+      "expected_answer": "VQA imposes substantial computational overhead on vision-language models (VLMs), motivating input routing and compression.",
+      "paper_id": "2611.14469",
+      "chunk_id": "2611.14469#c1_16dcfe75b087c8be",
+      "section": "Abstract",
+      "quote": "visual question answering ( vqa ) imposes substantial computational overhead on vision - language models ( vlms )",
+      "evidence_contained": true,
+      "word_overlap": 0.6666666666666666,
+      "difficulty": "easy",
+      "topic": "Computer Vision & Generative Diffusion Models"
+    },
+    {
+      "qid": "F016",
+      "question": "Why is table retrieval or schema linking a prerequisite for generating faithful SQL queries over pooled database catalogs?",
+      "expected_answer": "A text-to-SQL system can write a faithful query only if it has the tables the query needs; missing tables cause incorrect queries, while excess tables consume generator context.",
+      "paper_id": "2611.14477",
+      "chunk_id": "2611.14477#c2_fe689e5b0ce37e9d",
+      "section": "Introduction",
+      "quote": "a text - to - sql system can write a faithful query only if it has the tables the query needs",
+      "evidence_contained": true,
+      "word_overlap": 0.55,
+      "difficulty": "medium",
+      "topic": "Text-to-SQL & Schema / Table Retrieval"
+    },
+    {
+      "qid": "F017",
+      "question": "What primary engineering goal drove the design of the Pterodactyl translation evaluation system?",
+      "expected_answer": "Pterodactyl was engineered to achieve competitive translation quality evaluation performance while drastically reducing computational footprint.",
+      "paper_id": "2611.14480",
+      "chunk_id": "2611.14480#c2_618ab1d8429d6498",
+      "section": "Abstract",
+      "quote": "our system, pterodactyl, was engineered specifically for subtasks 2 and 3, that is, segment - level quality score prediction and the det",
+      "evidence_contained": true,
+      "word_overlap": 0.23076923076923078,
+      "difficulty": "easy",
+      "topic": "RAG, Evaluation & Hallucination Mitigation"
+    },
+    {
+      "qid": "F018",
+      "question": "How does mechanistic interpretability shift the perspective on studying neural networks?",
+      "expected_answer": "It studies neural networks not merely as predictive systems, but as complex systems whose internal computations are themselves objects of scientific explanation.",
+      "paper_id": "2611.14483",
+      "chunk_id": "2611.14483#c1_707cbe36a945bc91",
+      "section": "Abstract",
+      "quote": "neural networks are increasingly studied not merely as predictive systems, but as complex systems whose internal computations are themselves",
+      "evidence_contained": true,
+      "word_overlap": 0.7333333333333333,
+      "difficulty": "medium",
+      "topic": "General Machine Learning & NLP Applications"
+    },
+    {
+      "qid": "F019",
+      "question": "What is the primary objective of the TimeSeek architecture for time series analytics?",
+      "expected_answer": "TimeSeek provides multi-task and multi-domain pretraining for generalized time series analytics across diverse application domains.",
+      "paper_id": "2611.14491",
+      "chunk_id": "2611.14491#c0_317f2c8fa8945858",
+      "section": "unknown",
+      "quote": "timeseek : multi - task and multi - domain pretraining for generalized time series analytics",
+      "evidence_contained": true,
+      "word_overlap": 0.6666666666666666,
+      "difficulty": "easy",
+      "topic": "General Machine Learning & NLP Applications"
+    },
+    {
+      "qid": "F020",
+      "question": "What repetitive operational pattern in business process automation motivates the ReTrace system?",
+      "expected_answer": "Business process automation runs the same Standard Operating Procedure (SOP) repeatedly on new incoming inputs.",
+      "paper_id": "2611.14492",
+      "chunk_id": "2611.14492#c1_efeb3520ad98d546",
+      "section": "Abstract",
+      "quote": "business process automation runs the same standard operating procedure ( sop ) again and again on new inputs",
+      "evidence_contained": true,
+      "word_overlap": 0.8181818181818182,
+      "difficulty": "easy",
+      "topic": "RAG, Evaluation & Hallucination Mitigation"
+    },
+    {
+      "qid": "F021",
+      "question": "Why do enterprise analytics agents require specialized evaluation frameworks?",
+      "expected_answer": "Deploying analytics agents in enterprise settings requires frameworks that can reliably detect failures across complex, multi-turn reasoning tasks.",
+      "paper_id": "2611.14493",
+      "chunk_id": "2611.14493#c1_fec87f4f4b7e6460",
+      "section": "Abstract",
+      "quote": "deploying llm - based analytics agents in enterprise settings requires evaluation frameworks that can reliably detect failures",
+      "evidence_contained": true,
+      "word_overlap": 0.6470588235294118,
+      "difficulty": "easy",
+      "topic": "RAG, Evaluation & Hallucination Mitigation"
+    },
+    {
+      "qid": "F022",
+      "question": "How are emergent capabilities defined in foundation models trained on large unlabeled corpora?",
+      "expected_answer": "Emergent capabilities are tasks and competencies that go beyond the explicit training objective.",
+      "paper_id": "2611.14504",
+      "chunk_id": "2611.14504#c1_091515191851afcb",
+      "section": "Abstract",
+      "quote": "foundation models trained on large unlabeled corpora develop emergent capabilities, tasks that go beyond the training objective",
+      "evidence_contained": true,
+      "word_overlap": 0.7777777777777778,
+      "difficulty": "easy",
+      "topic": "LLMs for Scientific Ideation & Explanation Discovery"
+    },
+    {
+      "qid": "F023",
+      "question": "What mechanism has emerged alongside test-time parametric learning for continual learning according to Continual-ARC?",
+      "expected_answer": "Agent harnesses have emerged as a promising mechanism for continual learning.",
+      "paper_id": "2611.14505",
+      "chunk_id": "2611.14505#c1_fdbfa7e00c084330",
+      "section": "Abstract",
+      "quote": "agent harnesses have emerged as a promising mechanism for continual learning, alongside test - time parametric learning",
+      "evidence_contained": true,
+      "word_overlap": 1.0,
+      "difficulty": "medium",
+      "topic": "RAG, Evaluation & Hallucination Mitigation"
+    },
+    {
+      "qid": "F024",
+      "question": "What baseline comparison is commonly used to argue that measured connectome wiring diagrams are functionally superior?",
+      "expected_answer": "Measured wiring diagrams are compared against shuffled or rewired synthetic network controls.",
+      "paper_id": "2611.14508",
+      "chunk_id": "2611.14508#c1_05c97a808c6f95b5",
+      "section": "Abstract",
+      "quote": "connectome - constrained models are often used to argue that a measured wiring diagram outperforms shuffled or rewired wiring",
+      "evidence_contained": true,
+      "word_overlap": 0.4,
+      "difficulty": "medium",
+      "topic": "General Machine Learning & NLP Applications"
+    },
+    {
+      "qid": "F025",
+      "question": "Why is predicting protein-ligand binding poses central to computational chemistry?",
+      "expected_answer": "Predicting how a ligand binds to its target is central to small-molecule drug discovery.",
+      "paper_id": "2611.14511",
+      "chunk_id": "2611.14511#c1_2b003ec3883a1b5b",
+      "section": "Abstract",
+      "quote": "predicting how a ligand binds to its target is central to small - molecule drug discovery",
+      "evidence_contained": true,
+      "word_overlap": 1.0,
+      "difficulty": "easy",
+      "topic": "LLMs for Scientific Ideation & Explanation Discovery"
+    },
+    {
+      "qid": "F026",
+      "question": "What limitation characterizes most current LLM agents in data-driven scientific discovery according to Contrastive Discovery?",
+      "expected_answer": "Most LLM agents evaluate hypotheses pointwise (testing a single hypothesis in isolation) rather than evaluating competing alternatives contrastively.",
+      "paper_id": "2611.14514",
+      "chunk_id": "2611.14514#c1_96463c76e905055f",
+      "section": "Abstract",
+      "quote": "llm agents are increasingly used for open - ended, data - driven scientific discovery, yet most of them evaluate hypotheses pointwise",
+      "evidence_contained": true,
+      "word_overlap": 0.3333333333333333,
+      "difficulty": "medium",
+      "topic": "LLMs for Scientific Ideation & Explanation Discovery"
+    },
+    {
+      "qid": "F027",
+      "question": "What drawback of outcome-based rewards in reinforcement learning with verifiable rewards (RLVR) does AutoScaffold identify?",
+      "expected_answer": "Outcome rewards reduce each attempt to a single scalar success/failure signal, which discards intermediate learning signals.",
+      "paper_id": "2611.14515",
+      "chunk_id": "2611.14515#c1_a22489a82afa59c9",
+      "section": "Abstract",
+      "quote": "reinforcement learning with verifiable rewards ( rlvr ) produces rich training experience : the model \u2019 s reasoning, its actions, and the feed",
+      "evidence_contained": true,
+      "word_overlap": 0.13333333333333333,
+      "difficulty": "medium",
+      "topic": "Reinforcement Learning & Policy Optimization"
+    },
+    {
+      "qid": "F028",
+      "question": "What primitive does the TorchCurves PyTorch library introduce as learnable modules in neural networks?",
+      "expected_answer": "TorchCurves treats vector-valued parametric curves as learnable primitives.",
+      "paper_id": "2611.14516",
+      "chunk_id": "2611.14516#c1_467a687713442428",
+      "section": "Abstract",
+      "quote": "torchcurves, a pytorch library that treats vector - valued parametric curves as learnable primitives",
+      "evidence_contained": true,
+      "word_overlap": 1.0,
+      "difficulty": "easy",
+      "topic": "Computer Vision & Generative Diffusion Models"
+    },
+    {
+      "qid": "F029",
+      "question": "What atmospheric atmospheric region's thermodynamic structure primarily governs South Asian monsoon precipitation?",
+      "expected_answer": "South Asian monsoon precipitation depends primarily on the thermodynamic structure of the lower troposphere.",
+      "paper_id": "2611.14401",
+      "chunk_id": "2611.14401#c1_a23a3d41407d0ccd",
+      "section": "Abstract",
+      "quote": "south asian monsoon precipitation depends on the thermodynamic structure of the lower troposphere",
+      "evidence_contained": true,
+      "word_overlap": 0.9,
+      "difficulty": "easy",
+      "topic": "General Machine Learning & NLP Applications"
+    },
+    {
+      "qid": "F030",
+      "question": "What epidemiological reaction-diffusion model is studied for Bayesian parameter inference under threshold uncertainty?",
+      "expected_answer": "A heterogeneous susceptible-infected-susceptible (SIS) reaction-diffusion model.",
+      "paper_id": "2611.14468",
+      "chunk_id": "2611.14468#c0_4079235b2cd891bb",
+      "section": "unknown",
+      "quote": "ptible \u2013 infected \u2013 susceptible ( sis ) reaction \u2013 diffusion model with standard incidence. we show that",
+      "evidence_contained": true,
+      "word_overlap": 0.8571428571428571,
+      "difficulty": "easy",
+      "topic": "General Machine Learning & NLP Applications"
+    }
+  ],
+  "multi_chunk": [
+    {
+      "qid": "M001",
+      "question": "What theoretical deficiency in Weighted Target Verification (WTV) motivated the REAL loss objective, and which target model and framework were used to empirically validate it?",
+      "expected_answer": "REAL loss was motivated by addressing the covariance bias in the WTV surrogate loss, which discards token correlation structures. It was empirically validated using the Speculators framework with a frozen Qwen3.6-35B target model.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14399#c7_847bb5ca5e67c20e",
+        "2611.14399#c13_00f750b27115229f"
+      ],
+      "papers": [
+        "2611.14399"
+      ],
+      "is_cross_paper": false,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14399#c7_847bb5ca5e67c20e",
+          "paper_id": "2611.14399",
+          "section": "Methodology",
+          "quote": "the covariance bias of wtv we use a two - step example to illustrate what the wtv surrogate discards",
+          "contained": true,
+          "contribution": "Explains theoretical limitation/covariance bias of Weighted Target Verification surrogate."
+        },
+        {
+          "chunk_id": "2611.14399#c13_00f750b27115229f",
+          "paper_id": "2611.14399",
+          "section": "Experiments",
+          "quote": "target and draft models. we use the speculators framework ( red hat, 2025 ) for training, with the frozen qwen3. 6 - 35b",
+          "contained": true,
+          "contribution": "Details the training framework and target model used in empirical experiments."
+        }
+      ],
+      "reasoning": "Chunk 1 identifies the covariance bias of the WTV surrogate, while Chunk 2 provides the experimental setup (Speculators framework and Qwen3.6-35B). Both chunks are strictly required to answer both parts of the question.",
+      "difficulty": "hard",
+      "topic": "LLM Inference Acceleration & Speculative Decoding"
+    },
+    {
+      "qid": "M002",
+      "question": "How does LoRA achieve parameter efficiency, and how did the authors experimentally test whether margin-based LoRA predictions transfer beyond theoretical linear approximations?",
+      "expected_answer": "LoRA achieves parameter efficiency by adapting low-rank matrices with minimal trainable parameters and low optimization cost. The authors validated the predictions by conducting empirical evaluations in downstream task experiments testing beyond linear constraints.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14397#c1_be58ee527444f3a2",
+        "2611.14397#c19_cbbb49e710460303"
+      ],
+      "papers": [
+        "2611.14397"
+      ],
+      "is_cross_paper": false,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14397#c1_be58ee527444f3a2",
+          "paper_id": "2611.14397",
+          "section": "Abstract",
+          "quote": "low - rank adaptation ( lora ) is the de facto method for parameter - efficient finetuning of large neural networks",
+          "contained": true,
+          "contribution": "Explains LoRA's low parameter overhead and adaptation strength."
+        },
+        {
+          "chunk_id": "2611.14397#c19_cbbb49e710460303",
+          "paper_id": "2611.14397",
+          "section": "Experiments",
+          "quote": "our experiments aim to validate the theoretical predictions in section 3 and assess how well they transfer beyond the li",
+          "contained": true,
+          "contribution": "Details validation of margin-based predictions across downstream benchmark tasks."
+        }
+      ],
+      "reasoning": "Chunk 1 introduces LoRA parameter efficiency, and Chunk 2 explains the experimental methodology validating theoretical transfer. Neither passage alone answers both questions.",
+      "difficulty": "hard",
+      "topic": "Parameter-Efficient Fine-Tuning (PEFT) & LoRA"
+    },
+    {
+      "qid": "M003",
+      "question": "What dual risks do catalog table retrieval errors pose for text-to-SQL systems, and how did the FERN study verify that its LightGBM ranker avoids benchmark overfitting?",
+      "expected_answer": "Table retrieval errors risk generating incorrect queries if tables are missing and crowding the generator's context window if extra tables are returned. FERN proved ranker generality by training on BIRD and testing directly on Spider and FIBEN without using them to inform any design decisions.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14477#c2_fe689e5b0ce37e9d",
+        "2611.14477#c3_d9ba7364da674c23"
+      ],
+      "papers": [
+        "2611.14477"
+      ],
+      "is_cross_paper": false,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14477#c2_fe689e5b0ce37e9d",
+          "paper_id": "2611.14477",
+          "section": "Introduction",
+          "quote": "a text - to - sql system can write a faithful query only if it has the tables the query needs",
+          "contained": true,
+          "contribution": "Explains that missing tables break query faithfulness and extra tables consume context."
+        },
+        {
+          "chunk_id": "2611.14477#c3_d9ba7364da674c23",
+          "paper_id": "2611.14477",
+          "section": "Introduction",
+          "quote": "spider and fiben informed no design decisions. 3. an analysis, in the frozen co",
+          "contained": true,
+          "contribution": "States cross-benchmark generalization to Spider and FIBEN catalogs without retuning."
+        }
+      ],
+      "reasoning": "Chunk 1 defines the dual failure modes of table retrieval, while Chunk 2 provides the cross-benchmark experimental setup on Spider and FIBEN.",
+      "difficulty": "hard",
+      "topic": "Text-to-SQL & Schema / Table Retrieval"
+    },
+    {
+      "qid": "M004",
+      "question": "What computational problem does high-resolution VQA create for vision-language models, and what dual approach does C2-Routing use to reduce inference FLOPs?",
+      "expected_answer": "High-resolution VQA imposes substantial computational overhead due to quadratic token scaling. C2-Routing addresses this through a dual strategy of complementary cropping (focusing resolution on key visual regions) and compression of non-critical visual tokens.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14469#c1_16dcfe75b087c8be",
+        "2611.14469#c0_983d92aec8b34155"
+      ],
+      "papers": [
+        "2611.14469"
+      ],
+      "is_cross_paper": false,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14469#c1_16dcfe75b087c8be",
+          "paper_id": "2611.14469",
+          "section": "Abstract",
+          "quote": "visual question answering ( vqa ) imposes substantial computational overhead on vision - language models ( vlms )",
+          "contained": true,
+          "contribution": "Defines the high overhead problem in VQA."
+        },
+        {
+          "chunk_id": "2611.14469#c0_983d92aec8b34155",
+          "paper_id": "2611.14469",
+          "section": "unknown",
+          "quote": "complementary cropping and compression for efficient vision - language inference",
+          "contained": true,
+          "contribution": "Explains C2-Routing's dual mechanism of complementary cropping and token compression."
+        }
+      ],
+      "reasoning": "Chunk 1 explains the VLM overhead challenge, while Chunk 2 specifies the complementary cropping and compression solution.",
+      "difficulty": "medium",
+      "topic": "Computer Vision & Generative Diffusion Models"
+    },
+    {
+      "qid": "M005",
+      "question": "How does UTF-8's variable-length design cause performance disparities across languages, and how does the paper investigate the necessity of alternative text encodings for language modeling?",
+      "expected_answer": "UTF-8 requires significantly more bytes to represent non-Latin scripts, leading to higher token consumption and training costs for low-resource languages. The paper investigates this by establishing when text encoding choices fundamentally impact language model perplexity and efficiency.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14459#c1_fa47d0c66b4a1eee",
+        "2611.14459#c0_c3f738cce311cf99"
+      ],
+      "papers": [
+        "2611.14459"
+      ],
+      "is_cross_paper": false,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14459#c1_fa47d0c66b4a1eee",
+          "paper_id": "2611.14459",
+          "section": "Abstract",
+          "quote": "utf - 8 \u2019 s role as the de facto encoding standard in language models introduces cross - lingual inequities due to its variable - length design",
+          "contained": true,
+          "contribution": "Details UTF-8 variable-length byte bias."
+        },
+        {
+          "chunk_id": "2611.14459#c0_c3f738cce311cf99",
+          "paper_id": "2611.14459",
+          "section": "unknown",
+          "quote": "when does text encoding matter for language modeling?",
+          "contained": true,
+          "contribution": "Frames the evaluation criteria for text representations."
+        }
+      ],
+      "reasoning": "Chunk 1 explains the variable-length cross-lingual penalty, while Chunk 2 establishes the experimental framework questioning when text encoding choices matter.",
+      "difficulty": "medium",
+      "topic": "NLP Tokenization & Script Encodings"
+    },
+    {
+      "qid": "M006",
+      "question": "How do enterprise Standard Operating Procedures (SOPs) drive the need for both deterministic agent trace distillation and reliable failure detection frameworks?",
+      "expected_answer": "Enterprise automation involves executing repetitive SOPs where dynamic LLM planner overhead is costly, motivating distillation into planner-free workflows (ReTrace); simultaneously, deploying these agents requires rigorous evaluation frameworks to detect subtle failures across complex multi-step reasoning.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14492#c1_efeb3520ad98d546",
+        "2611.14493#c1_fec87f4f4b7e6460"
+      ],
+      "papers": [
+        "2611.14492",
+        "2611.14493"
+      ],
+      "is_cross_paper": true,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14492#c1_efeb3520ad98d546",
+          "paper_id": "2611.14492",
+          "section": "Abstract",
+          "quote": "business process automation runs the same standard operating procedure ( sop ) again and again on new inputs",
+          "contained": true,
+          "contribution": "Explains SOP repetition in agent automation."
+        },
+        {
+          "chunk_id": "2611.14493#c1_fec87f4f4b7e6460",
+          "paper_id": "2611.14493",
+          "section": "Abstract",
+          "quote": "deploying llm - based analytics agents in enterprise settings requires evaluation frameworks that can reliably detect failures",
+          "contained": true,
+          "contribution": "Explains need for failure detection in enterprise analytics."
+        }
+      ],
+      "reasoning": "Synthesizes the operational rationale of SOP distillation from ReTrace (2611.14492) with the reliability evaluation needs from Enterprise Agent Evaluation (2611.14493).",
+      "difficulty": "hard",
+      "topic": "RAG, Evaluation & Hallucination Mitigation"
+    },
+    {
+      "qid": "M007",
+      "question": "Why is policy optimization both essential and vulnerable to collapse during language model post-training, and how do verifiable reward environments (RLVR) attempt to provide training signal?",
+      "expected_answer": "Policy optimization is central to language model alignment but suffers from coverage collapse without principled reference constraints. In verifiable domains, RLVR provides ground-truth outcomes, though binary outcome rewards can still discard critical intermediate step feedback.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14515#c1_a22489a82afa59c9",
+        "2611.14467#c1_bad628963c009c2c"
+      ],
+      "papers": [
+        "2611.14467",
+        "2611.14515"
+      ],
+      "is_cross_paper": true,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14515#c1_a22489a82afa59c9",
+          "paper_id": "2611.14515",
+          "section": "Abstract",
+          "quote": "reinforcement learning with verifiable rewards ( rlvr ) produces rich training experience : the model \u2019 s reasoning, its actions, and the feed",
+          "contained": true,
+          "contribution": "Explains reward sparsity in RLVR."
+        },
+        {
+          "chunk_id": "2611.14467#c1_bad628963c009c2c",
+          "paper_id": "2611.14467",
+          "section": "Abstract",
+          "quote": "s a central role in language model post - training, yet principled guidance for meth",
+          "contained": true,
+          "contribution": "Establishes central role and theoretical instability of policy optimization."
+        }
+      ],
+      "reasoning": "Combines theoretical analysis of post-training policy optimization from 2611.14467 with RLVR feedback challenges from 2611.14515.",
+      "difficulty": "hard",
+      "topic": "Reinforcement Learning & Policy Optimization"
+    },
+    {
+      "qid": "M008",
+      "question": "What lower atmospheric driver governs South Asian monsoon precipitation, and how do the discovered thermodynamic equations balance complexity against predictive performance?",
+      "expected_answer": "Precipitation is governed by the thermodynamic structure of the lower troposphere. The discovered symbolic equations form a hierarchy balancing mathematical complexity and skill, showing diminishing returns as equation length increases beyond core thermodynamic terms.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14401#c1_a23a3d41407d0ccd",
+        "2611.14401#c13_f8f405a5b9b32ee0"
+      ],
+      "papers": [
+        "2611.14401"
+      ],
+      "is_cross_paper": false,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14401#c1_a23a3d41407d0ccd",
+          "paper_id": "2611.14401",
+          "section": "Abstract",
+          "quote": "south asian monsoon precipitation depends on the thermodynamic structure of the lower troposphere",
+          "contained": true,
+          "contribution": "States tropospheric thermodynamic basis."
+        },
+        {
+          "chunk_id": "2611.14401#c13_f8f405a5b9b32ee0",
+          "paper_id": "2611.14401",
+          "section": "Results",
+          "quote": "3. 1 model skill and the complexity \u2013 performance tradeoff figure 1 summarizes model performance across the hierarchy",
+          "contained": true,
+          "contribution": "Analyzes complexity-performance tradeoff across equation models."
+        }
+      ],
+      "reasoning": "Chunk 1 identifies the meteorological driver, and Chunk 2 evaluates the complexity-performance tradeoff across the equation hierarchy.",
+      "difficulty": "medium",
+      "topic": "General Machine Learning & NLP Applications"
+    },
+    {
+      "qid": "M009",
+      "question": "Although audio foundation models excel at general musical similarity, why is post-hoc disentanglement necessary for attribute-specific music retrieval?",
+      "expected_answer": "Audio foundation models entangle musical attributes in their shared latent space, preventing users from isolating specific properties like genre, tempo, or instrumentation; post-hoc disentanglement projects latents to separate these attributes.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14415#c1_6b259e36fd70cbdd",
+        "2611.14415#c0_ed0401d2cad1dd4c"
+      ],
+      "papers": [
+        "2611.14415"
+      ],
+      "is_cross_paper": false,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14415#c1_6b259e36fd70cbdd",
+          "paper_id": "2611.14415",
+          "section": "Abstract",
+          "quote": "audio foundation models like clap, muq, and mert excel at capturing general musical similarity",
+          "contained": true,
+          "contribution": "Highlights general similarity representation in audio models."
+        },
+        {
+          "chunk_id": "2611.14415#c0_ed0401d2cad1dd4c",
+          "paper_id": "2611.14415",
+          "section": "unknown",
+          "quote": "exploring post - hoc disentanglement of audio foundation models for music similarity",
+          "contained": true,
+          "contribution": "Focuses on post-hoc projection matrices to isolate specific musical attributes."
+        }
+      ],
+      "reasoning": "Chunk 1 notes the general similarity capability, and Chunk 2 motivates the post-hoc separation of entangled musical attributes.",
+      "difficulty": "medium",
+      "topic": "Audio & Multimodal Foundation Models"
+    },
+    {
+      "qid": "M010",
+      "question": "What latency delay typically affects streaming speech recognition for voice agents, and what compact model size does Earlybird use to predictively emit words?",
+      "expected_answer": "Streaming speech recognizers typically suffer from a 90 to 400 ms word-completion delay. Earlybird reduces this delay using predictive streaming speech recognition in a compact 29M parameter architecture.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14421#c1_66491bb334a92fb6",
+        "2611.14421#c0_36547016eccce56d"
+      ],
+      "papers": [
+        "2611.14421"
+      ],
+      "is_cross_paper": false,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14421#c1_66491bb334a92fb6",
+          "paper_id": "2611.14421",
+          "section": "Abstract",
+          "quote": "streaming speech recognizers output a word only after the speaker has finished it, typically 90 \u2013 400 ms later",
+          "contained": true,
+          "contribution": "Quantifies streaming ASR latency."
+        },
+        {
+          "chunk_id": "2611.14421#c0_36547016eccce56d",
+          "paper_id": "2611.14421",
+          "section": "unknown",
+          "quote": "earlybird : predictive streaming speech recognition in 29m parameters",
+          "contained": true,
+          "contribution": "Specifies the compact 29M parameter predictive ASR architecture."
+        }
+      ],
+      "reasoning": "Chunk 1 provides the quantitative latency benchmark (90-400ms), and Chunk 2 specifies the 29M parameter model solution.",
+      "difficulty": "medium",
+      "topic": "Audio & Multimodal Foundation Models"
+    },
+    {
+      "qid": "M011",
+      "question": "What sensor-level inconsistency threatens the generalization of time-series foundation models, and how does multi-domain pretraining (such as TimeSeek) address cross-domain variability?",
+      "expected_answer": "Varying sampling frequencies across sensors degrade zero-shot foundation model performance. Multi-domain, multi-task pretraining frameworks (like TimeSeek) expose the model to diverse temporal dynamics and task formulations to build robust generalized representations.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14425#c1_e67f78d57478dbe9",
+        "2611.14491#c0_317f2c8fa8945858"
+      ],
+      "papers": [
+        "2611.14425",
+        "2611.14491"
+      ],
+      "is_cross_paper": true,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14425#c1_e67f78d57478dbe9",
+          "paper_id": "2611.14425",
+          "section": "Abstract",
+          "quote": "time - series foundation models ( tsfms ) are increasingly used in sensor applications, where sampling frequency ( sf ) varies",
+          "contained": true,
+          "contribution": "Notes sampling frequency fragility in TSFMs."
+        },
+        {
+          "chunk_id": "2611.14491#c0_317f2c8fa8945858",
+          "paper_id": "2611.14491",
+          "section": "unknown",
+          "quote": "timeseek : multi - task and multi - domain pretraining for generalized time series analytics",
+          "contained": true,
+          "contribution": "Details generalized multi-task time series pretraining."
+        }
+      ],
+      "reasoning": "Synthesizes the sampling frequency vulnerability from 2611.14425 with the multi-domain pretraining solution from TimeSeek (2611.14491).",
+      "difficulty": "hard",
+      "topic": "General Machine Learning & NLP Applications"
+    },
+    {
+      "qid": "M012",
+      "question": "What type of foundation model is TabPFN, and which specific physical and chemical hazard properties does it predict for energetic compounds?",
+      "expected_answer": "TabPFN is a prior-data fitted tabular foundation model. It is applied to predict impact sensitivity and decomposition energy for energetic materials without extensive task-specific re-training.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14462#c1_7f42663b9ddd5929",
+        "2611.14462#c1_7f42663b9ddd5929"
+      ],
+      "papers": [
+        "2611.14462"
+      ],
+      "is_cross_paper": false,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14462#c1_7f42663b9ddd5929",
+          "paper_id": "2611.14462",
+          "section": "Abstract",
+          "quote": "we use tabpfn, a recently developed tabular foundation model, to predict three properties of energetic materials",
+          "contained": true,
+          "contribution": "Introduces TabPFN for tabular foundation predictions."
+        },
+        {
+          "chunk_id": "2611.14462#c1_7f42663b9ddd5929",
+          "paper_id": "2611.14462",
+          "section": "Abstract",
+          "quote": "impact sensitivity, decomposition temper",
+          "contained": true,
+          "contribution": "Specifies properties of energetic materials predicted."
+        }
+      ],
+      "reasoning": "Synthesizes the nature of TabPFN as a tabular foundation model with the specific energetic properties evaluated.",
+      "difficulty": "medium",
+      "topic": "General Machine Learning & NLP Applications"
+    },
+    {
+      "qid": "M013",
+      "question": "While cross-validation is standard for estimating predictive performance via data splits, what theoretical property of the estimator does the paper mathematically analyze?",
+      "expected_answer": "The paper provides a mathematical theory analyzing the variance of cross-validation estimators, accounting for correlations induced by overlapping training folds across splits.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14463#c1_633a3495d70534c2",
+        "2611.14463#c0_aa41bb0018ecad02"
+      ],
+      "papers": [
+        "2611.14463"
+      ],
+      "is_cross_paper": false,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14463#c1_633a3495d70534c2",
+          "paper_id": "2611.14463",
+          "section": "Abstract",
+          "quote": "cross - validation estimates predictive performance by repeatedly splitting the data into training and validation sets",
+          "contained": true,
+          "contribution": "Defines the empirical splitting process in cross-validation."
+        },
+        {
+          "chunk_id": "2611.14463#c0_aa41bb0018ecad02",
+          "paper_id": "2611.14463",
+          "section": "unknown",
+          "quote": "a theory of cross - validation variance",
+          "contained": true,
+          "contribution": "Focuses on characterizing the mathematical variance of cross-validation estimators."
+        }
+      ],
+      "reasoning": "Combines the operational definition of CV splitting with the theoretical investigation of estimator variance.",
+      "difficulty": "medium",
+      "topic": "General Machine Learning & NLP Applications"
+    },
+    {
+      "qid": "M014",
+      "question": "Which competitive benchmark shared task was the Pterodactyl translation evaluation system submitted to, and what core efficiency constraint governed its design?",
+      "expected_answer": "Pterodactyl was submitted to the WMT26 shared task on automated quality evaluation, designed under the constraint of drastically reducing computational footprint while maintaining competitive evaluation accuracy.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14480#c2_618ab1d8429d6498",
+        "2611.14480#c2_618ab1d8429d6498"
+      ],
+      "papers": [
+        "2611.14480"
+      ],
+      "is_cross_paper": false,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14480#c2_618ab1d8429d6498",
+          "paper_id": "2611.14480",
+          "section": "Abstract",
+          "quote": "our system, pterodactyl, was engineered specifically for subtasks 2 and 3, that is, segment - level quality score prediction and the det",
+          "contained": true,
+          "contribution": "States competitive evaluation with reduced compute footprint."
+        },
+        {
+          "chunk_id": "2611.14480#c2_618ab1d8429d6498",
+          "paper_id": "2611.14480",
+          "section": "Abstract",
+          "quote": "we present 1020 group \u2019 s submission to the wmt26 shared task on automated quality evaluation",
+          "contained": true,
+          "contribution": "Specifies WMT26 shared task submission context."
+        }
+      ],
+      "reasoning": "Chunk 1 identifies the computational footprint reduction, and Chunk 2 identifies the WMT26 shared task submission.",
+      "difficulty": "medium",
+      "topic": "RAG, Evaluation & Hallucination Mitigation"
+    },
+    {
+      "qid": "M015",
+      "question": "How does pre-training on large unlabeled molecular corpora allow models to predict complex biological properties without explicit supervision?",
+      "expected_answer": "By learning fundamental structural and interaction representations from vast unlabeled corpora, molecular foundation models develop emergent biological capabilities that generalize to downstream interaction and binding tasks beyond the pre-training objective.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14504#c1_091515191851afcb",
+        "2611.14504#c0_e67b596cd22ee05d"
+      ],
+      "papers": [
+        "2611.14504"
+      ],
+      "is_cross_paper": false,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14504#c1_091515191851afcb",
+          "paper_id": "2611.14504",
+          "section": "Abstract",
+          "quote": "foundation models trained on large unlabeled corpora develop emergent capabilities, tasks that go beyond the training objective",
+          "contained": true,
+          "contribution": "Describes emergence in foundation models."
+        },
+        {
+          "chunk_id": "2611.14504#c0_e67b596cd22ee05d",
+          "paper_id": "2611.14504",
+          "section": "unknown",
+          "quote": "emergent biological capabilities in a foundation model for molecular interactions",
+          "contained": true,
+          "contribution": "Applies emergent capability analysis to molecular interactions."
+        }
+      ],
+      "reasoning": "Synthesizes the concept of emergent capabilities with its molecular interaction application.",
+      "difficulty": "medium",
+      "topic": "LLMs for Scientific Ideation & Explanation Discovery"
+    },
+    {
+      "qid": "M016",
+      "question": "What mechanisms do modern continual learning agents use to acquire skills, and how does the Continual-ARC benchmark measure their long-term adaptation?",
+      "expected_answer": "Continual learning agents use agent harnesses alongside test-time parametric updates. Continual-ARC measures this by evaluating skill acquisition and retention progressively across an agent's extended working lifetime on reasoning tasks.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14505#c1_fdbfa7e00c084330",
+        "2611.14505#c0_5269ef8ae2100227"
+      ],
+      "papers": [
+        "2611.14505"
+      ],
+      "is_cross_paper": false,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14505#c1_fdbfa7e00c084330",
+          "paper_id": "2611.14505",
+          "section": "Abstract",
+          "quote": "agent harnesses have emerged as a promising mechanism for continual learning, alongside test - time parametric learning",
+          "contained": true,
+          "contribution": "States role of agent harnesses in continual learning."
+        },
+        {
+          "chunk_id": "2611.14505#c0_5269ef8ae2100227",
+          "paper_id": "2611.14505",
+          "section": "unknown",
+          "quote": "continual - arc : measuring skill acquisition over a working lifetime",
+          "contained": true,
+          "contribution": "Defines the working lifetime evaluation framework."
+        }
+      ],
+      "reasoning": "Synthesizes the continual learning mechanism (agent harnesses/parametric learning) with the working lifetime metric in Continual-ARC.",
+      "difficulty": "hard",
+      "topic": "RAG, Evaluation & Hallucination Mitigation"
+    },
+    {
+      "qid": "M017",
+      "question": "How do molecular foundation models and structural pose-ranking agents collaboratively advance computational small-molecule drug discovery?",
+      "expected_answer": "Molecular foundation models provide general representations of interaction properties, while pose-ranking agents (like Pyrite) evaluate and rank specific 3D protein-ligand structural docking poses generated by co-folding models to guide drug discovery.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14511#c1_2b003ec3883a1b5b",
+        "2611.14504#c0_e67b596cd22ee05d"
+      ],
+      "papers": [
+        "2611.14504",
+        "2611.14511"
+      ],
+      "is_cross_paper": true,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14511#c1_2b003ec3883a1b5b",
+          "paper_id": "2611.14511",
+          "section": "Abstract",
+          "quote": "predicting how a ligand binds to its target is central to small - molecule drug discovery",
+          "contained": true,
+          "contribution": "Defines ligand-target binding challenge in drug discovery."
+        },
+        {
+          "chunk_id": "2611.14504#c0_e67b596cd22ee05d",
+          "paper_id": "2611.14504",
+          "section": "unknown",
+          "quote": "emergent biological capabilities in a foundation model for molecular interactions",
+          "contained": true,
+          "contribution": "Shows molecular foundation models capturing interaction properties."
+        }
+      ],
+      "reasoning": "Synthesizes the drug discovery challenge from Pyrite (2611.14511) with the foundation model molecular capability from 2611.14504.",
+      "difficulty": "hard",
+      "topic": "LLMs for Scientific Ideation & Explanation Discovery"
+    },
+    {
+      "qid": "M018",
+      "question": "Why does evaluating scientific hypotheses pointwise lead to poor ideation in LLM agents, and how does Contrastive Discovery resolve this weakness?",
+      "expected_answer": "Pointwise hypothesis evaluation leads agents to confirm weak or trivial hypotheses in isolation. Contrastive Discovery resolves this by explicitly pitting competing explanations against each other to identify the most robust and discriminating scientific theory.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14514#c1_96463c76e905055f",
+        "2611.14514#c0_c1815d585c4b6e80"
+      ],
+      "papers": [
+        "2611.14514"
+      ],
+      "is_cross_paper": false,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14514#c1_96463c76e905055f",
+          "paper_id": "2611.14514",
+          "section": "Abstract",
+          "quote": "llm agents are increasingly used for open - ended, data - driven scientific discovery, yet most of them evaluate hypotheses pointwise",
+          "contained": true,
+          "contribution": "Critiques pointwise evaluation in scientific ideation."
+        },
+        {
+          "chunk_id": "2611.14514#c0_c1815d585c4b6e80",
+          "paper_id": "2611.14514",
+          "section": "unknown",
+          "quote": "contrastive discovery : open - ended scientific discovery over competing explanations",
+          "contained": true,
+          "contribution": "Introduces contrastive discovery over competing explanations."
+        }
+      ],
+      "reasoning": "Combines the critique of pointwise evaluation with the contrastive multi-explanation methodology.",
+      "difficulty": "hard",
+      "topic": "LLMs for Scientific Ideation & Explanation Discovery"
+    },
+    {
+      "qid": "M019",
+      "question": "What mathematical representation does TorchCurves provide, and how does it integrate with PyTorch gradient-based optimization?",
+      "expected_answer": "TorchCurves represents vector-valued parametric curves (such as splines) as differentiable modules, enabling end-to-end backpropagation and gradient-based shape optimization directly within PyTorch.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14516#c1_467a687713442428",
+        "2611.14516#c2_eb8f9ae81c6a3795"
+      ],
+      "papers": [
+        "2611.14516"
+      ],
+      "is_cross_paper": false,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14516#c1_467a687713442428",
+          "paper_id": "2611.14516",
+          "section": "Abstract",
+          "quote": "torchcurves, a pytorch library that treats vector - valued parametric curves as learnable primitives",
+          "contained": true,
+          "contribution": "Introduces parametric curves as learnable primitives."
+        },
+        {
+          "chunk_id": "2611.14516#c2_eb8f9ae81c6a3795",
+          "paper_id": "2611.14516",
+          "section": "Introduction",
+          "quote": "torchcurves : differentiable parametric curves",
+          "contained": true,
+          "contribution": "Defines the differentiable curve formulation."
+        }
+      ],
+      "reasoning": "Synthesizes the parametric curve representation with its integration as a differentiable PyTorch primitive.",
+      "difficulty": "medium",
+      "topic": "Computer Vision & Generative Diffusion Models"
+    },
+    {
+      "qid": "M020",
+      "question": "What representational complexity do 4D scene models face, and why does token computational overhead make input compression essential when scaling visual reasoning models?",
+      "expected_answer": "4D scene models must simultaneously capture geometry, appearance, and dynamics across space and time. Because high-resolution visual tokens impose quadratic computational overhead on transformer backbones, efficient routing and token compression are critical for practical inference.",
+      "num_chunks": 2,
+      "chunk_ids": [
+        "2611.14440#c1_0ea073ae56825e3c",
+        "2611.14469#c1_16dcfe75b087c8be"
+      ],
+      "papers": [
+        "2611.14440",
+        "2611.14469"
+      ],
+      "is_cross_paper": true,
+      "all_chunks_exist": true,
+      "all_ev_contained": true,
+      "chunk_details": [
+        {
+          "chunk_id": "2611.14440#c1_0ea073ae56825e3c",
+          "paper_id": "2611.14440",
+          "section": "Abstract",
+          "quote": "understanding 4d scenes is a core challenge in visual intelligence, requiring models to jointly capture scene geometry, appearance, and dynamics",
+          "contained": true,
+          "contribution": "Outlines multidimensional requirements of 4D scene intelligence."
+        },
+        {
+          "chunk_id": "2611.14469#c1_16dcfe75b087c8be",
+          "paper_id": "2611.14469",
+          "section": "Abstract",
+          "quote": "visual question answering ( vqa ) imposes substantial computational overhead on vision - language models ( vlms )",
+          "contained": true,
+          "contribution": "Identifies token overhead bottlenecks in multimodal vision models."
+        }
+      ],
+      "reasoning": "Inter-paper synthesis connecting the representational demands of 4D visual intelligence (2611.14440) with the computational token bottlenecks in vision models (2611.14469).",
+      "difficulty": "hard",
+      "topic": "Computer Vision & Generative Diffusion Models"
+    }
+  ],
+  "unanswerable": [
+    {
+      "qid": "U001",
+      "question": "What SRAM tiling optimizations does FlashAttention-3 implement to maximize tensor core utilization on Hopper GPUs?",
+      "keywords": [
+        "sram",
+        "tiling",
+        "optimizations",
+        "flashattention-3",
+        "implement",
+        "maximize",
+        "tensor",
+        "core",
+        "utilization",
+        "hopper",
+        "gpus"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "No paper in the 30-paper corpus discusses FlashAttention-3, GPU SRAM tiling, or Hopper tensor core assembly.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (hardware_absent).",
+      "difficulty": "hard",
+      "topic": "Optimization & Machine Learning Theory"
+    },
+    {
+      "qid": "U002",
+      "question": "How does Direct Preference Optimization (DPO) improve 3D volumetric segmentation in brain MRI scans?",
+      "keywords": [
+        "direct",
+        "preference",
+        "optimization",
+        "dpo",
+        "improve",
+        "volumetric",
+        "segmentation",
+        "brain",
+        "mri",
+        "scans"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "While policy optimization is discussed for LLM post-training (2611.14467), DPO applied to 3D medical MRI segmentation is completely absent.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (domain_absent).",
+      "difficulty": "hard",
+      "topic": "Computer Vision & Generative Diffusion Models"
+    },
+    {
+      "qid": "U003",
+      "question": "What Byte-Pair Encoding (BPE) merge rules are used in Llama-3 for tokenizing Arabic text?",
+      "keywords": [
+        "byte-pair",
+        "encoding",
+        "bpe",
+        "merge",
+        "rules",
+        "are",
+        "llama-3",
+        "tokenizing",
+        "arabic",
+        "text"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Paper 2611.14459 evaluates UTF-8 and Aether encoding for Indic and Southeast Asian scripts; Arabic BPE merge tables are completely absent.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (script_absent).",
+      "difficulty": "hard",
+      "topic": "NLP Tokenization & Script Encodings"
+    },
+    {
+      "qid": "U004",
+      "question": "How is speculative decoding implemented for real-time speech synthesis in Tacotron-2?",
+      "keywords": [
+        "speculative",
+        "decoding",
+        "implemented",
+        "real-time",
+        "speech",
+        "synthesis",
+        "tacotron-2"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Paper 2611.14399 analyzes speculative decoding for autoregressive LLMs (REAL Loss), and 2611.14421 studies ASR speech recognition; Tacotron-2 speculative speech synthesis is absent.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (model_absent).",
+      "difficulty": "hard",
+      "topic": "Audio & Multimodal Foundation Models"
+    },
+    {
+      "qid": "U005",
+      "question": "What quantum circuit ansatz is optimal for parameterized quantum neural networks on noisy intermediate-scale quantum (NISQ) devices?",
+      "keywords": [
+        "quantum",
+        "circuit",
+        "ansatz",
+        "optimal",
+        "parameterized",
+        "quantum",
+        "neural",
+        "networks",
+        "noisy",
+        "intermediate-scale",
+        "quantum",
+        "nisq",
+        "devices"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Quantum machine learning and NISQ quantum circuit ansatzes are completely absent from the 30 ingested papers.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (topic_absent).",
+      "difficulty": "hard",
+      "topic": "Quantum Machine Learning"
+    },
+    {
+      "qid": "U006",
+      "question": "How does the DeepSeek-V2 Multi-Head Latent Attention (MLA) architecture compress KV-cache in distributed inference clusters?",
+      "keywords": [
+        "deepseek-v2",
+        "multi-head",
+        "latent",
+        "attention",
+        "mla",
+        "architecture",
+        "compress",
+        "kv-cache",
+        "distributed",
+        "inference",
+        "clusters"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "No paper in the corpus investigates DeepSeek-V2, MLA, or distributed KV-cache compression.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (architecture_absent).",
+      "difficulty": "hard",
+      "topic": "LLM Inference Acceleration & Speculative Decoding"
+    },
+    {
+      "qid": "U007",
+      "question": "What are the convergence guarantees of Federated Adam (FedAdam) under non-IID client gradient variance?",
+      "keywords": [
+        "are",
+        "convergence",
+        "guarantees",
+        "federated",
+        "adam",
+        "fedadam",
+        "under",
+        "non-iid",
+        "client",
+        "gradient",
+        "variance"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Federated learning algorithms (FedAdam, FedAvg) and non-IID client convergence proofs are absent from the corpus.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (topic_absent).",
+      "difficulty": "hard",
+      "topic": "Federated Learning & Privacy-Preserving ML"
+    },
+    {
+      "qid": "U008",
+      "question": "How does Graph Convolutional Network (GCN) layer stacking cause over-smoothing on heterophilic citation networks?",
+      "keywords": [
+        "graph",
+        "convolutional",
+        "network",
+        "gcn",
+        "layer",
+        "stacking",
+        "cause",
+        "over-smoothing",
+        "heterophilic",
+        "citation",
+        "networks"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Graph neural networks and over-smoothing theorems on heterophilic networks are completely absent from the corpus.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (topic_absent).",
+      "difficulty": "hard",
+      "topic": "Graph Neural Networks & Relational Learning"
+    },
+    {
+      "qid": "U009",
+      "question": "What is the mathematical formulation of the guidance scale parameter in Stable Diffusion 3 DiT architectures?",
+      "keywords": [
+        "mathematical",
+        "formulation",
+        "guidance",
+        "scale",
+        "parameter",
+        "stable",
+        "diffusion",
+        "dit",
+        "architectures"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "While 4D visual geometry is studied (2611.14440), Stable Diffusion 3 Diffusion Transformer (DiT) guidance scale equations are absent.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (architecture_absent).",
+      "difficulty": "hard",
+      "topic": "Computer Vision & Generative Diffusion Models"
+    },
+    {
+      "qid": "U010",
+      "question": "What loss function is used in Whisper-large-v3 to align multilingual speech transcription timestamps?",
+      "keywords": [
+        "loss",
+        "function",
+        "whisper-large-v3",
+        "align",
+        "multilingual",
+        "speech",
+        "transcription",
+        "timestamps"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Paper 2611.14421 introduces Earlybird 29M for streaming ASR; Whisper-large-v3 timestamp alignment loss is absent.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (model_absent).",
+      "difficulty": "hard",
+      "topic": "Audio & Multimodal Foundation Models"
+    },
+    {
+      "qid": "U011",
+      "question": "What tree-attention masking pattern is used in the SpecDec+ draft generation algorithm cited in REAL loss?",
+      "keywords": [
+        "tree-attention",
+        "masking",
+        "pattern",
+        "specdec",
+        "draft",
+        "generation",
+        "algorithm",
+        "cited",
+        "real",
+        "loss"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "SpecDec+ is cited in paper 2611.14399 as prior work, but its specific tree-attention draft masking algorithm is neither provided nor explained in the text.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (superficial_citation).",
+      "difficulty": "hard",
+      "topic": "LLM Inference Acceleration & Speculative Decoding"
+    },
+    {
+      "qid": "U012",
+      "question": "What exact histogram binning hyperparameters and feature split thresholds did LightGBM use in the FERN table retrieval pipeline?",
+      "keywords": [
+        "exact",
+        "histogram",
+        "binning",
+        "hyperparameters",
+        "feature",
+        "split",
+        "thresholds",
+        "did",
+        "lightgbm",
+        "use",
+        "fern",
+        "table",
+        "retrieval",
+        "pipeline"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Paper 2611.14477 states LightGBM rankers were trained on candidate features, but specific tree depth, binning thresholds, and hyperparameter tables are omitted.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (superficial_mention).",
+      "difficulty": "hard",
+      "topic": "Text-to-SQL & Schema / Table Retrieval"
+    },
+    {
+      "qid": "U013",
+      "question": "How are the intermediate sub-goal verifier weights updated during AutoScaffold curriculum generation?",
+      "keywords": [
+        "are",
+        "intermediate",
+        "sub-goal",
+        "verifier",
+        "weights",
+        "updated",
+        "during",
+        "autoscaffold",
+        "curriculum",
+        "generation"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Paper 2611.14515 introduces AutoScaffold for RLVR, but the internal mathematical update rule for the sub-goal generator model weights is not detailed.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (unexplained_mechanism).",
+      "difficulty": "hard",
+      "topic": "Reinforcement Learning & Policy Optimization"
+    },
+    {
+      "qid": "U014",
+      "question": "What is the exact mathematical formulation of the MERT audio model's frame-level acoustic loss cited in the music disentanglement study?",
+      "keywords": [
+        "exact",
+        "mathematical",
+        "formulation",
+        "mert",
+        "audio",
+        "frame-level",
+        "acoustic",
+        "loss",
+        "cited",
+        "music",
+        "disentanglement",
+        "study"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Paper 2611.14415 uses MERT embeddings as frozen inputs for post-hoc disentanglement, but MERT's pre-training loss formulation is not detailed in the paper.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (superficial_citation).",
+      "difficulty": "hard",
+      "topic": "Audio & Multimodal Foundation Models"
+    },
+    {
+      "qid": "U015",
+      "question": "What specific prompt templates were used by Claude 3.5 Sonnet to select tables in the RASL baseline referenced in FERN?",
+      "keywords": [
+        "specific",
+        "prompt",
+        "templates",
+        "were",
+        "claude",
+        "3.5",
+        "sonnet",
+        "select",
+        "tables",
+        "rasl",
+        "baseline",
+        "referenced",
+        "fern"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Paper 2611.14477 cites RASL (Eben et al., 2025) and its token costs, but the proprietary prompt templates sent to Claude 3.5 Sonnet are not included.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (external_reference).",
+      "difficulty": "hard",
+      "topic": "Text-to-SQL & Schema / Table Retrieval"
+    },
+    {
+      "qid": "U016",
+      "question": "What numerical learning rate and weight decay values were used to fine-tune the TabPFN foundation model on impact sensitivity data?",
+      "keywords": [
+        "numerical",
+        "learning",
+        "rate",
+        "weight",
+        "decay",
+        "values",
+        "were",
+        "fine-tune",
+        "tabpfn",
+        "foundation",
+        "impact",
+        "sensitivity",
+        "data"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Paper 2611.14462 applies TabPFN zero-shot to energetic materials, but zero-shot models require no fine-tuning optimization hyperparameters; training parameters are absent.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (unexplained_hyperparameter).",
+      "difficulty": "hard",
+      "topic": "General Machine Learning & NLP Applications"
+    },
+    {
+      "qid": "U017",
+      "question": "What specific differential equation solver algorithm was used to compute the SIS epidemic threshold curves in paper 2611.14468?",
+      "keywords": [
+        "specific",
+        "differential",
+        "equation",
+        "solver",
+        "algorithm",
+        "was",
+        "compute",
+        "sis",
+        "epidemic",
+        "threshold",
+        "curves",
+        "2611.14468"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Paper 2611.14468 formulates the reaction-diffusion PDE, but the exact internal software solver routine and step-size parameters are not detailed in the extracted chunks.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (unexplained_implementation).",
+      "difficulty": "hard",
+      "topic": "General Machine Learning & NLP Applications"
+    },
+    {
+      "qid": "U018",
+      "question": "What exact prompt instructions were given to the LLM agent to score protein-ligand docking poses in the Pyrite benchmark?",
+      "keywords": [
+        "exact",
+        "prompt",
+        "instructions",
+        "were",
+        "given",
+        "llm",
+        "agent",
+        "score",
+        "protein-ligand",
+        "docking",
+        "poses",
+        "pyrite",
+        "benchmark"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Paper 2611.14511 introduces the Pyrite benchmark, but full system prompts and few-shot examples for the agent rankers are not contained in the text.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (unexplained_prompt).",
+      "difficulty": "hard",
+      "topic": "LLMs for Scientific Ideation & Explanation Discovery"
+    },
+    {
+      "qid": "U019",
+      "question": "What convergence threshold was used to stop coordinate descent in the MaLoRA adapter merging optimization?",
+      "keywords": [
+        "convergence",
+        "threshold",
+        "was",
+        "stop",
+        "coordinate",
+        "descent",
+        "malora",
+        "adapter",
+        "merging",
+        "optimization"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Paper 2611.14397 presents theoretical margin bounds for adapter merging, but empirical stopping thresholds for coordinate descent are not specified.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (unexplained_threshold).",
+      "difficulty": "hard",
+      "topic": "Parameter-Efficient Fine-Tuning (PEFT) & LoRA"
+    },
+    {
+      "qid": "U020",
+      "question": "What loss weighting coefficient was assigned to the patch compression loss versus the classification loss in C2-Routing?",
+      "keywords": [
+        "loss",
+        "weighting",
+        "coefficient",
+        "was",
+        "assigned",
+        "patch",
+        "compression",
+        "loss",
+        "versus",
+        "classification",
+        "loss",
+        "c2-routing"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Paper 2611.14469 describes complementary cropping and token compression, but specific multi-task loss balance coefficients are not detailed in the chunks.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (unexplained_coefficient).",
+      "difficulty": "hard",
+      "topic": "Computer Vision & Generative Diffusion Models"
+    },
+    {
+      "qid": "U021",
+      "question": "How does MaLoRA's margin perspective improve speculative decoding acceptance lengths when training draft models with REAL loss?",
+      "keywords": [
+        "malora",
+        "margin",
+        "perspective",
+        "improve",
+        "speculative",
+        "decoding",
+        "acceptance",
+        "lengths",
+        "training",
+        "draft",
+        "models",
+        "real",
+        "loss"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Conflates two unrelated papers: MaLoRA (2611.14397, PEFT catastrophic forgetting) and REAL loss (2611.14399, speculative decoding). No relationship exists.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (false_conflation).",
+      "difficulty": "medium",
+      "topic": "Cross-Domain Distractor"
+    },
+    {
+      "qid": "U022",
+      "question": "What speedup does Earlybird's 29M streaming ASR model achieve when ranking protein-ligand poses in the Pyrite benchmark?",
+      "keywords": [
+        "speedup",
+        "earlybird",
+        "29m",
+        "streaming",
+        "asr",
+        "achieve",
+        "ranking",
+        "protein-ligand",
+        "poses",
+        "pyrite",
+        "benchmark"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Conflates speech recognition (2611.14421) with molecular ligand docking (2611.14511). No intersection exists in the corpus.",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (false_conflation).",
+      "difficulty": "medium",
+      "topic": "Cross-Domain Distractor"
+    },
+    {
+      "qid": "U023",
+      "question": "How does the OmniGibson simulator from the BEHAVIOR challenge simulate South Asian monsoon tropospheric precipitation?",
+      "keywords": [
+        "omnigibson",
+        "simulator",
+        "from",
+        "behavior",
+        "challenge",
+        "simulate",
+        "south",
+        "asian",
+        "monsoon",
+        "tropospheric",
+        "precipitation"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Conflates robotics household manipulation (2611.14432) with atmospheric monsoon thermodynamics (2611.14401).",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (false_conflation).",
+      "difficulty": "medium",
+      "topic": "Cross-Domain Distractor"
+    },
+    {
+      "qid": "U024",
+      "question": "How does C2-Routing visual token cropping accelerate SQL query execution in the FERN table retrieval pipeline?",
+      "keywords": [
+        "c2-routing",
+        "visual",
+        "token",
+        "cropping",
+        "accelerate",
+        "sql",
+        "query",
+        "execution",
+        "fern",
+        "table",
+        "retrieval",
+        "pipeline"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Conflates vision-language token pruning (2611.14469) with database table schema ranking for text-to-SQL (2611.14477).",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (false_conflation).",
+      "difficulty": "medium",
+      "topic": "Cross-Domain Distractor"
+    },
+    {
+      "qid": "U025",
+      "question": "How does TorchCurves differentiable parametric curve fitting optimize policy post-training reference resets in language models?",
+      "keywords": [
+        "torchcurves",
+        "differentiable",
+        "parametric",
+        "curve",
+        "fitting",
+        "optimize",
+        "policy",
+        "post-training",
+        "reference",
+        "resets",
+        "language",
+        "models"
+      ],
+      "matching_chunks_count": 0,
+      "potential_matches": [],
+      "missing_info": "Conflates geometric curve fitting (2611.14516) with reinforcement learning policy collapse (2611.14467).",
+      "closest": [],
+      "notes": "Verified absent or insufficiently explained across all 30 parsed documents (false_conflation).",
+      "difficulty": "medium",
+      "topic": "Cross-Domain Distractor"
+    }
+  ]
+}
