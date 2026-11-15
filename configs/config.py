@@ -76,12 +76,22 @@ class RetrievalConfig(BaseModel):
     exclude_sections: List[str] = Field(default_factory=lambda: ["References"])
 
 
+class RerankerConfig(BaseModel):
+    model_name: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    candidate_pool_size: int = 20
+    top_k: int = 10
+    max_length: int = 512
+    batch_size: int = 16
+    device: str = "cpu"
+
+
 class LLMConfig(BaseModel):
     provider: str = "ollama"
     base_url: str = "http://localhost:11434"
     model: str = "qwen2.5:3b"
     temperature: float = 0.1
     max_tokens: int = 1024
+    context_window: int = 4096
     timeout_seconds: int = 60
 
 
@@ -103,6 +113,7 @@ class Settings(BaseSettings):
     embedding: EmbeddingConfig = Field(default_factory=EmbeddingConfig)
     chunking: ChunkingConfig = Field(default_factory=ChunkingConfig)
     retrieval: RetrievalConfig = Field(default_factory=RetrievalConfig)
+    reranker: RerankerConfig = Field(default_factory=RerankerConfig)
     llm: LLMConfig = Field(default_factory=LLMConfig)
     logging: LoggingConfig = Field(default_factory=LoggingConfig)
 

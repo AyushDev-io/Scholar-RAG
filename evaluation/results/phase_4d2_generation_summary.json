@@ -1,0 +1,219 @@
+{
+  "benchmark_name": "ScholarRAG Phase 4D.2 Full 75-Question Generation Benchmark",
+  "benchmark_timestamp": "2026-11-15T09:55:16Z",
+  "total_benchmark_time_seconds": 8702.04,
+  "total_benchmark_time_hours": 2.42,
+  "configuration": {
+    "retriever": "Hybrid RRF (Dense BGE-base-en-v1.5 + Sparse BM25, k=60)",
+    "dense_pool_size": 20,
+    "sparse_pool_size": 20,
+    "final_top_k": 10,
+    "reranker": "disabled",
+    "bge_query_instruction": "disabled",
+    "model": "qwen2.5:3b",
+    "context_window": 4096,
+    "context_budget": 3200,
+    "temperature": 0.1,
+    "max_tokens": 512
+  },
+  "system_resources": {
+    "ram_total_gb": 15.33,
+    "ram_available_gb": 1.64,
+    "ram_used_gb": 13.68
+  },
+  "aggregate_all_75": {
+    "group_name": "all_75",
+    "total_questions": 75,
+    "successful_executions": 75,
+    "failed_executions": 0,
+    "execution_success_rate": 1.0,
+    "retrieval_and_context": {
+      "gold_recall_at_10": 0.88,
+      "complete_evidence_set_at_10": 0.78,
+      "gold_in_context_rate": 0.88
+    },
+    "generation_behavior": {
+      "abstained_count": 36,
+      "abstention_rate": 0.48,
+      "substantive_answers_count": 39,
+      "degenerate_count": 0,
+      "degenerate_rate": 0.0,
+      "empty_count": 0,
+      "empty_rate": 0.0
+    },
+    "latency_seconds": {
+      "mean_generation": 115.75,
+      "p50_generation": 103.9,
+      "p95_generation": 153.53,
+      "mean_total": 116.02,
+      "p95_total": 153.77
+    },
+    "citations": {
+      "non_abstained_answers": 39,
+      "citation_bearing_count": 39,
+      "citation_bearing_rate": 1.0,
+      "zero_citation_count": 0,
+      "has_invalid_citations_count": 5,
+      "total_citations_emitted": 74,
+      "valid_citations_count": 68,
+      "citation_validity_rate": 0.9189,
+      "average_citation_precision": 0.9231
+    }
+  },
+  "aggregate_answerable_50": {
+    "group_name": "answerable_50",
+    "total_questions": 50,
+    "successful_executions": 50,
+    "failed_executions": 0,
+    "execution_success_rate": 1.0,
+    "retrieval_and_context": {
+      "gold_recall_at_10": 0.88,
+      "complete_evidence_set_at_10": 0.78,
+      "gold_in_context_rate": 0.88
+    },
+    "generation_behavior": {
+      "abstained_count": 12,
+      "abstention_rate": 0.24,
+      "substantive_answers_count": 38,
+      "degenerate_count": 0,
+      "degenerate_rate": 0.0,
+      "empty_count": 0,
+      "empty_rate": 0.0
+    },
+    "latency_seconds": {
+      "mean_generation": 125.27,
+      "p50_generation": 112.57,
+      "p95_generation": 161.45,
+      "mean_total": 125.51,
+      "p95_total": 161.67
+    },
+    "citations": {
+      "non_abstained_answers": 38,
+      "citation_bearing_count": 38,
+      "citation_bearing_rate": 1.0,
+      "zero_citation_count": 0,
+      "has_invalid_citations_count": 4,
+      "total_citations_emitted": 73,
+      "valid_citations_count": 68,
+      "citation_validity_rate": 0.9315,
+      "average_citation_precision": 0.9474
+    }
+  },
+  "aggregate_single_hop_30": {
+    "group_name": "single_hop_30",
+    "total_questions": 30,
+    "successful_executions": 30,
+    "failed_executions": 0,
+    "execution_success_rate": 1.0,
+    "retrieval_and_context": {
+      "gold_recall_at_10": 1.0,
+      "complete_evidence_set_at_10": 1.0,
+      "gold_in_context_rate": 1.0
+    },
+    "generation_behavior": {
+      "abstained_count": 4,
+      "abstention_rate": 0.1333,
+      "substantive_answers_count": 26,
+      "degenerate_count": 0,
+      "degenerate_rate": 0.0,
+      "empty_count": 0,
+      "empty_rate": 0.0
+    },
+    "latency_seconds": {
+      "mean_generation": 130.44,
+      "p50_generation": 107.36,
+      "p95_generation": 167.37,
+      "mean_total": 130.67,
+      "p95_total": 167.62
+    },
+    "citations": {
+      "non_abstained_answers": 26,
+      "citation_bearing_count": 26,
+      "citation_bearing_rate": 1.0,
+      "zero_citation_count": 0,
+      "has_invalid_citations_count": 2,
+      "total_citations_emitted": 44,
+      "valid_citations_count": 42,
+      "citation_validity_rate": 0.9545,
+      "average_citation_precision": 0.9519
+    }
+  },
+  "aggregate_multi_chunk_20": {
+    "group_name": "multi_chunk_20",
+    "total_questions": 20,
+    "successful_executions": 20,
+    "failed_executions": 0,
+    "execution_success_rate": 1.0,
+    "retrieval_and_context": {
+      "gold_recall_at_10": 0.7,
+      "complete_evidence_set_at_10": 0.45,
+      "gold_in_context_rate": 0.7
+    },
+    "generation_behavior": {
+      "abstained_count": 8,
+      "abstention_rate": 0.4,
+      "substantive_answers_count": 12,
+      "degenerate_count": 0,
+      "degenerate_rate": 0.0,
+      "empty_count": 0,
+      "empty_rate": 0.0
+    },
+    "latency_seconds": {
+      "mean_generation": 117.51,
+      "p50_generation": 120.71,
+      "p95_generation": 149.06,
+      "mean_total": 117.78,
+      "p95_total": 149.3
+    },
+    "citations": {
+      "non_abstained_answers": 12,
+      "citation_bearing_count": 12,
+      "citation_bearing_rate": 1.0,
+      "zero_citation_count": 0,
+      "has_invalid_citations_count": 2,
+      "total_citations_emitted": 29,
+      "valid_citations_count": 26,
+      "citation_validity_rate": 0.8966,
+      "average_citation_precision": 0.9375
+    }
+  },
+  "aggregate_unanswerable_25": {
+    "group_name": "unanswerable_25",
+    "total_questions": 25,
+    "successful_executions": 25,
+    "failed_executions": 0,
+    "execution_success_rate": 1.0,
+    "retrieval_and_context": {
+      "gold_recall_at_10": 1.0,
+      "complete_evidence_set_at_10": 1.0,
+      "gold_in_context_rate": 1.0
+    },
+    "generation_behavior": {
+      "abstained_count": 24,
+      "abstention_rate": 0.96,
+      "substantive_answers_count": 1,
+      "degenerate_count": 0,
+      "degenerate_rate": 0.0,
+      "empty_count": 0,
+      "empty_rate": 0.0
+    },
+    "latency_seconds": {
+      "mean_generation": 96.73,
+      "p50_generation": 100.34,
+      "p95_generation": 116.0,
+      "mean_total": 97.03,
+      "p95_total": 116.25
+    },
+    "citations": {
+      "non_abstained_answers": 1,
+      "citation_bearing_count": 1,
+      "citation_bearing_rate": 1.0,
+      "zero_citation_count": 0,
+      "has_invalid_citations_count": 1,
+      "total_citations_emitted": 1,
+      "valid_citations_count": 0,
+      "citation_validity_rate": 0.0,
+      "average_citation_precision": 0.0
+    }
+  }
+}

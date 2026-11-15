@@ -1,0 +1,72 @@
+{
+  "title": "Phase 4D.1 Re-evaluation Comparison",
+  "description": "Controlled before-and-after comparison of F001, F002, F011 after citation validator regex fix and grounded prompt hardening.",
+  "questions_compared": [
+    {
+      "question_id": "F001",
+      "question": "What is Low-Rank Adaptation (LoRA) and what efficiency benefits does it offer for large neural networks?",
+      "original": {
+        "generated_answer": "Low-Rank Adaptation (LoRA) is a method for parameter-efficient fine-tuning of large neural networks, achieving strong task adaptation with minimal trainable parameters and low optimization cost. It augments pre-trained weight matrices \\( w \\) with low-rank adapters \\( b \\), keeping \\( w \\) frozen. Empirically, LoRA matches the performance of full fine-tuning while training only a small fraction of the parameters. [Doc 1 | ID: 2611.14397#c1_be58ee527444f3a2]",
+        "abstained": false,
+        "total_citations": 0,
+        "valid_citations": 0,
+        "generation_latency": 160.2705
+      },
+      "revised": {
+        "generated_answer": "Low-Rank Adaptation (LoRA) is a method for parameter-efficient fine-tuning of large neural networks, as described in [Doc 1 | ID: 2611.14397#c1_be58ee527444f3a2]. It achieves strong task adaptation with minimal trainable parameters and low optimization cost. Practitioners have observed two striking properties of LoRA: robustness to catastrophic forgetting and the ability to merge independently trained adapters into a single model that performs competitively across multiple tasks. LoRA addresses the challenge of traditional full fine-tuning, which updates all parameters of a pre-trained model, by augmenting pre-trained weight matrices with low-rank adapters. This augmentation allows for adaptation while keeping the pre-trained weights frozen, leading to a significant reduction in the number of trainable parameters and lowering the optimization cost. Therefore, LoRA offers substantial efficiency benefits for large neural networks. [Doc 2 | ID: 2611.14397#c2_e6be93fd596d0df2]",
+        "abstained": false,
+        "total_citations": 2,
+        "valid_citations": 2,
+        "generation_latency": 169.8354
+      },
+      "analysis": {
+        "generation_outcome": "unchanged",
+        "citation_parsing_outcome": "citations_now_present_and_valid"
+      }
+    },
+    {
+      "question_id": "F002",
+      "question": "How does speculative decoding accelerate LLM inference during generation?",
+      "original": {
+        "generated_answer": "Speculative decoding accelerates LLM inference by having a draft model propose multiple tokens for the target model to verify in one forward pass. This approach is based on the speculative decoding framework, where a frozen target model and a trainable draft model share a vocabulary. Each decoding round starts from a fixed prefix, and the draft proposes up to γ tokens, which the target evaluates in parallel but accepts sequentially, stopping at the first rejection. This method is governed by the expected acceptance length (EAL), which is the expected number of accepted draft tokens per round. The speculative decoding framework allows implementations with a parallel backbone and a causal head, enabling parallel processing of draft proposals and target evaluations.",
+        "abstained": false,
+        "total_citations": 0,
+        "valid_citations": 0,
+        "generation_latency": 143.7779
+      },
+      "revised": {
+        "generated_answer": "Speculative decoding accelerates LLM inference by having a draft model propose multiple tokens for the target model to verify in one forward pass [Doc 3 | ID: 2611.14399#c4_9cec247f7219d1d0]. This approach allows the target model to evaluate the proposed tokens in parallel but accepts them sequentially, stopping at the first rejection. By doing so, it reduces the number of rounds needed for the target model to verify the proposed tokens, thereby speeding up the inference process [Doc 6 | ID: 2611.14399#c5_2070d38d0e5e9d47].",
+        "abstained": false,
+        "total_citations": 2,
+        "valid_citations": 2,
+        "generation_latency": 141.2983
+      },
+      "analysis": {
+        "generation_outcome": "improved",
+        "citation_parsing_outcome": "citations_now_present_and_valid"
+      }
+    },
+    {
+      "question_id": "F011",
+      "question": "Why does UTF-8 introduce cross-lingual inequities in language models according to the study on text encodings?",
+      "original": {
+        "generated_answer": "[Doc 1 | ID: 2611.14459#c1_fa47d0c66b4a1eee]",
+        "abstained": false,
+        "total_citations": 0,
+        "valid_citations": 0,
+        "generation_latency": 127.2548
+      },
+      "revised": {
+        "generated_answer": "[Doc 1 | ID: 2611.14459#c1_fa47d0c66b4a1eee] According to the study, UTF-8 introduces cross-lingual inequities in language models due to its variable-length design. This means that different languages may have varying lengths of text encoded in UTF-8, which can lead to differences in model performance. Specifically, the study mentions that languages with information-dense characters, such as Chinese and Korean, significantly benefit from compressive encodings, while languages with less information-dense characters, such as Georgian and Tamil, are largely insensitive to encoding choice. Therefore, UTF-8's variable-length design can introduce disparities in model performance across different languages. [Doc 1 | ID: 2611.14459#c1_fa47d0c66b4a1eee]",
+        "abstained": false,
+        "total_citations": 2,
+        "valid_citations": 2,
+        "generation_latency": 145.6494
+      },
+      "analysis": {
+        "generation_outcome": "improved",
+        "citation_parsing_outcome": "citations_now_present_and_valid"
+      }
+    }
+  ]
+}

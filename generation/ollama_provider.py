@@ -20,7 +20,8 @@ class OllamaProvider(LLMInterface):
         model: Optional[str] = None,
         temperature: Optional[float] = None,
         max_tokens: Optional[int] = None,
-        timeout_seconds: Optional[int] = None
+        timeout_seconds: Optional[int] = None,
+        context_window: Optional[int] = None
     ):
         settings = get_settings()
         self.base_url = (base_url or settings.llm.base_url).rstrip("/")
@@ -30,6 +31,7 @@ class OllamaProvider(LLMInterface):
         )
         self.default_max_tokens = max_tokens or settings.llm.max_tokens
         self.timeout_seconds = timeout_seconds or settings.llm.timeout_seconds
+        self.context_window = context_window or getattr(settings.llm, "context_window", 4096)
 
         # Check connectivity and model availability
         if not self.check_health():
@@ -84,6 +86,7 @@ class OllamaProvider(LLMInterface):
             "options": {
                 "temperature": temp,
                 "num_predict": tokens_limit,
+                "num_ctx": self.context_window,
             }
         }
         if system_prompt:
@@ -147,6 +150,7 @@ class OllamaProvider(LLMInterface):
             "options": {
                 "temperature": temp,
                 "num_predict": tokens_limit,
+                "num_ctx": self.context_window,
             }
         }
 

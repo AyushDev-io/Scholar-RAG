@@ -1,0 +1,163 @@
+{
+  "calibration_dataset_id": "phase_3e_calibration_v1",
+  "description": "Within-corpus calibration dataset of 15 questions for ScholarRAG Phase 3E. Completely independent from the 75 frozen benchmark questions and gold chunk references.",
+  "dataset_type": "within_corpus_calibration",
+  "num_questions": 15,
+  "category_counts": {
+    "single_hop": 6,
+    "multi_chunk": 4,
+    "unanswerable": 5
+  },
+  "questions": [
+    {
+      "question_id": "CAL_F001",
+      "question_type": "single_hop",
+      "question": "In the thermodynamic precipitation equation discovered for the South Asian monsoon, what vertical pressure intervals define the boundary layer (b) and the lower free troposphere (l)?",
+      "expected_answer": "The boundary layer (b) is defined as the lowest 100 hPa above the surface, and the lower free troposphere (l) is defined from the top of the boundary layer to 500 hPa.",
+      "relevant_chunk_ids": [
+        "2611.14401#c6_98666597214d3709"
+      ],
+      "source_paper": "2611.14401"
+    },
+    {
+      "question_id": "CAL_F002",
+      "question_type": "single_hop",
+      "question": "What hidden layer dimensions, activation function, and dropout probability are used in the neural network architecture that predicts South Asian monsoon precipitation from learned kernels?",
+      "expected_answer": "The architecture uses hidden layer sizes of 256, 128, 64, and 32 with GELU activations and dropout probability of 0.1, trained using the Adam optimizer.",
+      "relevant_chunk_ids": [
+        "2611.14401#c9_74ff332a27560562"
+      ],
+      "source_paper": "2611.14401"
+    },
+    {
+      "question_id": "CAL_F003",
+      "question_type": "single_hop",
+      "question": "Which three physical and chemical properties of energetic materials are predicted using the TabPFN tabular foundation model?",
+      "expected_answer": "TabPFN is used to predict impact sensitivity, decomposition temperature, and crystal density.",
+      "relevant_chunk_ids": [
+        "2611.14462#c33_af07b886aca7d5b9"
+      ],
+      "source_paper": "2611.14462"
+    },
+    {
+      "question_id": "CAL_F004",
+      "question_type": "single_hop",
+      "question": "In TimeSeek's adaptive slot channel modeling, what parameter controls the activation routing probability between channel-independent and channel-dependent modeling?",
+      "expected_answer": "A predefined threshold tau controls the routing probability w to activate channel modeling.",
+      "relevant_chunk_ids": [
+        "2611.14491#c16_9ce8c00f643378f9"
+      ],
+      "source_paper": "2611.14491"
+    },
+    {
+      "question_id": "CAL_F005",
+      "question_type": "single_hop",
+      "question": "What simulation environment is utilized by the 2026 BEHAVIOR Challenge to evaluate robot policies on long-horizon household activities?",
+      "expected_answer": "The OmniGibson simulation environment.",
+      "relevant_chunk_ids": [
+        "2611.14432#c3_dfed5c00a7402f06"
+      ],
+      "source_paper": "2611.14432"
+    },
+    {
+      "question_id": "CAL_F006",
+      "question_type": "single_hop",
+      "question": "Which two standard numerical Python libraries are cited by TorchCurves as providing established 1D and 2D polynomial and B-spline implementations?",
+      "expected_answer": "NumPy and SciPy.",
+      "relevant_chunk_ids": [
+        "2611.14516#c3_9bbd5ad126d7f0b0"
+      ],
+      "source_paper": "2611.14516"
+    },
+    {
+      "question_id": "CAL_M001",
+      "question_type": "multi_chunk",
+      "question": "In discovering equations for South Asian monsoon precipitation, how are the vertical thermodynamic kernels for relative humidity and equivalent potential temperature defined and jointly learned with the predictive neural network?",
+      "expected_answer": "The thermodynamic features are defined over boundary layer and lower free tropospheric layers, and the kernels are learned jointly with a downstream neural network that predicts precipitation from standardized features.",
+      "relevant_chunk_ids": [
+        "2611.14401#c6_98666597214d3709",
+        "2611.14401#c10_4901aa7594cd63d3"
+      ],
+      "source_paper": "2611.14401"
+    },
+    {
+      "question_id": "CAL_M002",
+      "question_type": "multi_chunk",
+      "question": "How does the TimeSeek foundation model structure its feature extraction to handle multi-task pre-training across diverse time-series domains with varying temporal dependencies?",
+      "expected_answer": "TimeSeek adopts a two-stage pre-training paradigm across distinct domain temporal dependencies, employing multi-scale feature extraction where fused representations are routed to fine-scale feature extractors.",
+      "relevant_chunk_ids": [
+        "2611.14491#c2_2c7ac53f1904097e",
+        "2611.14491#c15_ac53d89addaf4c78"
+      ],
+      "source_paper": "2611.14491"
+    },
+    {
+      "question_id": "CAL_M003",
+      "question_type": "multi_chunk",
+      "question": "What operational bottlenecks make evaluating long-horizon household policies in the BEHAVIOR OmniGibson challenge computationally expensive?",
+      "expected_answer": "The challenge involves long-horizon household activities in OmniGibson where individual episodes take tens of minutes of wall clock time and the simulator requires 6 to 9 minutes to boot.",
+      "relevant_chunk_ids": [
+        "2611.14432#c3_dfed5c00a7402f06",
+        "2611.14432#c17_a70cdbc69e3a31af"
+      ],
+      "source_paper": "2611.14432"
+    },
+    {
+      "question_id": "CAL_M004",
+      "question_type": "multi_chunk",
+      "question": "How does TorchCurves bridge classical numerical spline representations with deep neural networks using PyTorch modules?",
+      "expected_answer": "TorchCurves relates classical 1D and 2D splines in NumPy/SciPy to vectorized neural network layers by providing custom PyTorch modules that compose nn.Embedding with Legendre curve representations.",
+      "relevant_chunk_ids": [
+        "2611.14516#c3_9bbd5ad126d7f0b0",
+        "2611.14516#c7_7ce72d7aa28d33ba"
+      ],
+      "source_paper": "2611.14516"
+    },
+    {
+      "question_id": "CAL_U001",
+      "question_type": "unanswerable",
+      "question": "What exact numerical random seed and convergence tolerance threshold epsilon were specified for the PySR symbolic regression search in Discovering Equations for South Asian Monsoon Precipitation?",
+      "expected_answer": null,
+      "relevant_chunk_ids": [],
+      "source_paper": "2611.14401",
+      "unanswerable_rationale": "The paper discusses symbolic regression and neural kernel distillation, but does not disclose an exact numerical random seed or epsilon convergence tolerance for the search."
+    },
+    {
+      "question_id": "CAL_U002",
+      "question_type": "unanswerable",
+      "question": "How does TimeSeek's discrete Fourier tokenizer compress 44.1 kHz audio spectrograms into temporal patch embeddings for multi-domain pre-training?",
+      "expected_answer": null,
+      "relevant_chunk_ids": [],
+      "source_paper": "2611.14491",
+      "unanswerable_rationale": "False premise. TimeSeek is an analytic time-series foundation model for sensor, energy, and traffic data; it does not process 44.1 kHz audio or contain an audio Fourier tokenizer."
+    },
+    {
+      "question_id": "CAL_U003",
+      "question_type": "unanswerable",
+      "question": "What exact hardware power meter sampling frequency in Hertz was used to measure GPU energy consumption during the Pterodactyl translation evaluation benchmark?",
+      "expected_answer": null,
+      "relevant_chunk_ids": [],
+      "source_paper": "2611.14480",
+      "unanswerable_rationale": "The paper benchmarks prompt efficiency and speed, but does not disclose a hardware power meter or sampling frequency in Hertz."
+    },
+    {
+      "question_id": "CAL_U004",
+      "question_type": "unanswerable",
+      "question": "How does the BEHAVIOR robot policy utilize 6-axis optical tactile fingertip sensors to prevent slip when grasping kitchen utensils in OmniGibson?",
+      "expected_answer": null,
+      "relevant_chunk_ids": [],
+      "source_paper": "2611.14432",
+      "unanswerable_rationale": "False premise. The BEHAVIOR challenge robot policy uses vision and proprioception in OmniGibson; it does not model or utilize 6-axis optical tactile fingertip sensors."
+    },
+    {
+      "question_id": "CAL_U005",
+      "question_type": "unanswerable",
+      "question": "What exact total training compute FLOPs and batch sizing schedule were utilized to train the Gemini 1.5 Flash vision encoder on 3D Gaussian splat datasets?",
+      "expected_answer": null,
+      "relevant_chunk_ids": [],
+      "source_paper": "None",
+      "unanswerable_rationale": "Out-of-corpus question. The 30 arXiv research papers do not contain internal Google DeepMind training compute FLOPs or batch sizing schedules for Gemini 1.5 Flash."
+    }
+  ]
+}
+

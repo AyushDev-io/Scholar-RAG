@@ -12,6 +12,8 @@ from ingestion.chunker import TextChunk
 
 logger = setup_logger("vector_store")
 
+_shared_local_clients: Dict[str, QdrantClient] = {}
+
 
 def chunk_id_to_uuid(chunk_id: str) -> str:
     """Converts a deterministic string chunk_id to a valid UUIDv5 string."""
@@ -72,8 +74,13 @@ class QdrantVectorStore(VectorStoreInterface):
         else:
             # Local persistent disk storage
             path = storage_path or settings.storage.get_qdrant_path()
-            logger.info(f"Initializing local persistent Qdrant at {path}")
-            self.client = QdrantClient(path=str(path))
+            path_str = str(Path(path).resolve())
+            if path_str in _shared_local_clients:
+                self.client = _shared_local_clients[path_str]
+            else:
+                logger.info(f"Initializing local persistent Qdrant at {path_str}")
+                self.client = QdrantClient(path=path_str)
+                _shared_local_clients[path_str] = self.client
 
         self.create_collection_if_not_exists(self.collection_name, self.vector_size)
 

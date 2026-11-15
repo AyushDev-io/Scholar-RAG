@@ -1,0 +1,299 @@
+{
+  "dataset": "phase_3e_calibration_v1",
+  "num_calibration_questions": 15,
+  "abstention_thresholds": {
+    "dense_cosine": 0.7907,
+    "bm25": 24.0676,
+    "hybrid_rrf": 0.0327,
+    "ce_top1": 0.9833,
+    "ce_margin": 1.7211
+  },
+  "calibration_performance": {
+    "dense_cosine": {
+      "threshold": 0.7907,
+      "counts": {
+        "TA": 10,
+        "FR": 0,
+        "TR": 4,
+        "FA": 1,
+        "total": 15
+      },
+      "rates": {
+        "TAR": 1.0,
+        "FRR": 0.0,
+        "TRR": 0.8,
+        "FAR": 0.2,
+        "balanced_accuracy": 0.9,
+        "unanswerable_precision": 1.0,
+        "unanswerable_recall": 0.8,
+        "unanswerable_f1": 0.8889,
+        "coverage": 0.7333,
+        "selective_risk": 0.0909
+      }
+    },
+    "bm25": {
+      "threshold": 24.0676,
+      "counts": {
+        "TA": 10,
+        "FR": 0,
+        "TR": 4,
+        "FA": 1,
+        "total": 15
+      },
+      "rates": {
+        "TAR": 1.0,
+        "FRR": 0.0,
+        "TRR": 0.8,
+        "FAR": 0.2,
+        "balanced_accuracy": 0.9,
+        "unanswerable_precision": 1.0,
+        "unanswerable_recall": 0.8,
+        "unanswerable_f1": 0.8889,
+        "coverage": 0.7333,
+        "selective_risk": 0.0909
+      }
+    },
+    "hybrid_rrf": {
+      "threshold": 0.0327,
+      "counts": {
+        "TA": 6,
+        "FR": 4,
+        "TR": 5,
+        "FA": 0,
+        "total": 15
+      },
+      "rates": {
+        "TAR": 0.6,
+        "FRR": 0.4,
+        "TRR": 1.0,
+        "FAR": 0.0,
+        "balanced_accuracy": 0.8,
+        "unanswerable_precision": 0.5556,
+        "unanswerable_recall": 1.0,
+        "unanswerable_f1": 0.7143,
+        "coverage": 0.4,
+        "selective_risk": 0.0
+      }
+    },
+    "ce_top1": {
+      "threshold": 0.9833,
+      "counts": {
+        "TA": 10,
+        "FR": 0,
+        "TR": 5,
+        "FA": 0,
+        "total": 15
+      },
+      "rates": {
+        "TAR": 1.0,
+        "FRR": 0.0,
+        "TRR": 1.0,
+        "FAR": 0.0,
+        "balanced_accuracy": 1.0,
+        "unanswerable_precision": 1.0,
+        "unanswerable_recall": 1.0,
+        "unanswerable_f1": 1.0,
+        "coverage": 0.6667,
+        "selective_risk": 0.0
+      }
+    },
+    "ce_margin": {
+      "threshold": 1.7211,
+      "counts": {
+        "TA": 2,
+        "FR": 8,
+        "TR": 5,
+        "FA": 0,
+        "total": 15
+      },
+      "rates": {
+        "TAR": 0.2,
+        "FRR": 0.8,
+        "TRR": 1.0,
+        "FAR": 0.0,
+        "balanced_accuracy": 0.6,
+        "unanswerable_precision": 0.3846,
+        "unanswerable_recall": 1.0,
+        "unanswerable_f1": 0.5556,
+        "coverage": 0.1333,
+        "selective_risk": 0.0
+      }
+    }
+  },
+  "adaptive_policy_a_fast": {
+    "dense_sim_threshold": 0.839,
+    "max_rank_spread": 2,
+    "rule_description": "Return Top-5 if s_dense >= 0.839 and abs(dense_rank - sparse_rank) <= 2, else return Top-10."
+  },
+  "adaptive_policy_b_ce": {
+    "ce_decay_threshold": 2.0,
+    "rule_description": "Return Top-5 if (ce_score_rank1 - ce_score_rank3) > 2.0, else return Top-10."
+  },
+  "per_question_calibration": [
+    {
+      "question_id": "CAL_F001",
+      "question_type": "single_hop",
+      "is_answerable": 1,
+      "s_dense": 0.8074,
+      "s_bm25": 75.6514,
+      "s_rrf": 0.032522,
+      "s_ce1": 4.1247,
+      "s_margin": 0.3668,
+      "rank_spread": 1
+    },
+    {
+      "question_id": "CAL_F002",
+      "question_type": "single_hop",
+      "is_answerable": 1,
+      "s_dense": 0.8075,
+      "s_bm25": 38.3364,
+      "s_rrf": 0.032787,
+      "s_ce1": 1.548,
+      "s_margin": 0.3491,
+      "rank_spread": 0
+    },
+    {
+      "question_id": "CAL_F003",
+      "question_type": "single_hop",
+      "is_answerable": 1,
+      "s_dense": 0.8919,
+      "s_bm25": 42.9692,
+      "s_rrf": 0.032002,
+      "s_ce1": 9.425,
+      "s_margin": 0.8394,
+      "rank_spread": 1
+    },
+    {
+      "question_id": "CAL_F004",
+      "question_type": "single_hop",
+      "is_answerable": 1,
+      "s_dense": 0.7986,
+      "s_bm25": 47.3435,
+      "s_rrf": 0.032787,
+      "s_ce1": 5.9253,
+      "s_margin": 2.1827,
+      "rank_spread": 0
+    },
+    {
+      "question_id": "CAL_F005",
+      "question_type": "single_hop",
+      "is_answerable": 1,
+      "s_dense": 0.8503,
+      "s_bm25": 39.9455,
+      "s_rrf": 0.032787,
+      "s_ce1": 7.2478,
+      "s_margin": 1.1996,
+      "rank_spread": 0
+    },
+    {
+      "question_id": "CAL_F006",
+      "question_type": "single_hop",
+      "is_answerable": 1,
+      "s_dense": 0.8314,
+      "s_bm25": 30.0307,
+      "s_rrf": 0.032787,
+      "s_ce1": 3.8793,
+      "s_margin": 2.7139,
+      "rank_spread": 0
+    },
+    {
+      "question_id": "CAL_M001",
+      "question_type": "multi_chunk",
+      "is_answerable": 1,
+      "s_dense": 0.8586,
+      "s_bm25": 70.1182,
+      "s_rrf": 0.032002,
+      "s_ce1": 4.2707,
+      "s_margin": 0.105,
+      "rank_spread": 1
+    },
+    {
+      "question_id": "CAL_M002",
+      "question_type": "multi_chunk",
+      "is_answerable": 1,
+      "s_dense": 0.8658,
+      "s_bm25": 32.215,
+      "s_rrf": 0.032787,
+      "s_ce1": 5.9486,
+      "s_margin": 0.3443,
+      "rank_spread": 0
+    },
+    {
+      "question_id": "CAL_M003",
+      "question_type": "multi_chunk",
+      "is_answerable": 1,
+      "s_dense": 0.799,
+      "s_bm25": 25.4782,
+      "s_rrf": 0.032266,
+      "s_ce1": 3.3601,
+      "s_margin": 0.1902,
+      "rank_spread": 2
+    },
+    {
+      "question_id": "CAL_M004",
+      "question_type": "multi_chunk",
+      "is_answerable": 1,
+      "s_dense": 0.8799,
+      "s_bm25": 40.2174,
+      "s_rrf": 0.032787,
+      "s_ce1": 2.8792,
+      "s_margin": 0.329,
+      "rank_spread": 0
+    },
+    {
+      "question_id": "CAL_U001",
+      "question_type": "unanswerable",
+      "is_answerable": 0,
+      "s_dense": 0.8336,
+      "s_bm25": 53.3441,
+      "s_rrf": 0.032002,
+      "s_ce1": 0.4186,
+      "s_margin": 0.6922,
+      "rank_spread": 1
+    },
+    {
+      "question_id": "CAL_U002",
+      "question_type": "unanswerable",
+      "is_answerable": 0,
+      "s_dense": 0.7828,
+      "s_bm25": 20.2907,
+      "s_rrf": 0.031778,
+      "s_ce1": -2.6031,
+      "s_margin": 1.1717,
+      "rank_spread": 4
+    },
+    {
+      "question_id": "CAL_U003",
+      "question_type": "unanswerable",
+      "is_answerable": 0,
+      "s_dense": 0.695,
+      "s_bm25": 21.1189,
+      "s_rrf": 0.032266,
+      "s_ce1": -5.1448,
+      "s_margin": 0.4914,
+      "rank_spread": 2
+    },
+    {
+      "question_id": "CAL_U004",
+      "question_type": "unanswerable",
+      "is_answerable": 0,
+      "s_dense": 0.7016,
+      "s_bm25": 22.6569,
+      "s_rrf": 0.032522,
+      "s_ce1": -4.3188,
+      "s_margin": 1.2596,
+      "rank_spread": 1
+    },
+    {
+      "question_id": "CAL_U005",
+      "question_type": "unanswerable",
+      "is_answerable": 0,
+      "s_dense": 0.7465,
+      "s_bm25": 14.9996,
+      "s_rrf": 0.031514,
+      "s_ce1": -3.8051,
+      "s_margin": 0.4545,
+      "rank_spread": 3
+    }
+  ]
+}
