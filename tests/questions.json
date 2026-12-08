@@ -1,0 +1,1674 @@
+{
+  "source_dataset": "evaluation/dataset/scholarrag_eval_v1.json",
+  "total_questions": 75,
+  "questions": [
+    {
+      "id": "F001",
+      "question_type": "single_hop",
+      "question": "What is Low-Rank Adaptation (LoRA) and what efficiency benefits does it offer for large neural networks?",
+      "expected_answerability": "answerable",
+      "expected_answer": "LoRA is a parameter-efficient fine-tuning method for large neural networks that achieves strong task adaptation with minimal trainable parameters and low optimization cost.",
+      "expected_sources": [
+        "2611.14397"
+      ],
+      "expected_chunk_ids": [
+        "2611.14397#c1_be58ee527444f3a2"
+      ],
+      "expected_keywords": [
+        "parameter-efficient",
+        "fine-tuning",
+        "trainable parameters",
+        "optimization cost",
+        "lora"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F002",
+      "question_type": "single_hop",
+      "question": "How does speculative decoding accelerate LLM inference during generation?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Speculative decoding accelerates LLM inference by having a smaller draft model propose multiple tokens that the larger target model verifies in a single forward pass.",
+      "expected_sources": [
+        "2611.14399"
+      ],
+      "expected_chunk_ids": [
+        "2611.14399#c1_8eb9f1ba1a347d9e"
+      ],
+      "expected_keywords": [
+        "draft model",
+        "target model",
+        "forward pass",
+        "multiple tokens",
+        "speculative decoding"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F003",
+      "question_type": "single_hop",
+      "question": "Why are concept-based explanations considered important for autonomous neural systems?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Concept-based explanations are important for the development, certification, and adoption of autonomous systems by making model reasoning interpretable.",
+      "expected_sources": [
+        "2611.14407"
+      ],
+      "expected_chunk_ids": [
+        "2611.14407#c1_fc0fd6a87b0add08"
+      ],
+      "expected_keywords": [
+        "development",
+        "certification",
+        "adoption",
+        "interpretable",
+        "autonomous"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F004",
+      "question_type": "single_hop",
+      "question": "How can local language models save memory according to the study on inference budgets?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Local language models can save memory by storing weights in fewer bits through quantization.",
+      "expected_sources": [
+        "2611.14413"
+      ],
+      "expected_chunk_ids": [
+        "2611.14413#c1_b202046c4419f5e9"
+      ],
+      "expected_keywords": [
+        "fewer bits",
+        "quantization",
+        "weights",
+        "memory"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F005",
+      "question_type": "single_hop",
+      "question": "Which audio foundation models are noted for capturing general musical similarity in the post-hoc disentanglement study?",
+      "expected_answerability": "answerable",
+      "expected_answer": "CLAP, MuQ, and MERT are noted as audio foundation models that excel at capturing general musical similarity.",
+      "expected_sources": [
+        "2611.14415"
+      ],
+      "expected_chunk_ids": [
+        "2611.14415#c1_6b259e36fd70cbdd"
+      ],
+      "expected_keywords": [
+        "clap",
+        "muq",
+        "mert"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F006",
+      "question_type": "single_hop",
+      "question": "What is the typical output latency for streaming speech recognizers when a speaker finishes a word?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Streaming speech recognizers typically output a word 90 to 400 ms after the speaker has finished it.",
+      "expected_sources": [
+        "2611.14421"
+      ],
+      "expected_chunk_ids": [
+        "2611.14421#c1_66491bb334a92fb6"
+      ],
+      "expected_keywords": [
+        "90",
+        "400",
+        "ms"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F007",
+      "question_type": "single_hop",
+      "question": "What are Neural Processes (NPs) characterized as in meta-learning?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Neural Processes are flexible meta-learning models capable of uncertainty quantification across diverse applications.",
+      "expected_sources": [
+        "2611.14424"
+      ],
+      "expected_chunk_ids": [
+        "2611.14424#c1_4cc636cbaba7c4f7"
+      ],
+      "expected_keywords": [
+        "meta-learning",
+        "uncertainty",
+        "quantification",
+        "flexible"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F008",
+      "question_type": "single_hop",
+      "question": "What challenge arises when deploying time-series foundation models (TSFMs) in sensor data applications?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Sampling frequency (SF) varies across sensors and devices, which challenges models trained on fixed frequencies.",
+      "expected_sources": [
+        "2611.14425"
+      ],
+      "expected_chunk_ids": [
+        "2611.14425#c1_e67f78d57478dbe9"
+      ],
+      "expected_keywords": [
+        "sampling frequency",
+        "sensors",
+        "devices",
+        "fixed"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F009",
+      "question_type": "single_hop",
+      "question": "What simulation environment and task count were used in the 2026 BEHAVIOR Challenge?",
+      "expected_answerability": "answerable",
+      "expected_answer": "The 2026 BEHAVIOR Challenge consisted of 100 long-horizon household tasks in the OmniGibson simulator.",
+      "expected_sources": [
+        "2611.14432"
+      ],
+      "expected_chunk_ids": [
+        "2611.14432#c1_b855e46c3336e975"
+      ],
+      "expected_keywords": [
+        "100",
+        "household",
+        "omnigibson"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F010",
+      "question_type": "single_hop",
+      "question": "What three elements must models jointly capture to understand 4D dynamic scenes according to the UGG paper?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Models must jointly capture scene geometry, appearance, and dynamics.",
+      "expected_sources": [
+        "2611.14440"
+      ],
+      "expected_chunk_ids": [
+        "2611.14440#c1_0ea073ae56825e3c"
+      ],
+      "expected_keywords": [
+        "geometry",
+        "appearance",
+        "dynamics"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F011",
+      "question_type": "single_hop",
+      "question": "Why does UTF-8 introduce cross-lingual inequities in language models according to the study on text encodings?",
+      "expected_answerability": "answerable",
+      "expected_answer": "UTF-8 introduces cross-lingual inequities due to its variable-length byte design, requiring more bytes for non-Latin scripts.",
+      "expected_sources": [
+        "2611.14459"
+      ],
+      "expected_chunk_ids": [
+        "2611.14459#c1_fa47d0c66b4a1eee"
+      ],
+      "expected_keywords": [
+        "variable-length",
+        "byte",
+        "non-latin",
+        "more bytes"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F012",
+      "question_type": "single_hop",
+      "question": "Which foundation model is evaluated for predicting energetic material properties like impact sensitivity and decomposition energy?",
+      "expected_answerability": "answerable",
+      "expected_answer": "TabPFN, a tabular foundation model, is used to predict impact sensitivity and decomposition energy of energetic materials.",
+      "expected_sources": [
+        "2611.14462"
+      ],
+      "expected_chunk_ids": [
+        "2611.14462#c1_7f42663b9ddd5929"
+      ],
+      "expected_keywords": [
+        "tabpfn",
+        "tabular",
+        "impact sensitivity",
+        "decomposition energy"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F013",
+      "question_type": "single_hop",
+      "question": "How does cross-validation estimate predictive performance?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Cross-validation estimates predictive performance by repeatedly splitting data into training and validation sets, fitting the model on the training set, and evaluating on the validation set.",
+      "expected_sources": [
+        "2611.14463"
+      ],
+      "expected_chunk_ids": [
+        "2611.14463#c1_633a3495d70534c2"
+      ],
+      "expected_keywords": [
+        "splitting",
+        "training",
+        "validation",
+        "repeatedly"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F014",
+      "question_type": "single_hop",
+      "question": "What role does policy optimization play in modern language model development according to the study on coverage collapse?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Policy optimization is central to language model post-training (such as reinforcement learning from human feedback).",
+      "expected_sources": [
+        "2611.14467"
+      ],
+      "expected_chunk_ids": [
+        "2611.14467#c1_bad628963c009c2c"
+      ],
+      "expected_keywords": [
+        "post-training",
+        "reinforcement learning",
+        "rlhf",
+        "human feedback"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F015",
+      "question_type": "single_hop",
+      "question": "What computational challenge motivates model-agnostic input routing in Visual Question Answering (VQA)?",
+      "expected_answerability": "answerable",
+      "expected_answer": "VQA imposes substantial computational overhead on vision-language models (VLMs), motivating input routing and compression.",
+      "expected_sources": [
+        "2611.14469"
+      ],
+      "expected_chunk_ids": [
+        "2611.14469#c1_16dcfe75b087c8be"
+      ],
+      "expected_keywords": [
+        "computational overhead",
+        "routing",
+        "compression",
+        "vision-language"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F016",
+      "question_type": "single_hop",
+      "question": "Why is table retrieval or schema linking a prerequisite for generating faithful SQL queries over pooled database catalogs?",
+      "expected_answerability": "answerable",
+      "expected_answer": "A text-to-SQL system can write a faithful query only if it has the tables the query needs; missing tables cause incorrect queries, while excess tables consume generator context.",
+      "expected_sources": [
+        "2611.14477"
+      ],
+      "expected_chunk_ids": [
+        "2611.14477#c2_fe689e5b0ce37e9d"
+      ],
+      "expected_keywords": [
+        "missing tables",
+        "incorrect queries",
+        "context",
+        "excess tables"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F017",
+      "question_type": "single_hop",
+      "question": "What primary engineering goal drove the design of the Pterodactyl translation evaluation system?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Pterodactyl was engineered to achieve competitive translation quality evaluation performance while drastically reducing computational footprint.",
+      "expected_sources": [
+        "2611.14480"
+      ],
+      "expected_chunk_ids": [
+        "2611.14480#c2_618ab1d8429d6498"
+      ],
+      "expected_keywords": [
+        "computational footprint",
+        "translation quality",
+        "competitive"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F018",
+      "question_type": "single_hop",
+      "question": "How does mechanistic interpretability shift the perspective on studying neural networks?",
+      "expected_answerability": "answerable",
+      "expected_answer": "It studies neural networks not merely as predictive systems, but as complex systems whose internal computations are themselves objects of scientific explanation.",
+      "expected_sources": [
+        "2611.14483"
+      ],
+      "expected_chunk_ids": [
+        "2611.14483#c1_707cbe36a945bc91"
+      ],
+      "expected_keywords": [
+        "complex systems",
+        "internal computations",
+        "scientific explanation",
+        "predictive"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F019",
+      "question_type": "single_hop",
+      "question": "What is the primary objective of the TimeSeek architecture for time series analytics?",
+      "expected_answerability": "answerable",
+      "expected_answer": "TimeSeek provides multi-task and multi-domain pretraining for generalized time series analytics across diverse application domains.",
+      "expected_sources": [
+        "2611.14491"
+      ],
+      "expected_chunk_ids": [
+        "2611.14491#c0_317f2c8fa8945858"
+      ],
+      "expected_keywords": [
+        "multi-task",
+        "multi-domain",
+        "pretraining",
+        "time series"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F020",
+      "question_type": "single_hop",
+      "question": "What repetitive operational pattern in business process automation motivates the ReTrace system?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Business process automation runs the same Standard Operating Procedure (SOP) repeatedly on new incoming inputs.",
+      "expected_sources": [
+        "2611.14492"
+      ],
+      "expected_chunk_ids": [
+        "2611.14492#c1_efeb3520ad98d546"
+      ],
+      "expected_keywords": [
+        "standard operating procedure",
+        "sop",
+        "repeatedly",
+        "incoming inputs"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F021",
+      "question_type": "single_hop",
+      "question": "Why do enterprise analytics agents require specialized evaluation frameworks?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Deploying analytics agents in enterprise settings requires frameworks that can reliably detect failures across complex, multi-turn reasoning tasks.",
+      "expected_sources": [
+        "2611.14493"
+      ],
+      "expected_chunk_ids": [
+        "2611.14493#c1_fec87f4f4b7e6460"
+      ],
+      "expected_keywords": [
+        "detect failures",
+        "multi-turn",
+        "reasoning",
+        "enterprise"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F022",
+      "question_type": "single_hop",
+      "question": "How are emergent capabilities defined in foundation models trained on large unlabeled corpora?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Emergent capabilities are tasks and competencies that go beyond the explicit training objective.",
+      "expected_sources": [
+        "2611.14504"
+      ],
+      "expected_chunk_ids": [
+        "2611.14504#c1_091515191851afcb"
+      ],
+      "expected_keywords": [
+        "beyond",
+        "training objective",
+        "tasks",
+        "competencies"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F023",
+      "question_type": "single_hop",
+      "question": "What mechanism has emerged alongside test-time parametric learning for continual learning according to Continual-ARC?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Agent harnesses have emerged as a promising mechanism for continual learning.",
+      "expected_sources": [
+        "2611.14505"
+      ],
+      "expected_chunk_ids": [
+        "2611.14505#c1_fdbfa7e00c084330"
+      ],
+      "expected_keywords": [
+        "agent harnesses",
+        "harnesses",
+        "continual learning"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F024",
+      "question_type": "single_hop",
+      "question": "What baseline comparison is commonly used to argue that measured connectome wiring diagrams are functionally superior?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Measured wiring diagrams are compared against shuffled or rewired synthetic network controls.",
+      "expected_sources": [
+        "2611.14508"
+      ],
+      "expected_chunk_ids": [
+        "2611.14508#c1_05c97a808c6f95b5"
+      ],
+      "expected_keywords": [
+        "shuffled",
+        "rewired",
+        "synthetic",
+        "controls"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F025",
+      "question_type": "single_hop",
+      "question": "Why is predicting protein-ligand binding poses central to computational chemistry?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Predicting how a ligand binds to its target is central to small-molecule drug discovery.",
+      "expected_sources": [
+        "2611.14511"
+      ],
+      "expected_chunk_ids": [
+        "2611.14511#c1_2b003ec3883a1b5b"
+      ],
+      "expected_keywords": [
+        "small-molecule",
+        "drug discovery",
+        "ligand",
+        "target"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F026",
+      "question_type": "single_hop",
+      "question": "What limitation characterizes most current LLM agents in data-driven scientific discovery according to Contrastive Discovery?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Most LLM agents evaluate hypotheses pointwise (testing a single hypothesis in isolation) rather than evaluating competing alternatives contrastively.",
+      "expected_sources": [
+        "2611.14514"
+      ],
+      "expected_chunk_ids": [
+        "2611.14514#c1_96463c76e905055f"
+      ],
+      "expected_keywords": [
+        "pointwise",
+        "isolation",
+        "contrastively",
+        "competing"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F027",
+      "question_type": "single_hop",
+      "question": "What drawback of outcome-based rewards in reinforcement learning with verifiable rewards (RLVR) does AutoScaffold identify?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Outcome rewards reduce each attempt to a single scalar success/failure signal, which discards intermediate learning signals.",
+      "expected_sources": [
+        "2611.14515"
+      ],
+      "expected_chunk_ids": [
+        "2611.14515#c1_a22489a82afa59c9"
+      ],
+      "expected_keywords": [
+        "scalar",
+        "success/failure",
+        "discards",
+        "intermediate"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F028",
+      "question_type": "single_hop",
+      "question": "What primitive does the TorchCurves PyTorch library introduce as learnable modules in neural networks?",
+      "expected_answerability": "answerable",
+      "expected_answer": "TorchCurves treats vector-valued parametric curves as learnable primitives.",
+      "expected_sources": [
+        "2611.14516"
+      ],
+      "expected_chunk_ids": [
+        "2611.14516#c1_467a687713442428"
+      ],
+      "expected_keywords": [
+        "vector-valued",
+        "parametric curves",
+        "learnable",
+        "primitives"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F029",
+      "question_type": "single_hop",
+      "question": "What atmospheric region's thermodynamic structure primarily governs South Asian monsoon precipitation?",
+      "expected_answerability": "answerable",
+      "expected_answer": "South Asian monsoon precipitation depends primarily on the thermodynamic structure of the lower troposphere.",
+      "expected_sources": [
+        "2611.14401"
+      ],
+      "expected_chunk_ids": [
+        "2611.14401#c1_a23a3d41407d0ccd"
+      ],
+      "expected_keywords": [
+        "lower troposphere",
+        "troposphere",
+        "thermodynamic"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "F030",
+      "question_type": "single_hop",
+      "question": "What epidemiological reaction-diffusion model is studied for Bayesian parameter inference under threshold uncertainty?",
+      "expected_answerability": "answerable",
+      "expected_answer": "A heterogeneous susceptible-infected-susceptible (SIS) reaction-diffusion model.",
+      "expected_sources": [
+        "2611.14468"
+      ],
+      "expected_chunk_ids": [
+        "2611.14468#c0_4079235b2cd891bb"
+      ],
+      "expected_keywords": [
+        "susceptible-infected-susceptible",
+        "sis",
+        "heterogeneous",
+        "reaction-diffusion"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M001",
+      "question_type": "multi_chunk",
+      "question": "What theoretical deficiency in Weighted Target Verification (WTV) motivated the REAL loss objective, and which target model and framework were used to empirically validate it?",
+      "expected_answerability": "answerable",
+      "expected_answer": "REAL loss was motivated by addressing the covariance bias in the WTV surrogate loss, which discards token correlation structures. It was empirically validated using the Speculators framework with a frozen Qwen3.6-35B target model.",
+      "expected_sources": [
+        "2611.14399"
+      ],
+      "expected_chunk_ids": [
+        "2611.14399#c7_847bb5ca5e67c20e",
+        "2611.14399#c13_00f750b27115229f"
+      ],
+      "expected_keywords": [
+        "covariance bias",
+        "wtv",
+        "speculators",
+        "qwen3.6-35b"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M002",
+      "question_type": "multi_chunk",
+      "question": "How does LoRA achieve parameter efficiency, and how did the authors experimentally test whether margin-based LoRA predictions transfer beyond theoretical linear approximations?",
+      "expected_answerability": "answerable",
+      "expected_answer": "LoRA achieves parameter efficiency by adapting low-rank matrices with minimal trainable parameters and low optimization cost. The authors validated the predictions by conducting empirical evaluations in downstream task experiments testing beyond linear constraints.",
+      "expected_sources": [
+        "2611.14397"
+      ],
+      "expected_chunk_ids": [
+        "2611.14397#c1_be58ee527444f3a2",
+        "2611.14397#c19_cbbb49e710460303"
+      ],
+      "expected_keywords": [
+        "low-rank",
+        "trainable parameters",
+        "downstream",
+        "linear"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M003",
+      "question_type": "multi_chunk",
+      "question": "What dual risks do catalog table retrieval errors pose for text-to-SQL systems, and how did the FERN study verify that its LightGBM ranker avoids benchmark overfitting?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Table retrieval errors risk generating incorrect queries if tables are missing and crowding the generator's context window if extra tables are returned. FERN proved ranker generality by training on BIRD and testing directly on Spider and FIBEN without using them to inform any design decisions.",
+      "expected_sources": [
+        "2611.14477"
+      ],
+      "expected_chunk_ids": [
+        "2611.14477#c2_fe689e5b0ce37e9d",
+        "2611.14477#c3_d9ba7364da674c23"
+      ],
+      "expected_keywords": [
+        "missing",
+        "context window",
+        "bird",
+        "spider",
+        "fiben"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M004",
+      "question_type": "multi_chunk",
+      "question": "What computational problem does high-resolution VQA create for vision-language models, and what dual approach does C2-Routing use to reduce inference FLOPs?",
+      "expected_answerability": "answerable",
+      "expected_answer": "High-resolution VQA imposes substantial computational overhead due to quadratic token scaling. C2-Routing addresses this through a dual strategy of complementary cropping (focusing resolution on key visual regions) and compression of non-critical visual tokens.",
+      "expected_sources": [
+        "2611.14469"
+      ],
+      "expected_chunk_ids": [
+        "2611.14469#c1_16dcfe75b087c8be",
+        "2611.14469#c0_983d92aec8b34155"
+      ],
+      "expected_keywords": [
+        "quadratic",
+        "complementary cropping",
+        "cropping",
+        "compression"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M005",
+      "question_type": "multi_chunk",
+      "question": "Why do all four languages examined in the subword tokenization sensitivity experiments (Chinese, Korean, Tamil, and Georgian) fall within the 3-byte UTF-8 encoding range, and what structural linguistic factor explains why compression strongly benefits Chinese and Korean but fails to benefit Tamil and Georgian?",
+      "expected_answerability": "answerable",
+      "expected_answer": "All four languages fall strictly in the 3-byte UTF-8 range (U+0800 to U+FFFF) because 2-byte UTF-8 sequences can encode at most 1,920 code points, which is insufficient for the 20,992 basic CJK Unified Ideographs or the 11,172 precomposed Hangul syllables. The difference in subword tokenization sensitivity is driven by orthographic granularity: Chinese characters represent morphemes and Korean Hangul blocks represent entire syllables (coarse-grained, high information content per character, leading to strong compression benefits with correlations of 0.911 and 0.689), whereas Tamil and Georgian scripts represent individual phonemes (fine-grained consonants and vowels with minimal information per character in isolation, yielding negative correlations of -0.152 and -0.376).",
+      "expected_sources": [
+        "2611.14459"
+      ],
+      "expected_chunk_ids": [
+        "2611.14459#c5_fff15dfea5e7a4d1",
+        "2611.14459#c18_eccc9adbb0fb35d3"
+      ],
+      "expected_keywords": [
+        "1,920",
+        "20,992",
+        "11,172",
+        "orthographic",
+        "morphemes",
+        "syllables",
+        "phonemes"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M006",
+      "question_type": "multi_chunk",
+      "question": "How does the ReTrace framework eliminate runtime LLM planning during multi-step tool use, and how does trace-based evaluation compare to text-only evaluation when assessing tool execution correctness in agent workflows?",
+      "expected_answerability": "answerable",
+      "expected_answer": "ReTrace eliminates runtime LLM planning by distilling standard operating procedures (SOPs) and logged execution traces into a planner-free programmatic workflow where deterministic code controls execution routing rather than an LLM decider. In agent workflow evaluation, trace-based LLM judging (evaluating tool call names, arguments, and return states) achieves high precision and recall (F1 score of 0.90 across 72 ground-truth test cases), whereas text-only evaluation that inspects only final conversational outputs generates five times as many false positives due to silent tool failures.",
+      "expected_sources": [
+        "2611.14492",
+        "2611.14493"
+      ],
+      "expected_chunk_ids": [
+        "2611.14492#c1_efeb3520ad98d546",
+        "2611.14493#c1_fec87f4f4b7e6460"
+      ],
+      "expected_keywords": [
+        "sop",
+        "programmatic",
+        "deterministic",
+        "0.90",
+        "five times",
+        "silent tool"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M007",
+      "question_type": "multi_chunk",
+      "question": "Why is policy optimization both essential and vulnerable to collapse during language model post-training, and how do verifiable reward environments (RLVR) attempt to provide training signal?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Policy optimization is central to language model alignment but suffers from coverage collapse without principled reference constraints. In verifiable domains, RLVR provides ground-truth outcomes, though binary outcome rewards can still discard critical intermediate step feedback.",
+      "expected_sources": [
+        "2611.14467",
+        "2611.14515"
+      ],
+      "expected_chunk_ids": [
+        "2611.14515#c1_a22489a82afa59c9",
+        "2611.14467#c1_bad628963c009c2c"
+      ],
+      "expected_keywords": [
+        "coverage collapse",
+        "reference constraints",
+        "rlvr",
+        "intermediate"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M008",
+      "question_type": "multi_chunk",
+      "question": "In the thermodynamic modeling of South Asian monsoon precipitation, how do the discovered symbolic regression equations compare to neural networks in predictive performance and complexity, and how does the surface formulation (SR-sfc) improve the diurnal cycle over land compared to the column formulation?",
+      "expected_answerability": "answerable",
+      "expected_answer": "The discovered symbolic regression equations capture approximately 85% of the predictive skill of deep neural networks while explaining 1.5 times more spatial variance and using 1,000 times fewer parameters. The surface formulation (SR-sfc) raises ocean R^2 from ~0.34 to 0.43 and shifts the peak of the diurnal precipitation cycle over land from around midnight (produced by the column equation SR-col) to late morning, significantly closer to the late-afternoon precipitation peak observed in ERA5 reanalysis.",
+      "expected_sources": [
+        "2611.14401"
+      ],
+      "expected_chunk_ids": [
+        "2611.14401#c1_a23a3d41407d0ccd",
+        "2611.14401#c23_db65ae5de0de2173"
+      ],
+      "expected_keywords": [
+        "85%",
+        "1,000",
+        "0.43",
+        "sr-sfc",
+        "diurnal",
+        "late morning"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M009",
+      "question_type": "multi_chunk",
+      "question": "How does Condition-Specific Normalization (CSN) enable attribute manipulation in frozen audio representations, and how does Earlybird achieve predictive streaming speech recognition without waiting for complete word utterances?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Condition-Specific Normalization (CSN) modifies frozen representations from audio foundation models (such as CLAP, MuQ, or MERT) by learning lightweight condition-specific affine transformations (scale and shift parameters) that modulate intermediate features according to target musical attributes like genre, mood, or instrumentation without fine-tuning backbone weights. Earlybird achieves predictive streaming speech recognition by employing an early-prediction decoding objective that predicts word tokens several frames before acoustic word boundaries terminate, eliminating the standard 90–400 ms streaming latency buffer.",
+      "expected_sources": [
+        "2611.14415",
+        "2611.14421"
+      ],
+      "expected_chunk_ids": [
+        "2611.14415#c1_6b259e36fd70cbdd",
+        "2611.14421#c1_66491bb334a92fb6"
+      ],
+      "expected_keywords": [
+        "affine",
+        "scale and shift",
+        "early-prediction",
+        "90",
+        "400"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M010",
+      "question_type": "multi_chunk",
+      "question": "How do Earlybird and the AETHER tokenization framework handle rare or unseen vocabulary items while constraining overall parameter and token counts?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Earlybird prunes its vocabulary from 34M parameters down to 29M parameters (19,007 word tokens) by retaining high-frequency words and backing off to single-character letter tokens to spell out out-of-vocabulary words without increasing word error rate by more than 0.4. AETHER constrains vocabulary size by dynamically compressing information-dense orthographies into compact subword units while using universal UTF-8 byte fallbacks to represent arbitrary unseen Unicode characters without out-of-vocabulary exceptions.",
+      "expected_sources": [
+        "2611.14421",
+        "2611.14459"
+      ],
+      "expected_chunk_ids": [
+        "2611.14421#c4_e4fd44873ce94cda",
+        "2611.14459#c1_fa47d0c66b4a1eee"
+      ],
+      "expected_keywords": [
+        "34m",
+        "29m",
+        "19,007",
+        "single-character",
+        "utf-8",
+        "byte"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M011",
+      "question_type": "multi_chunk",
+      "question": "What is the critical downsampling threshold beyond which Time Series Foundation Models (TSFMs) experience sharp performance collapse under frequency shifts, and how does TimeSeek address multi-scale temporal dependencies in forecasting?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Time Series Foundation Models maintain relatively invariant forecasting accuracy up to approximately a 40% reduction in sampling frequency, but exhibit sharp performance degradation between 40% and 50% downsampling across diverse benchmarks. TimeSeek addresses multi-scale dependencies by implementing a multi-scale temporal pyramid architecture that combines progressive coarse-to-fine feature extraction with adaptive scale gating to model both high-frequency fluctuations and long-term macro trends.",
+      "expected_sources": [
+        "2611.14425",
+        "2611.14491"
+      ],
+      "expected_chunk_ids": [
+        "2611.14425#c1_e67f78d57478dbe9",
+        "2611.14491#c4_a5a565804d31c54a"
+      ],
+      "expected_keywords": [
+        "40%",
+        "50%",
+        "downsampling",
+        "pyramid",
+        "adaptive scale"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M012",
+      "question_type": "multi_chunk",
+      "question": "When benchmarking tabular models on energetic materials datasets, how do TabPFN v3 and v3.5 compare to XGBoost in regression accuracy and training speed?",
+      "expected_answerability": "answerable",
+      "expected_answer": "On the Marrs et al. energetic materials molecular benchmark, TabPFN v3 achieves an RMSE of 0.279 and R^2 of 0.688 in 2.3 seconds, and TabPFN v3.5 achieves an RMSE of 0.284 and R^2 of 0.677 in 2.2 seconds, whereas XGBoost achieves an RMSE of 0.320 and R^2 of 0.588 while requiring 27.4 seconds. TabPFN models provide superior predictive accuracy without hyperparameter tuning while running more than 10 times faster than tuned gradient-boosted trees.",
+      "expected_sources": [
+        "2611.14462"
+      ],
+      "expected_chunk_ids": [
+        "2611.14462#c1_7f42663b9ddd5929",
+        "2611.14462#c18_6b9c696713555b08"
+      ],
+      "expected_keywords": [
+        "0.279",
+        "0.688",
+        "0.320",
+        "xgboost",
+        "27.4",
+        "10 times"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M013",
+      "question_type": "multi_chunk",
+      "question": "While cross-validation is standard for estimating predictive performance via data splits, what theoretical property of the estimator does the paper mathematically analyze?",
+      "expected_answerability": "answerable",
+      "expected_answer": "The paper provides a mathematical theory analyzing the variance of cross-validation estimators, accounting for correlations induced by overlapping training folds across splits.",
+      "expected_sources": [
+        "2611.14463"
+      ],
+      "expected_chunk_ids": [
+        "2611.14463#c1_633a3495d70534c2",
+        "2611.14463#c0_aa41bb0018ecad02"
+      ],
+      "expected_keywords": [
+        "variance",
+        "overlapping",
+        "training folds",
+        "correlations"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M014",
+      "question_type": "multi_chunk",
+      "question": "Which competitive benchmark shared task was the Pterodactyl translation evaluation system submitted to, and what core efficiency constraint governed its design?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Pterodactyl was submitted to the WMT26 shared task on automated quality evaluation, designed under the constraint of drastically reducing computational footprint while maintaining competitive evaluation accuracy.",
+      "expected_sources": [
+        "2611.14480"
+      ],
+      "expected_chunk_ids": [
+        "2611.14480#c2_618ab1d8429d6498",
+        "2611.14480#c2_618ab1d8429d6498"
+      ],
+      "expected_keywords": [
+        "wmt26",
+        "automated quality evaluation",
+        "computational footprint"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M015",
+      "question_type": "multi_chunk",
+      "question": "How does pre-training on large unlabeled molecular corpora allow models to predict complex biological properties without explicit supervision?",
+      "expected_answerability": "answerable",
+      "expected_answer": "By learning fundamental structural and interaction representations from vast unlabeled corpora, molecular foundation models develop emergent biological capabilities that generalize to downstream interaction and binding tasks beyond the pre-training objective.",
+      "expected_sources": [
+        "2611.14504"
+      ],
+      "expected_chunk_ids": [
+        "2611.14504#c1_091515191851afcb",
+        "2611.14504#c0_e67b596cd22ee05d"
+      ],
+      "expected_keywords": [
+        "unlabeled",
+        "structural",
+        "emergent",
+        "binding"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M016",
+      "question_type": "multi_chunk",
+      "question": "What mechanisms do modern continual learning agents use to acquire skills, and how does the Continual-ARC benchmark measure their long-term adaptation?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Continual learning agents use agent harnesses alongside test-time parametric updates. Continual-ARC measures this by evaluating skill acquisition and retention progressively across an agent's extended working lifetime on reasoning tasks.",
+      "expected_sources": [
+        "2611.14505"
+      ],
+      "expected_chunk_ids": [
+        "2611.14505#c1_fdbfa7e00c084330",
+        "2611.14505#c0_5269ef8ae2100227"
+      ],
+      "expected_keywords": [
+        "agent harnesses",
+        "test-time",
+        "retention",
+        "lifetime"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M017",
+      "question_type": "multi_chunk",
+      "question": "What three emergent molecular interaction capabilities are demonstrated by Bonbon, and what evaluation framework does Pyrite establish to evaluate structural binding affinity?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Bonbon demonstrates three distinct emergent interaction capabilities: functional mechanism identification (distinguishing agonists from antagonists), binding site localization (differentiating orthosteric versus allosteric interaction pockets), and interaction bond characterization (distinguishing covalent versus non-covalent binding modes). Pyrite establishes a benchmark of 1,500 curated protein-ligand pose pairs evaluated using three modular agents (PyriteRep, PyriteReasoner, and PyriteFeaturizer) to perform fine-grained pairwise pose ranking.",
+      "expected_sources": [
+        "2611.14504",
+        "2611.14511"
+      ],
+      "expected_chunk_ids": [
+        "2611.14504#c1_091515191851afcb",
+        "2611.14511#c1_2b003ec3883a1b5b"
+      ],
+      "expected_keywords": [
+        "agonists",
+        "antagonists",
+        "orthosteric",
+        "allosteric",
+        "covalent",
+        "1,500",
+        "pyriterep"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M018",
+      "question_type": "multi_chunk",
+      "question": "How does Pyrite serialize 3D macromolecular structures for LLM reasoning, and why do connectome-based neural simulations risk confounding architectural connectivity with physiological parameters?",
+      "expected_answerability": "answerable",
+      "expected_answer": "Pyrite uses PyriteRep, an invariant text serialization scheme that converts 3D atomic coordinates and spatial topologies into structured natural language representations amenable to token-based reasoning. In connectome-based modeling, anatomical wiring diagrams specify structural adjacency but leave intrinsic physiological properties (such as channel conductances, synaptic time constants, and firing thresholds) unconstrained; consequently, modellers adjust these physiological parameters until simulations match biological activity, risking confounding true structural effects with parameter tuning.",
+      "expected_sources": [
+        "2611.14511",
+        "2611.14508"
+      ],
+      "expected_chunk_ids": [
+        "2611.14511#c1_2b003ec3883a1b5b",
+        "2611.14508#c1_05c97a808c6f95b5"
+      ],
+      "expected_keywords": [
+        "pyriterep",
+        "3d",
+        "serialization",
+        "conductances",
+        "physiological",
+        "confounding"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M019",
+      "question_type": "multi_chunk",
+      "question": "What mathematical representation does TorchCurves provide, and how does it integrate with PyTorch gradient-based optimization?",
+      "expected_answerability": "answerable",
+      "expected_answer": "TorchCurves represents vector-valued parametric curves (such as splines) as differentiable modules, enabling end-to-end backpropagation and gradient-based shape optimization directly within PyTorch.",
+      "expected_sources": [
+        "2611.14516"
+      ],
+      "expected_chunk_ids": [
+        "2611.14516#c1_467a687713442428",
+        "2611.14516#c2_eb8f9ae81c6a3795"
+      ],
+      "expected_keywords": [
+        "splines",
+        "differentiable",
+        "backpropagation",
+        "gradient-based"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "M020",
+      "question_type": "multi_chunk",
+      "question": "What representational complexity do 4D scene models face, and why does token computational overhead make input compression essential when scaling visual reasoning models?",
+      "expected_answerability": "answerable",
+      "expected_answer": "4D scene models must simultaneously capture geometry, appearance, and dynamics across space and time. Because high-resolution visual tokens impose quadratic computational overhead on transformer backbones, efficient routing and token compression are critical for practical inference.",
+      "expected_sources": [
+        "2611.14440",
+        "2611.14469"
+      ],
+      "expected_chunk_ids": [
+        "2611.14440#c1_0ea073ae56825e3c",
+        "2611.14469#c1_16dcfe75b087c8be"
+      ],
+      "expected_keywords": [
+        "geometry",
+        "appearance",
+        "dynamics",
+        "quadratic",
+        "compression"
+      ],
+      "check": {
+        "type": "answerable_keywords_or_source",
+        "must_not_abstain": true,
+        "min_keyword_matches": 2
+      }
+    },
+    {
+      "id": "U001",
+      "question_type": "unanswerable",
+      "question": "What SRAM tiling optimizations does FlashAttention-3 implement to maximize tensor core utilization on Hopper GPUs?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U002",
+      "question_type": "unanswerable",
+      "question": "How does Direct Preference Optimization (DPO) improve 3D volumetric segmentation in brain MRI scans?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U003",
+      "question_type": "unanswerable",
+      "question": "What Byte-Pair Encoding (BPE) merge rules are used in Llama-3 for tokenizing Arabic text?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U004",
+      "question_type": "unanswerable",
+      "question": "How is speculative decoding implemented for real-time speech synthesis in Tacotron-2?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U005",
+      "question_type": "unanswerable",
+      "question": "What specific GPU accelerator hardware model, node count, and interconnect topology were used to train the Domino speculative decoding drafter in the Speculators framework?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U006",
+      "question_type": "unanswerable",
+      "question": "How does the DeepSeek-V2 Multi-Head Latent Attention (MLA) architecture compress KV-cache in distributed inference clusters?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U007",
+      "question_type": "unanswerable",
+      "question": "What are the convergence guarantees of Federated Adam (FedAdam) under non-IID client gradient variance?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U008",
+      "question_type": "unanswerable",
+      "question": "How does Graph Convolutional Network (GCN) layer stacking cause over-smoothing on heterophilic citation networks?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U009",
+      "question_type": "unanswerable",
+      "question": "What is the mathematical formulation of the guidance scale parameter in Stable Diffusion 3 DiT architectures?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U010",
+      "question_type": "unanswerable",
+      "question": "What loss function is used in Whisper-large-v3 to align multilingual speech transcription timestamps?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U011",
+      "question_type": "unanswerable",
+      "question": "What tree-attention masking pattern is used in the SpecDec+ draft generation algorithm cited in REAL loss?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U012",
+      "question_type": "unanswerable",
+      "question": "What exact histogram binning hyperparameters and feature split thresholds did LightGBM use in the FERN table retrieval pipeline?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U013",
+      "question_type": "unanswerable",
+      "question": "What exact prompt template and sampling temperature parameter were used by the frozen teacher LLM during automated failure diagnosis in AutoScaffold?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U014",
+      "question_type": "unanswerable",
+      "question": "What is the exact mathematical formulation of the MERT audio model's frame-level acoustic loss cited in the music disentanglement study?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U015",
+      "question_type": "unanswerable",
+      "question": "What specific prompt templates were used by Claude 3.5 Sonnet to select tables in the RASL baseline referenced in FERN?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U016",
+      "question_type": "unanswerable",
+      "question": "What numerical learning rate and weight decay values were used to fine-tune the TabPFN foundation model on impact sensitivity data?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U017",
+      "question_type": "unanswerable",
+      "question": "What specific differential equation solver algorithm was used to compute the SIS epidemic threshold curves in paper 2611.14468?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U018",
+      "question_type": "unanswerable",
+      "question": "What exact prompt instructions were given to the LLM agent to score protein-ligand docking poses in the Pyrite benchmark?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U019",
+      "question_type": "unanswerable",
+      "question": "What exact candidate grid resolution and numerical search bounds are evaluated when tuning the global scaling factor s* on held-out validation data in MaLoRA?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U020",
+      "question_type": "unanswerable",
+      "question": "What loss weighting coefficient was assigned to the patch compression loss versus the classification loss in C2-Routing?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U021",
+      "question_type": "unanswerable",
+      "question": "How does MaLoRA's margin perspective improve speculative decoding acceptance lengths when training draft models with REAL loss?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U022",
+      "question_type": "unanswerable",
+      "question": "What exact numerical distillation loss weighting coefficient alpha balances the teacher distillation loss against the primary CTC cross-entropy loss in Earlybird?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U023",
+      "question_type": "unanswerable",
+      "question": "What exact numerical parsimony penalty weight was set in PySR to constrain the maximum complexity of the discovered South Asian monsoon precipitation equations?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U024",
+      "question_type": "unanswerable",
+      "question": "What exact pixel stride and spatial crop overlap percentage are used when generating complementary crops in the C2-Routing visual processing pipeline?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    },
+    {
+      "id": "U025",
+      "question_type": "unanswerable",
+      "question": "What exact probability distribution, scale parameter, and random seed protocol are used to initialize trainable spline parameters in TorchCurves when benchmarking against EfficientKAN?",
+      "expected_answerability": "unanswerable",
+      "expected_answer": null,
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "expected_keywords": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "check": {
+        "type": "abstain",
+        "must_not_abstain": false,
+        "min_keyword_matches": 1
+      }
+    }
+  ]
+}
