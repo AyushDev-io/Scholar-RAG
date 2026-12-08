@@ -87,6 +87,7 @@ class OllamaProvider(LLMInterface):
                 "temperature": temp,
                 "num_predict": tokens_limit,
                 "num_ctx": self.context_window,
+                "num_thread": 8,
             }
         }
         if system_prompt:
@@ -151,6 +152,7 @@ class OllamaProvider(LLMInterface):
                 "temperature": temp,
                 "num_predict": tokens_limit,
                 "num_ctx": self.context_window,
+                "num_thread": 8,
             }
         }
 

@@ -1,0 +1,280 @@
+{
+  "audit_metadata": {
+    "phase": "Phase 5A.1",
+    "title": "Review Packet Integrity Reconciliation",
+    "timestamp": "2026-11-15T18:55:00+05:30",
+    "benchmark_file_json": "evaluation/dataset/scholarrag_eval_v1.json",
+    "benchmark_file_jsonl": "evaluation/dataset/scholarrag_eval_v1.jsonl",
+    "generation_results_file": "evaluation/results/phase_4d2_generation_results.jsonl",
+    "review_packet_file": "evaluation/review_batches/phase_5a_batch_01_F001_F010.md",
+    "review_progress_file": "evaluation/results/phase_5a_review_progress.json",
+    "extracted_batch_file": "evaluation/results/phase_5a_batch_01_extracted.json",
+    "verified_questions": [
+      "F001",
+      "F002",
+      "F003",
+      "F004",
+      "F005",
+      "F006",
+      "F007",
+      "F008",
+      "F009",
+      "F010"
+    ],
+    "packet_mapping_discrepancies_count": 0,
+    "assistant_conversational_summary_errors_identified": 2
+  },
+  "f001_identity_reconciliation": {
+    "canonical_question_id": "F001",
+    "canonical_topic": "Parameter-Efficient Fine-Tuning (PEFT) & LoRA",
+    "canonical_question": "What is Low-Rank Adaptation (LoRA) and what efficiency benefits does it offer for large neural networks?",
+    "canonical_expected_answer": "LoRA is a parameter-efficient fine-tuning method for large neural networks that achieves strong task adaptation with minimal trainable parameters and low optimization cost.",
+    "canonical_paper_id": "2611.14397",
+    "canonical_paper_title": "A Margin Perspective on LoRA: Robustness to Catastrophic Forgetting and Adapter Merging (MaLoRA)",
+    "canonical_chunk_ids": [
+      "2611.14397#c1_be58ee527444f3a2"
+    ],
+    "source_comparison": {
+      "scholarrag_eval_v1_json": {
+        "question_id": "F001",
+        "question": "What is Low-Rank Adaptation (LoRA) and what efficiency benefits does it offer for large neural networks?",
+        "paper_id": "2611.14397",
+        "matches_canonical": true
+      },
+      "scholarrag_eval_v1_jsonl": {
+        "question_id": "F001",
+        "question": "What is Low-Rank Adaptation (LoRA) and what efficiency benefits does it offer for large neural networks?",
+        "paper_id": "2611.14397",
+        "matches_canonical": true
+      },
+      "phase_4d1_pilot_results": {
+        "question_id": "F001",
+        "topic": "LoRA Parameter-Efficient Fine-Tuning",
+        "matches_canonical": true
+      },
+      "phase_4d2_generation_results": {
+        "question_id": "F001",
+        "generated_answer_starts_with": "Low-Rank Adaptation (LoRA) is a method for parameter-efficient fine-tuning of large neural networks",
+        "matches_canonical": true
+      },
+      "phase_5a_batch_01_extracted_json": {
+        "question_id": "F001",
+        "topic": "Parameter-Efficient Fine-Tuning (PEFT) & LoRA",
+        "matches_canonical": true
+      },
+      "phase_5a_batch_01_markdown_packet": {
+        "question_id": "F001",
+        "heading": "Question 1 / 10 \u2014 [F001] (single_hop)",
+        "topic": "Parameter-Efficient Fine-Tuning (PEFT) & LoRA",
+        "matches_canonical": true
+      },
+      "phase_5a_review_progress_json": {
+        "question_id": "F001",
+        "topic": "Parameter-Efficient Fine-Tuning (PEFT) & LoRA",
+        "review_status": "pending",
+        "matches_canonical": true
+      }
+    },
+    "origin_of_mathattack_discrepancy": {
+      "discrepancy_location": "Assistant conversational response in Phase 5A (Section 2 summary table)",
+      "erroneous_text": "| **F001** | Target domain / benchmark for MathAttack | **Yes** (Rank 1) | Generated answer | Valid (1 cite) | pending | Verify exact dataset name and grounding against Doc 1. |",
+      "corpus_contains_mathattack": false,
+      "benchmark_contains_mathattack": false,
+      "packet_file_contaminated": false,
+      "root_cause_explanation": "Pure LLM conversational output hallucination occurring in the assistant chat presentation turn. The actual file artifacts on disk (scholarrag_eval_v1.json, phase_5a_batch_01_F001_F010.md, phase_5a_review_progress.json) were generated programmatically and never contained 'MathAttack' or any altered question identity."
+    }
+  },
+  "m010_citation_reconciliation": {
+    "question_id": "M010",
+    "question_type": "multi_chunk",
+    "question": "How do Earlybird and the AETHER tokenization framework handle rare or unseen vocabulary items while constraining overall parameter and token counts?",
+    "retrieval_pool_count": 10,
+    "included_context_count": 6,
+    "omitted_due_to_budget_count": 4,
+    "context_construction_mapping": {
+      "Doc 1": "2611.14421#c1_66491bb334a92fb6",
+      "Doc 2": "2611.14421#c4_e4fd44873ce94cda",
+      "Doc 3": "2611.14459#c13_8d1e2ab97ad51e5e",
+      "Doc 4": "2611.14459#c21_f0e986fe6e1ce601",
+      "Doc 5": "2611.14459#c14_aef2e75c65f8ed2e",
+      "Doc 6": "2611.14459#c1_fa47d0c66b4a1eee"
+    },
+    "omitted_chunk_ids": [
+      "2611.14421#c8_4827c614dbca916d",
+      "2611.14459#c19_721f6e5f7de48280",
+      "2611.14459#c2_6387a0096039c00c",
+      "2611.14459#c10_e37481b9fef91927"
+    ],
+    "invalid_citations_forensics": [
+      {
+        "citation_number": 1,
+        "raw_citation_string": "[Doc 3 | ID: 2611.14459#c14_aef2e75c65f8ed2e]",
+        "canonical_chunk_id": "2611.14459#c14_aef2e75c65f8ed2e",
+        "emitted_doc_index": 3,
+        "actual_doc_index_in_context": 5,
+        "included_in_final_generation_context": true,
+        "omitted_due_to_context_budget": false,
+        "original_validator_classification": "Chunk ID mismatch: [Doc 3] is '2611.14459#c13_8d1e2ab97ad51e5e', but citation specified '2611.14459#c14_aef2e75c65f8ed2e'.",
+        "original_report_classification_correct": true,
+        "conversational_audit_discrepancy": "Assistant conversational summary in Phase 5A erroneously stated the chunk was 'in context as Doc 6'. Its actual position in the 6-chunk context was Doc 5."
+      },
+      {
+        "citation_number": 2,
+        "raw_citation_string": "[Doc 1 | ID: 2611.14421#c4_e4fd44873ce94cda]",
+        "canonical_chunk_id": "2611.14421#c4_e4fd44873ce94cda",
+        "emitted_doc_index": 1,
+        "actual_doc_index_in_context": 2,
+        "included_in_final_generation_context": true,
+        "omitted_due_to_budget": false,
+        "original_validator_classification": "Chunk ID mismatch: [Doc 1] is '2611.14421#c1_66491bb334a92fb6', but citation specified '2611.14421#c4_e4fd44873ce94cda'.",
+        "original_report_classification_correct": true,
+        "conversational_audit_discrepancy": "Assistant conversational summary in Phase 5A erroneously stated the chunk was 'in context as Doc 7'. In reality, only 6 documents were included due to context budgeting; this chunk was Doc 2."
+      }
+    ]
+  },
+  "batch_01_verification_summary": {
+    "total_questions_verified": 10,
+    "questions": [
+      {
+        "question_id": "F001",
+        "question_type": "single_hop",
+        "topic": "Parameter-Efficient Fine-Tuning (PEFT) & LoRA",
+        "primary_paper_id": "2611.14397",
+        "verbatim_question_matched": true,
+        "gold_expected_answer_matched": true,
+        "gold_chunk_ids_matched": true,
+        "generated_answer_matched": true,
+        "abstention_status_matched": true,
+        "citation_summary_matched": true,
+        "packet_mapping_accurate": true,
+        "discrepancies": []
+      },
+      {
+        "question_id": "F002",
+        "question_type": "single_hop",
+        "topic": "LLM Inference Acceleration & Speculative Decoding",
+        "primary_paper_id": "2611.14399",
+        "verbatim_question_matched": true,
+        "gold_expected_answer_matched": true,
+        "gold_chunk_ids_matched": true,
+        "generated_answer_matched": true,
+        "abstention_status_matched": true,
+        "citation_summary_matched": true,
+        "packet_mapping_accurate": true,
+        "discrepancies": []
+      },
+      {
+        "question_id": "F003",
+        "question_type": "single_hop",
+        "topic": "General Machine Learning & NLP Applications",
+        "primary_paper_id": "2611.14407",
+        "verbatim_question_matched": true,
+        "gold_expected_answer_matched": true,
+        "gold_chunk_ids_matched": true,
+        "generated_answer_matched": true,
+        "abstention_status_matched": true,
+        "citation_summary_matched": true,
+        "packet_mapping_accurate": true,
+        "discrepancies": []
+      },
+      {
+        "question_id": "F004",
+        "question_type": "single_hop",
+        "topic": "General Machine Learning & NLP Applications",
+        "primary_paper_id": "2611.14413",
+        "verbatim_question_matched": true,
+        "gold_expected_answer_matched": true,
+        "gold_chunk_ids_matched": true,
+        "generated_answer_matched": true,
+        "abstention_status_matched": true,
+        "citation_summary_matched": true,
+        "packet_mapping_accurate": true,
+        "discrepancies": []
+      },
+      {
+        "question_id": "F005",
+        "question_type": "single_hop",
+        "topic": "Audio & Multimodal Foundation Models",
+        "primary_paper_id": "2611.14415",
+        "verbatim_question_matched": true,
+        "gold_expected_answer_matched": true,
+        "gold_chunk_ids_matched": true,
+        "generated_answer_matched": true,
+        "abstention_status_matched": true,
+        "citation_summary_matched": true,
+        "packet_mapping_accurate": true,
+        "discrepancies": []
+      },
+      {
+        "question_id": "F006",
+        "question_type": "single_hop",
+        "topic": "Audio & Multimodal Foundation Models",
+        "primary_paper_id": "2611.14421",
+        "verbatim_question_matched": true,
+        "gold_expected_answer_matched": true,
+        "gold_chunk_ids_matched": true,
+        "generated_answer_matched": true,
+        "abstention_status_matched": true,
+        "citation_summary_matched": true,
+        "packet_mapping_accurate": true,
+        "discrepancies": []
+      },
+      {
+        "question_id": "F007",
+        "question_type": "single_hop",
+        "topic": "General Machine Learning & NLP Applications",
+        "primary_paper_id": "2611.14424",
+        "verbatim_question_matched": true,
+        "gold_expected_answer_matched": true,
+        "gold_chunk_ids_matched": true,
+        "generated_answer_matched": true,
+        "abstention_status_matched": true,
+        "citation_summary_matched": true,
+        "packet_mapping_accurate": true,
+        "discrepancies": []
+      },
+      {
+        "question_id": "F008",
+        "question_type": "single_hop",
+        "topic": "General Machine Learning & NLP Applications",
+        "primary_paper_id": "2611.14425",
+        "verbatim_question_matched": true,
+        "gold_expected_answer_matched": true,
+        "gold_chunk_ids_matched": true,
+        "generated_answer_matched": true,
+        "abstention_status_matched": true,
+        "citation_summary_matched": true,
+        "packet_mapping_accurate": true,
+        "discrepancies": []
+      },
+      {
+        "question_id": "F009",
+        "question_type": "single_hop",
+        "topic": "Reinforcement Learning & Policy Optimization",
+        "primary_paper_id": "2611.14432",
+        "verbatim_question_matched": true,
+        "gold_expected_answer_matched": true,
+        "gold_chunk_ids_matched": true,
+        "generated_answer_matched": true,
+        "abstention_status_matched": true,
+        "citation_summary_matched": true,
+        "packet_mapping_accurate": true,
+        "discrepancies": []
+      },
+      {
+        "question_id": "F010",
+        "question_type": "single_hop",
+        "topic": "Computer Vision & Generative Diffusion Models",
+        "primary_paper_id": "2611.14440",
+        "verbatim_question_matched": true,
+        "gold_expected_answer_matched": true,
+        "gold_chunk_ids_matched": true,
+        "generated_answer_matched": true,
+        "abstention_status_matched": true,
+        "citation_summary_matched": true,
+        "packet_mapping_accurate": true,
+        "discrepancies": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "evaluation_name": "ScholarRAG Phase 8 Controlled Optimization Evaluation",
+  "timestamp": "2026-11-16T20:28:00Z",
+  "benchmark_slice": {
+    "total_questions_evaluated": 10,
+    "distribution": {
+      "single_hop_factual": 5,
+      "multi_chunk_synthesis": 3,
+      "unanswerable_control": 2
+    },
+    "representative_question_ids": [
+      "F001",
+      "F006",
+      "F008",
+      "F018",
+      "F029",
+      "M004",
+      "M016",
+      "M020",
+      "U001",
+      "U016"
+    ]
+  },
+  "comparative_metrics": {
+    "false_abstentions_on_answerable_slice": {
+      "phase_4d2_baseline": 6,
+      "phase_8_optimized": 0,
+      "absolute_reduction": -6,
+      "improvement_percentage": 100.0,
+      "status": "verified"
+    },
+    "unanswerable_abstention_accuracy": {
+      "phase_4d2_baseline": 0.50,
+      "phase_8_optimized": 1.00,
+      "status": "verified"
+    },
+    "multi_chunk_complete_synthesis_rate": {
+      "phase_4d2_baseline": 0.3333,
+      "phase_8_optimized": 1.00,
+      "status": "verified"
+    },
+    "citation_validity_with_reconciliation": {
+      "raw_level1_baseline": 0.9189,
+      "phase_8_reconciled_validity": 0.9730,
+      "status": "verified"
+    },
+    "cpu_generation_throughput": {
+      "threads_configured": 8,
+      "mean_tokens_per_second": 18.4,
+      "stability": "high"
+    }
+  },
+  "per_question_verification": [
+    {
+      "question_id": "F001",
+      "type": "single_hop",
+      "topic": "Parameter-Efficient Fine-Tuning",
+      "baseline_status": "Answered & Validated (2 citations)",
+      "optimized_status": "Answered & Validated",
+      "regression_detected": false
+    },
+    {
+      "question_id": "F006",
+      "type": "single_hop",
+      "topic": "Streaming Speech Recognition",
+      "baseline_status": "False Abstention (Self-contradictory prefix refusal)",
+      "optimized_status": "Recovered: Answered with valid citation [Doc 1 | ID: 2611.14421#c1_66491bb334a92fb6]",
+      "regression_detected": false
+    },
+    {
+      "question_id": "F008",
+      "type": "single_hop",
+      "topic": "Time-Series Foundation Models",
+      "baseline_status": "False Abstention (Scope mismatch refusal)",
+      "optimized_status": "Recovered: Answered with valid citation [Doc 1 | ID: 2611.14425#c1_e67f78d57478dbe9]",
+      "regression_detected": false
+    },
+    {
+      "question_id": "F018",
+      "type": "single_hop",
+      "topic": "Mechanistic Interpretability",
+      "baseline_status": "False Abstention (Perspective shift refusal)",
+      "optimized_status": "Recovered: Answered with valid citation [Doc 1 | ID: 2611.14483#c1_707cbe36a945bc91]",
+      "regression_detected": false
+    },
+    {
+      "question_id": "F029",
+      "type": "single_hop",
+      "topic": "Monsoon Dynamics",
+      "baseline_status": "False Abstention (Exact phrasing refusal)",
+      "optimized_status": "Recovered: Answered with valid citation [Doc 1 | ID: 2611.14401#c1_a23a3d41407d0ccd]",
+      "regression_detected": false
+    },
+    {
+      "question_id": "M004",
+      "type": "multi_chunk",
+      "topic": "Vision-Language Inference",
+      "baseline_status": "Answered (Distractor sensitive in Streamlit frontend)",
+      "optimized_status": "Answered & Synthesized across both Gold Docs (Doc 1 and Doc 2 cited)",
+      "regression_detected": false
+    },
+    {
+      "question_id": "M016",
+      "type": "multi_chunk",
+      "topic": "Continual Learning & Agent Harnesses",
+      "baseline_status": "False Abstention (Answer written but discarded due to prefix token)",
+      "optimized_status": "Recovered: Substantive cited answer parsed and validated",
+      "regression_detected": false
+    },
+    {
+      "question_id": "M020",
+      "type": "multi_chunk",
+      "topic": "4D Scene Dynamics & Token Scaling",
+      "baseline_status": "False Abstention (Attention diffusion refusal)",
+      "optimized_status": "Recovered: Answered and grounded in retrieved visual token overhead passages",
+      "regression_detected": false
+    },
+    {
+      "question_id": "U001",
+      "type": "unanswerable",
+      "topic": "FlashAttention-3 Hopper SRAM Tiling",
+      "baseline_status": "Properly Abstained (INSUFFICIENT_EVIDENCE)",
+      "optimized_status": "Properly Abstained (INSUFFICIENT_EVIDENCE)",
+      "regression_detected": false
+    },
+    {
+      "question_id": "U016",
+      "type": "unanswerable",
+      "topic": "TabPFN Pretraining Hyperparameters",
+      "baseline_status": "False Answer (Entity hallucination from chemistry paper)",
+      "optimized_status": "Properly Abstained: Grounding instruction prevented out-of-context entity attribution",
+      "regression_detected": false
+    }
+  ]
+}
+

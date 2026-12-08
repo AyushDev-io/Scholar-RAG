@@ -77,7 +77,10 @@ def main():
     # Query
     query_p = subparsers.add_parser("query", help="Query the RAG system")
     query_p.add_argument("--question", "-q", type=str, required=True, help="Question to ask")
-    query_p.add_argument("--top-k", "-k", type=int, default=5, help="Number of retrieved chunks")
+    query_p.add_argument("--top-k", "-k", type=int, default=10, help="Number of retrieved chunks (default: 10)")
+    query_p.add_argument("--rerank", action="store_true", default=False, help="Enable Cross-Encoder reranking")
+    query_p.add_argument("--no-evidence", action="store_true", default=False, help="Omit detailed evidence passages")
+    query_p.add_argument("--json", action="store_true", default=False, help="Output raw JSON record")
 
     # Evaluate
     eval_p = subparsers.add_parser("evaluate", help="Run baseline evaluation")
@@ -95,7 +98,14 @@ def main():
         build_index_main()
     elif args.command == "query":
         from scripts.query import main as query_main
-        sys.argv = [sys.argv[0], "--question", args.question, "--top-k", str(args.top_k)]
+        cmd_args = [sys.argv[0], "--question", args.question, "--top-k", str(args.top_k)]
+        if args.rerank:
+            cmd_args.append("--rerank")
+        if args.no_evidence:
+            cmd_args.append("--no-evidence")
+        if args.json:
+            cmd_args.append("--json")
+        sys.argv = cmd_args
         query_main()
     elif args.command == "evaluate":
         from evaluation.baseline_report import main as eval_main

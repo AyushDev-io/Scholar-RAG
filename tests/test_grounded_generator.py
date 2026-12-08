@@ -220,6 +220,24 @@ class TestGroundedAnswerGenerator:
         abstained, reason = generator.parse_abstention("Based on the retrieved papers, there is insufficient evidence to answer.")
         assert abstained is True
 
+        # Phase 8B: Leading INSUFFICIENT_EVIDENCE followed by substantive cited text should NOT be parsed as abstention
+        substantive_with_refusal_prefix = (
+            "INSUFFICIENT_EVIDENCE\n\nBased on the provided context, modern continual learning agents use "
+            "mechanisms such as agent harnesses and test-time parametric learning. [Doc 4 | ID: c1_fdbfa7e00c084330]"
+        )
+        abstained, reason = generator.parse_abstention(substantive_with_refusal_prefix)
+        assert abstained is False
+        assert reason is None
+
+        # Leading INSUFFICIENT_EVIDENCE followed by genuine refusal explanation should be parsed as abstention
+        refusal_with_explanation = (
+            "INSUFFICIENT_EVIDENCE\n\nThe provided context does not contain information about 4D scene models "
+            "or the representational complexity they face."
+        )
+        abstained, reason = generator.parse_abstention(refusal_with_explanation)
+        assert abstained is True
+        assert reason == "INSUFFICIENT_EVIDENCE"
+
         # Informative prose should NOT be parsed as abstention
         informative_text = (
             "The authors analyze cases where there is insufficient evidence in training sets "

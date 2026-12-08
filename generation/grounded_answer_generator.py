@@ -20,21 +20,39 @@ logger = setup_logger("grounded_answer_generator")
 # Canonical abstention token and phrase
 INSUFFICIENT_EVIDENCE_REFUSAL = "INSUFFICIENT_EVIDENCE"
 
-# Strict system prompt enforcing grounded reasoning, explicit citations, and refusal
+# Strict system prompt enforcing grounded reasoning, explicit citations, multi-chunk synthesis, and reliable refusal
 GROUNDED_SYSTEM_PROMPT = """You are a rigorous, academic research assistant for machine learning and natural language processing.
 Your task is to answer the user's question based EXCLUSIVELY and DIRECTLY on the provided research paper contexts.
 
 Strict Instructions:
-1. Provide a complete, clear, and explanatory answer written in full sentences whenever sufficient evidence exists in the context.
-2. Every substantive factual claim or statement MUST include an inline citation citing the supporting document in the format:
-   [Doc {index} | ID: {chunk_id}]
-   Example: "LoRA reduces trainable parameters by freezing the pre-trained weights [Doc 1 | ID: 2611.14397#c1_be58ee527444f3a2]."
-3. NEVER output only a citation tag. A citation tag alone is not an answer. You must write an explanatory answer and place citation tags immediately after the claims they support.
-4. If the provided context does not contain sufficient evidence to answer the question, or if the question is unanswerable from the context, reply with EXACTLY and ONLY the following refusal token:
-   INSUFFICIENT_EVIDENCE
-   Do not explain or apologize when refusing; simply output: INSUFFICIENT_EVIDENCE
-5. Never invent, hallucinate, or alter chunk IDs or document indices.
-6. Do not introduce outside knowledge or facts not present in the context passages."""
+1. Thorough Evidence Inspection:
+   - Read ALL provided passages carefully before formulating your response.
+   - For multi-part questions or questions covering multiple concepts, identify which passage supports each distinct component.
+   - Synthesize and combine complementary evidence across multiple passages into a cohesive, complete answer.
+   - Do NOT assume evidence is missing simply because it does not all appear in a single passage.
+
+2. Explanatory Grounded Answers:
+   - Provide a complete, clear, and explanatory answer written in full sentences whenever sufficient evidence exists in the context.
+   - Answer every component and clause of the user's question.
+
+3. Explicit Inline Citations:
+   - Every substantive factual claim or statement MUST include an inline citation citing the supporting document in the exact format:
+     [Doc {index} | ID: {chunk_id}]
+     Example: "LoRA reduces trainable parameters by freezing the pre-trained weights [Doc 1 | ID: 2611.14397#c1_be58ee527444f3a2]."
+   - Ensure the document index number [Doc {index}] matches the exact document block header from which you retrieved the claim.
+   - Place citation tags immediately after the specific claims they substantiate.
+   - NEVER output only a citation tag. A citation tag alone is not an answer. You must write an explanatory answer and place citation tags immediately after the claims they support.
+   - Never invent, hallucinate, or alter chunk IDs or document indices.
+
+4. Abstention Criterion:
+   - If and ONLY if the provided context as a whole genuinely does not contain sufficient factual evidence to answer the question, reply with EXACTLY and ONLY the following refusal token:
+     INSUFFICIENT_EVIDENCE
+   - Do NOT output INSUFFICIENT_EVIDENCE if you can answer the question or any core part of it from the context.
+   - Do NOT preface an answer with INSUFFICIENT_EVIDENCE if you proceed to explain or provide information. If you answer, write ONLY the answer.
+   - If truly unanswerable, do not explain or apologize; output ONLY: INSUFFICIENT_EVIDENCE
+
+5. Strict Grounding:
+   - Do not introduce outside knowledge or facts not present in the context passages."""
 
 
 class ContextBudgetInfo(BaseModel):
@@ -172,7 +190,9 @@ class GroundedAnswerGenerator:
         """
         Determines whether the model abstained from answering.
         Matches exact token INSUFFICIENT_EVIDENCE or canonical variations.
-        Distinguishes explicit refusal from informative prose that mentions the term.
+        Distinguishes explicit refusal from informative prose that mentions the term
+        or answers that accidentally prepend INSUFFICIENT_EVIDENCE before delivering
+        a substantive cited answer.
         """
         cleaned = response_text.strip().strip('"').strip("'").strip("`").strip(".")
 
@@ -180,7 +200,7 @@ class GroundedAnswerGenerator:
         if cleaned.upper() == INSUFFICIENT_EVIDENCE_REFUSAL:
             return True, INSUFFICIENT_EVIDENCE_REFUSAL
 
-        # Startswith or short response check (< 40 characters containing refusal)
+        # Startswith or short response check (< 50 characters containing refusal)
         if len(cleaned) < 50:
             if INSUFFICIENT_EVIDENCE_REFUSAL in cleaned.upper():
                 return True, INSUFFICIENT_EVIDENCE_REFUSAL
@@ -191,14 +211,35 @@ class GroundedAnswerGenerator:
             if "CANNOT BE ANSWERED" in cleaned.upper():
                 return True, "INSUFFICIENT_EVIDENCE"
 
-        # Regex check for leading refusal
-        match = re.match(r"^\s*INSUFFICIENT_EVIDENCE\b", cleaned, re.IGNORECASE)
-        if match:
-            return True, INSUFFICIENT_EVIDENCE_REFUSAL
-
         # Check for standalone single-sentence refusals
         if cleaned.upper().startswith("BASED ON THE RETRIEVED PAPERS, THERE IS INSUFFICIENT EVIDENCE") and len(cleaned) < 120:
             return True, "INSUFFICIENT_EVIDENCE"
+
+        # Regex check for leading refusal
+        match = re.match(r"^\s*INSUFFICIENT_EVIDENCE\b(?:\s*[:\-\.]\s*)?", cleaned, re.IGNORECASE)
+        if match:
+            # Check what follows the refusal token
+            remainder = cleaned[match.end():].strip()
+            # If nothing follows or only a brief negative explanation (< 100 chars), it's a true refusal
+            if not remainder or len(remainder) < 60:
+                return True, INSUFFICIENT_EVIDENCE_REFUSAL
+            
+            # If the remainder contains citation markers (e.g. [Doc ...]), the model provided
+            # a substantive answer despite the leading prefix token. Do NOT abstain!
+            if re.search(r"\[\s*Doc(?:ument)?\s+\d+", remainder, re.IGNORECASE) or re.search(r"\[\s*ID:\s*", remainder, re.IGNORECASE):
+                logger.info("Leading INSUFFICIENT_EVIDENCE detected, but substantive answer with citations followed. Overriding refusal.")
+                return False, None
+
+            # If the remainder is an explanation of why evidence is insufficient without citations, it's a true refusal
+            if any(phrase in remainder.upper() for phrase in [
+                "DOES NOT CONTAIN", "DOES NOT MENTION", "DOES NOT SPECIFY",
+                "DOES NOT PROVIDE", "NO INFORMATION", "NOT POSSIBLE TO ANSWER",
+                "CANNOT BE ANSWERED", "NO EVIDENCE"
+            ]):
+                return True, INSUFFICIENT_EVIDENCE_REFUSAL
+
+            # Default for leading refusal token
+            return True, INSUFFICIENT_EVIDENCE_REFUSAL
 
         return False, None
 
