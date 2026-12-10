@@ -3,22 +3,40 @@ and explicit citation prompt execution (Phase 4B).
 """
 import re
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import List, Optional, Tuple
 from pydantic import BaseModel, Field
 
 from configs.config import get_settings
-from configs.logger import setup_logger, OperationTimer
+from configs.logger import setup_logger
 from retrieval.dense_retriever import RetrievedChunk
 from retrieval.hybrid_retriever import HybridRetriever, get_hybrid_retriever
 from retrieval.cross_encoder_reranker import CrossEncoderReranker
 from generation.llm_interface import LLMInterface
 from generation.ollama_provider import OllamaProvider
-from generation.citation_validator import CitationValidator, CitationSummary, CitationRecord
+from generation.citation_validator import CitationValidator, CitationSummary
 
 logger = setup_logger("grounded_answer_generator")
 
 # Canonical abstention token and phrase
 INSUFFICIENT_EVIDENCE_REFUSAL = "INSUFFICIENT_EVIDENCE"
+
+SHORT_REFUSAL_PHRASES = (
+    INSUFFICIENT_EVIDENCE_REFUSAL,
+    "INSUFFICIENT EVIDENCE",
+    "NOT ENOUGH EVIDENCE",
+    "CANNOT BE ANSWERED",
+)
+
+EXPLANATION_REFUSAL_PHRASES = (
+    "DOES NOT CONTAIN",
+    "DOES NOT MENTION",
+    "DOES NOT SPECIFY",
+    "DOES NOT PROVIDE",
+    "NO INFORMATION",
+    "NOT POSSIBLE TO ANSWER",
+    "CANNOT BE ANSWERED",
+    "NO EVIDENCE",
+)
 
 # Strict system prompt enforcing grounded reasoning, explicit citations, multi-chunk synthesis, and reliable refusal
 GROUNDED_SYSTEM_PROMPT = """You are a rigorous, academic research assistant for machine learning and natural language processing.
@@ -102,7 +120,6 @@ class GroundedAnswerGenerator:
         max_context_tokens: int = 3200,
         enable_reranker: bool = False
     ):
-        settings = get_settings()
         self.retriever = retriever or get_hybrid_retriever()
         self.reranker = reranker
         self.llm = llm or OllamaProvider()
@@ -195,53 +212,41 @@ class GroundedAnswerGenerator:
         a substantive cited answer.
         """
         cleaned = response_text.strip().strip('"').strip("'").strip("`").strip(".")
+        upper_cleaned = cleaned.upper()
 
-        # Exact match
-        if cleaned.upper() == INSUFFICIENT_EVIDENCE_REFUSAL:
+        if upper_cleaned == INSUFFICIENT_EVIDENCE_REFUSAL:
             return True, INSUFFICIENT_EVIDENCE_REFUSAL
 
-        # Startswith or short response check (< 50 characters containing refusal)
-        if len(cleaned) < 50:
-            if INSUFFICIENT_EVIDENCE_REFUSAL in cleaned.upper():
-                return True, INSUFFICIENT_EVIDENCE_REFUSAL
-            if "INSUFFICIENT EVIDENCE" in cleaned.upper():
-                return True, "INSUFFICIENT_EVIDENCE"
-            if "NOT ENOUGH EVIDENCE" in cleaned.upper():
-                return True, "INSUFFICIENT_EVIDENCE"
-            if "CANNOT BE ANSWERED" in cleaned.upper():
-                return True, "INSUFFICIENT_EVIDENCE"
+        if len(cleaned) < 50 and any(phrase in upper_cleaned for phrase in SHORT_REFUSAL_PHRASES):
+            return True, INSUFFICIENT_EVIDENCE_REFUSAL
 
-        # Check for standalone single-sentence refusals
-        if cleaned.upper().startswith("BASED ON THE RETRIEVED PAPERS, THERE IS INSUFFICIENT EVIDENCE") and len(cleaned) < 120:
-            return True, "INSUFFICIENT_EVIDENCE"
+        if (
+            upper_cleaned.startswith("BASED ON THE RETRIEVED PAPERS, THERE IS INSUFFICIENT EVIDENCE")
+            and len(cleaned) < 120
+        ):
+            return True, INSUFFICIENT_EVIDENCE_REFUSAL
 
-        # Regex check for leading refusal
         match = re.match(r"^\s*INSUFFICIENT_EVIDENCE\b(?:\s*[:\-\.]\s*)?", cleaned, re.IGNORECASE)
-        if match:
-            # Check what follows the refusal token
-            remainder = cleaned[match.end():].strip()
-            # If nothing follows or only a brief negative explanation (< 100 chars), it's a true refusal
-            if not remainder or len(remainder) < 60:
-                return True, INSUFFICIENT_EVIDENCE_REFUSAL
-            
-            # If the remainder contains citation markers (e.g. [Doc ...]), the model provided
-            # a substantive answer despite the leading prefix token. Do NOT abstain!
-            if re.search(r"\[\s*Doc(?:ument)?\s+\d+", remainder, re.IGNORECASE) or re.search(r"\[\s*ID:\s*", remainder, re.IGNORECASE):
-                logger.info("Leading INSUFFICIENT_EVIDENCE detected, but substantive answer with citations followed. Overriding refusal.")
-                return False, None
+        if not match:
+            return False, None
 
-            # If the remainder is an explanation of why evidence is insufficient without citations, it's a true refusal
-            if any(phrase in remainder.upper() for phrase in [
-                "DOES NOT CONTAIN", "DOES NOT MENTION", "DOES NOT SPECIFY",
-                "DOES NOT PROVIDE", "NO INFORMATION", "NOT POSSIBLE TO ANSWER",
-                "CANNOT BE ANSWERED", "NO EVIDENCE"
-            ]):
-                return True, INSUFFICIENT_EVIDENCE_REFUSAL
-
-            # Default for leading refusal token
+        remainder = cleaned[match.end():].strip()
+        if not remainder or len(remainder) < 60:
             return True, INSUFFICIENT_EVIDENCE_REFUSAL
 
-        return False, None
+        # Override leading refusal prefix when substantive cited answer follows.
+        has_citation = bool(
+            re.search(r"\[\s*Doc(?:ument)?\s+\d+", remainder, re.IGNORECASE)
+            or re.search(r"\[\s*ID:\s*", remainder, re.IGNORECASE)
+        )
+        if has_citation:
+            logger.info("Leading INSUFFICIENT_EVIDENCE detected, but substantive answer with citations followed. Overriding refusal.")
+            return False, None
+
+        if any(phrase in remainder.upper() for phrase in EXPLANATION_REFUSAL_PHRASES):
+            return True, INSUFFICIENT_EVIDENCE_REFUSAL
+
+        return True, INSUFFICIENT_EVIDENCE_REFUSAL
 
     def answer_question(
         self,
@@ -304,17 +309,7 @@ class GroundedAnswerGenerator:
         # 6. Citation Validation
         # If abstained, citations are not expected; otherwise validate against included chunks
         if abstained:
-            citation_summary = CitationSummary(
-                total_citations=0,
-                valid_citations_count=0,
-                invalid_citations_count=0,
-                citation_validity_rate=0.0,
-                citation_precision=0.0,
-                unsupported_claims_count=0,
-                level2_lexical_relevance_rate=0.0,
-                level3_status="not_evaluated",
-                citations=[]
-            )
+            citation_summary = CitationSummary()
             final_answer = INSUFFICIENT_EVIDENCE_REFUSAL
         else:
             citation_summary = self.validator.validate_answer_citations(

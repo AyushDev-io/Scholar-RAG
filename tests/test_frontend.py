@@ -1,11 +1,10 @@
 """Unit tests for ScholarRAG Streamlit Frontend components and health checks (Phase 7B)."""
-import pytest
 from unittest.mock import MagicMock, patch
 
 from retrieval.dense_retriever import RetrievedChunk
-from generation.citation_validator import CitationRecord, CitationSummary
+from generation.citation_validator import CitationSummary
 from generation.grounded_answer_generator import GroundedAnswerRecord, ContextBudgetInfo
-from scripts.query import ReconciledCitation, reconcile_citations
+from scripts.query import reconcile_citations
 from ui.health import check_ollama_status, check_qdrant_status, check_bm25_status
 from ui.components import (
     render_header,

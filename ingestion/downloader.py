@@ -2,7 +2,7 @@
 import json
 import time
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 import requests
 import pymupdf as fitz
 
@@ -36,9 +36,6 @@ class CheckpointManager:
                 json.dump(self.data, f, indent=2)
         except Exception as e:
             logger.error(f"Failed to save checkpoint: {e}")
-
-    def is_downloaded(self, arxiv_id: str) -> bool:
-        return arxiv_id in self.data.get("downloaded", {})
 
     def record_success(self, arxiv_id: str, path: str, file_size: int) -> None:
         self.data.setdefault("downloaded", {})[arxiv_id] = {

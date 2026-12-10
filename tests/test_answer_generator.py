@@ -1,5 +1,4 @@
 """Unit tests for answer generation and citation extraction."""
-import pytest
 from generation.answer_generator import BaselineAnswerGenerator
 from retrieval.dense_retriever import RetrievedChunk
 

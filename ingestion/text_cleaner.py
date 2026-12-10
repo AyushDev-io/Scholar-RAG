@@ -1,6 +1,6 @@
 """Text cleaning and normalization for academic paper documents."""
 import re
-from typing import List, Optional
+from typing import List
 
 
 def normalize_whitespace(text: str) -> str:

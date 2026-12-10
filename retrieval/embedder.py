@@ -1,7 +1,6 @@
 """Embedding module using BAAI/bge-base-en-v1.5 with CPU optimization."""
 import time
 from typing import List, Optional
-import numpy as np
 from sentence_transformers import SentenceTransformer
 
 from configs.config import get_settings

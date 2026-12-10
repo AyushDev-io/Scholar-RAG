@@ -1,20 +1,12 @@
 """Unit tests for GroundedAnswerGenerator and CitationValidator (Phase 4B)."""
-import pytest
 from unittest.mock import MagicMock, patch
 
 from retrieval.dense_retriever import RetrievedChunk
-from generation.llm_interface import LLMInterface, LLMResponse
+from generation.llm_interface import LLMResponse
 from generation.ollama_provider import OllamaProvider
-from generation.citation_validator import (
-    CitationValidator,
-    CitationRecord,
-    CitationSummary,
-)
+from generation.citation_validator import CitationValidator
 from generation.grounded_answer_generator import (
     GroundedAnswerGenerator,
-    GroundedAnswerRecord,
-    ContextBudgetInfo,
-    INSUFFICIENT_EVIDENCE_REFUSAL,
     GROUNDED_SYSTEM_PROMPT,
 )
 

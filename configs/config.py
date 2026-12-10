@@ -1,7 +1,6 @@
 """Configuration models and loader using Pydantic Settings and PyYAML."""
 from pathlib import Path
 from typing import List, Optional
-import os
 import yaml
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -41,11 +40,6 @@ class StorageConfig(BaseModel):
 
     def get_processed_dir(self) -> Path:
         p = PROJECT_ROOT / self.processed_dir
-        p.mkdir(parents=True, exist_ok=True)
-        return p
-
-    def get_metadata_dir(self) -> Path:
-        p = PROJECT_ROOT / self.metadata_dir
         p.mkdir(parents=True, exist_ok=True)
         return p
 

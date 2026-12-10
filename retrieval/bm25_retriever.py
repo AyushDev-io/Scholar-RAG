@@ -2,7 +2,7 @@
 import math
 import re
 import time
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from configs.config import get_settings
 from configs.logger import setup_logger
@@ -162,7 +162,6 @@ class BM25Retriever:
 
     def _build_index(self) -> None:
         """Fetches all chunks from the vector store, applies exclusion filters, and builds BM25 index."""
-        start_time = time.perf_counter()
         logger.info("Building BM25 sparse index from vector store...")
 
         if self.vector_store is None:
@@ -231,18 +230,10 @@ class BM25Retriever:
         results: List[RetrievedChunk] = []
         for doc_idx, score in doc_score_pairs[:top_k]:
             payload = self.corpus_chunks[doc_idx]
-            chunk = BM25RetrievedChunk(
-                chunk_id=payload.get("chunk_id", ""),
-                arxiv_id=payload.get("arxiv_id", ""),
-                title=payload.get("title", ""),
-                authors=payload.get("authors", []),
-                section=payload.get("section", "unknown"),
-                page_start=payload.get("page_start", 1),
-                page_end=payload.get("page_end", 1),
-                chunk_index=payload.get("chunk_index", 0),
-                text=payload.get("text", ""),
-                similarity_score=round(float(score), 4),
-                bm25_score=round(float(score), 4)
+            chunk = BM25RetrievedChunk.from_payload(
+                payload,
+                score=score,
+                bm25_score=round(float(score), 4),
             )
             results.append(chunk)
 

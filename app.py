@@ -4,12 +4,9 @@ Interactive interface for evaluated Hybrid RAG over ML research papers,
 featuring grounded generation, inline citation audit, evidence inspection,
 and deterministic display-layer citation reconciliation.
 """
-import json
-import os
 import sys
-import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Tuple
 
 import streamlit as st
 
@@ -18,10 +15,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from configs.config import get_settings
-from generation.grounded_answer_generator import GroundedAnswerGenerator, GroundedAnswerRecord
+from generation.grounded_answer_generator import GroundedAnswerGenerator
 from retrieval.cross_encoder_reranker import CrossEncoderReranker
-from scripts.query import reconcile_citations, ReconciledCitation
+from scripts.query import reconcile_citations
 
 from ui.styles import inject_custom_styles
 from ui.health import check_ollama_status, check_qdrant_status
@@ -75,23 +71,11 @@ def on_example_change():
         st.session_state["query_input"] = chosen_question
 
 
-def main():
-    st.set_page_config(
-        page_title="ScholarRAG — Hybrid RAG Research Assistant",
-        page_icon="🔬",
-        layout="wide",
-        initial_sidebar_state="expanded"
-    )
-
-    # Inject dark-mode styling
-    inject_custom_styles()
-    initialize_session_state()
-
-    # Pre-flight health checks
-    ollama_status = check_ollama_status()
-    qdrant_status = check_qdrant_status()
-
-    # --- SIDEBAR CONFIGURATION ---
+def _render_sidebar(
+    ollama_status: Dict[str, Any],
+    qdrant_status: Dict[str, Any],
+) -> Tuple[int, bool, int, bool]:
+    """Renders sidebar configuration controls, example selector, and service health."""
     with st.sidebar:
         st.markdown("### ⚙️ Retrieval Configuration")
 
@@ -139,7 +123,7 @@ def main():
 
         st.markdown("---")
         st.markdown("### 🔌 System Services")
-        
+
         ol_color = "🟢" if (ollama_status.get("available") and ollama_status.get("model_available")) else "🔴"
         st.markdown(f"**Ollama Local API:** {ol_color} `{ollama_status.get('message')}`")
 
@@ -149,11 +133,105 @@ def main():
         st.markdown("---")
         st.caption("ScholarRAG v1.0 • Evaluated on 30 ML papers (1,924 chunks)")
 
-    # --- MAIN INTERFACE ---
+    return top_k, enable_rerank, max_context_tokens, show_previews
+
+
+def _handle_query_submission(
+    user_question: str,
+    top_k: int,
+    max_context_tokens: int,
+    enable_rerank: bool,
+    ollama_status: Dict[str, Any],
+    qdrant_status: Dict[str, Any],
+) -> None:
+    """Validates service readiness and executes the RAG query when submitted."""
+    clean_q = user_question.strip()
+    if not clean_q:
+        st.warning("Please enter a research question before submitting.")
+        return
+    if not ollama_status.get("available"):
+        st.error(
+            "❌ **Ollama Service Unavailable**: Cannot generate answers because the local Ollama server is offline. "
+            "Please run `ollama serve` in a terminal and ensure `qwen2.5:3b` is installed."
+        )
+        return
+    if not qdrant_status.get("available"):
+        st.error(
+            f"❌ **Vector Store Unavailable**: {qdrant_status.get('message')}. "
+            "Ensure `storage/qdrant/` is populated with the 30 indexed papers."
+        )
+        return
+
+    with st.spinner("🔍 Executing Hybrid RRF retrieval and generating grounded answer with Qwen 2.5 3B..."):
+        try:
+            generator = get_cached_generator(
+                top_k=top_k,
+                max_tokens=max_context_tokens,
+                enable_rerank=enable_rerank
+            )
+            record = generator.answer_question(
+                question=clean_q,
+                top_k=top_k,
+                rerank=enable_rerank
+            )
+            reconciled = reconcile_citations(
+                citations=record.citation_summary.citations,
+                context_chunks=record.retrieved_chunks
+            )
+            st.session_state["last_result"] = (record, reconciled, enable_rerank, top_k)
+            st.session_state["last_query"] = clean_q
+        except Exception as e:
+            st.error(f"Execution Error: {str(e)}")
+
+
+def _render_results_tabs(show_previews: bool) -> None:
+    """Renders KPI metrics and tabbed results when a query result exists in session state."""
+    last_result = st.session_state.get("last_result")
+    if last_result is None:
+        return
+
+    record, reconciled, was_reranked, query_top_k = last_result
+    st.markdown("---")
+    render_kpi_bar(record, was_reranked)
+
+    tab1, tab2, tab3, tab4 = st.tabs([
+        "📝 Answer & Citations",
+        "📚 Evidence Explorer",
+        "⚙️ Retrieval Inspector",
+        "⏱️ Performance Breakdown"
+    ])
+
+    with tab1:
+        render_answer_section(record, reconciled)
+    with tab2:
+        render_evidence_explorer(record, show_previews=show_previews)
+    with tab3:
+        render_retrieval_inspector(record, was_reranked, top_k=query_top_k)
+    with tab4:
+        render_performance_panel(record, was_reranked)
+
+
+def main():
+    st.set_page_config(
+        page_title="ScholarRAG — Hybrid RAG Research Assistant",
+        page_icon="🔬",
+        layout="wide",
+        initial_sidebar_state="expanded"
+    )
+
+    inject_custom_styles()
+    initialize_session_state()
+
+    ollama_status = check_ollama_status()
+    qdrant_status = check_qdrant_status()
+
+    top_k, enable_rerank, max_context_tokens, show_previews = _render_sidebar(
+        ollama_status, qdrant_status
+    )
+
     render_header(ollama_status, qdrant_status)
     render_pipeline_bar(enable_rerank)
 
-    # Query Input Section
     st.markdown("### 💬 Ask a Research Question")
     user_question = st.text_area(
         "Enter research question:",
@@ -175,68 +253,12 @@ def main():
         st.session_state["last_query"] = ""
         st.rerun()
 
-    # Query Execution Trigger
     if submit_btn:
-        clean_q = user_question.strip()
-        if not clean_q:
-            st.warning("Please enter a research question before submitting.")
-        elif not ollama_status.get("available"):
-            st.error(
-                "❌ **Ollama Service Unavailable**: Cannot generate answers because the local Ollama server is offline. "
-                "Please run `ollama serve` in a terminal and ensure `qwen2.5:3b` is installed."
-            )
-        elif not qdrant_status.get("available"):
-            st.error(
-                f"❌ **Vector Store Unavailable**: {qdrant_status.get('message')}. "
-                "Ensure `storage/qdrant/` is populated with the 30 indexed papers."
-            )
-        else:
-            with st.spinner("🔍 Executing Hybrid RRF retrieval and generating grounded answer with Qwen 2.5 3B..."):
-                try:
-                    generator = get_cached_generator(
-                        top_k=top_k,
-                        max_tokens=max_context_tokens,
-                        enable_rerank=enable_rerank
-                    )
-                    record = generator.answer_question(
-                        question=clean_q,
-                        top_k=top_k,
-                        rerank=enable_rerank
-                    )
-                    reconciled = reconcile_citations(
-                        citations=record.citation_summary.citations,
-                        context_chunks=record.retrieved_chunks
-                    )
-                    st.session_state["last_result"] = (record, reconciled, enable_rerank, top_k)
-                    st.session_state["last_query"] = clean_q
-                except Exception as e:
-                    st.error(f"Execution Error: {str(e)}")
+        _handle_query_submission(
+            user_question, top_k, max_context_tokens, enable_rerank, ollama_status, qdrant_status
+        )
 
-    # --- RESULTS DISPLAY ---
-    if st.session_state.get("last_result") is not None:
-        record, reconciled, was_reranked, query_top_k = st.session_state["last_result"]
-
-        st.markdown("---")
-        render_kpi_bar(record, was_reranked)
-
-        tab1, tab2, tab3, tab4 = st.tabs([
-            "📝 Answer & Citations",
-            "📚 Evidence Explorer",
-            "⚙️ Retrieval Inspector",
-            "⏱️ Performance Breakdown"
-        ])
-
-        with tab1:
-            render_answer_section(record, reconciled)
-
-        with tab2:
-            render_evidence_explorer(record, show_previews=show_previews)
-
-        with tab3:
-            render_retrieval_inspector(record, was_reranked, top_k=query_top_k)
-
-        with tab4:
-            render_performance_panel(record, was_reranked)
+    _render_results_tabs(show_previews)
 
 
 if __name__ == "__main__":

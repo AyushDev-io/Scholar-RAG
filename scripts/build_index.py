@@ -12,7 +12,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from configs.config import get_settings
-from configs.logger import setup_logger, OperationTimer
+from configs.logger import setup_logger
 from ingestion.arxiv_client import ArxivClient
 from ingestion.chunker import TokenChunker, TextChunk
 from ingestion.pdf_parser import PDFParser
@@ -52,7 +52,7 @@ def main():
     # 1. Collect all parsed documents
     jsonl_files = list(processed_dir.glob("*.jsonl"))
     if not jsonl_files:
-        print(f"Error: No parsed documents found in {processed_dir}. Run `python scripts/ingest_papers.py` first.")
+        print(f"Error: No parsed documents found in {processed_dir}. Run `python main.py ingest` first.")
         sys.exit(1)
 
     print(f"Found {len(jsonl_files)} parsed paper files in {processed_dir}")
@@ -95,7 +95,7 @@ def main():
     print(f"Embedding finished in {embed_duration:.2f}s ({len(chunk_texts)/max(embed_duration, 0.001):.1f} chunks/sec)")
 
     print(f"Upserting {len(all_chunks)} vectors to Qdrant collection '{collection_name}'...")
-    inserted_count = vector_store.insert_chunks(all_chunks, embeddings)
+    vector_store.insert_chunks(all_chunks, embeddings)
 
     # 4. Collection summary
     info = vector_store.get_collection_info()

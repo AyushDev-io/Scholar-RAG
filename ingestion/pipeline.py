@@ -1,11 +1,10 @@
 """End-to-end ingestion pipeline orchestrating fetch, download, parse, and chunk."""
-import json
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import List, Optional
 from tqdm import tqdm
 
 from configs.config import get_settings
-from configs.logger import setup_logger, OperationTimer
+from configs.logger import setup_logger
 from ingestion.arxiv_client import ArxivClient, PaperMetadata
 from ingestion.downloader import PDFDownloader
 from ingestion.pdf_parser import PDFParser, ParsedDocument
@@ -114,7 +113,7 @@ class IngestionPipeline:
         logger.info(f"Parsing and chunking {len(downloaded)} papers...")
 
         for meta in tqdm(downloaded, desc="Parsing & Chunking"):
-            parsed_doc, chunks = self.process_single_paper(meta)
+            _, chunks = self.process_single_paper(meta)
             if chunks:
                 all_chunks.extend(chunks)
 
@@ -128,4 +127,33 @@ class IngestionPipeline:
             }
         )
         return all_chunks
+
+
+def run_ingest(
+    limit: Optional[int] = None,
+    pilot: bool = False,
+    categories: Optional[List[str]] = None
+) -> List[TextChunk]:
+    """Runs paper ingestion with summary output for CLI callers."""
+    settings = get_settings()
+    target_limit = 30 if pilot else (limit or settings.arxiv.default_limit)
+    target_categories = categories or settings.arxiv.categories
+
+    print("=" * 60)
+    print(f"ScholarRAG Data Ingestion (Target Limit: {target_limit}, Categories: {target_categories})")
+    print("=" * 60)
+
+    pipeline = IngestionPipeline()
+    chunks = pipeline.run_full_ingestion(categories=target_categories, limit=target_limit)
+
+    print("\n" + "=" * 60)
+    print("Ingestion Summary:")
+    print(f"- Processed Papers Target: {target_limit}")
+    print(f"- Total Chunks Produced:   {len(chunks)}")
+    print(f"- Metadata file:          {settings.arxiv.get_metadata_path()}")
+    print(f"- Raw PDFs directory:     {settings.storage.get_raw_pdf_dir()}")
+    print(f"- Processed directory:    {settings.storage.get_processed_dir()}")
+    print("=" * 60)
+    return chunks
+
 

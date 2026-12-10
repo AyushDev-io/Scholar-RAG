@@ -1,6 +1,5 @@
 """Hybrid Retrieval combining Dense (Vector) and Sparse (BM25) search via Reciprocal Rank Fusion (RRF)."""
 import time
-from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
 from configs.config import get_settings
@@ -77,23 +76,15 @@ def reciprocal_rank_fusion(
 
     results: List[RetrievedChunk] = []
     for item in ranked_candidates[:top_k]:
-        base_chunk = item["chunk"]
-        chunk = HybridRetrievedChunk(
-            chunk_id=base_chunk.chunk_id,
-            arxiv_id=base_chunk.arxiv_id,
-            title=base_chunk.title,
-            authors=base_chunk.authors,
-            section=base_chunk.section,
-            page_start=base_chunk.page_start,
-            page_end=base_chunk.page_end,
-            chunk_index=base_chunk.chunk_index,
-            text=base_chunk.text,
-            similarity_score=round(float(item["rrf_score"]), 6),
-            rrf_score=round(float(item["rrf_score"]), 6),
+        rrf_val = round(float(item["rrf_score"]), 6)
+        chunk = HybridRetrievedChunk.from_chunk(
+            item["chunk"],
+            similarity_score=rrf_val,
+            rrf_score=rrf_val,
             dense_rank=item["dense_rank"],
             sparse_rank=item["sparse_rank"],
             dense_score=item["dense_score"],
-            sparse_score=item["sparse_score"]
+            sparse_score=item["sparse_score"],
         )
         results.append(chunk)
 

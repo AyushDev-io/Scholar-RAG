@@ -1,21 +1,13 @@
 """Regression tests for Phase 4D.1 Citation Parsing and Grounded Generation."""
-import pytest
 from unittest.mock import MagicMock
 
 from retrieval.dense_retriever import RetrievedChunk
-from generation.citation_validator import (
-    CitationValidator,
-    CitationRecord,
-    CitationSummary,
-    FULL_CITATION_PATTERN,
-    RAW_CHUNK_ID_PATTERN,
-)
+from generation.citation_validator import CitationValidator
 from generation.grounded_answer_generator import (
     GroundedAnswerGenerator,
     GROUNDED_SYSTEM_PROMPT,
     INSUFFICIENT_EVIDENCE_REFUSAL,
 )
-from generation.llm_interface import LLMResponse
 
 
 def make_chunk(

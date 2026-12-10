@@ -2,7 +2,7 @@
 import json
 import re
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import List, Optional, Tuple
 import pymupdf as fitz
 from pydantic import BaseModel, Field
 
@@ -148,6 +148,75 @@ class PDFParser:
 
         return "unknown_title"
 
+    def _extract_raw_pages(self, pdf_path: Path, title: Optional[str]) -> Tuple[str, List[str]]:
+        """Opens PDF, extracts title and per-page raw text."""
+        doc = fitz.open(pdf_path)
+        total_pages = len(doc)
+        if total_pages == 0:
+            doc.close()
+            raise ValueError(f"PDF has 0 pages: {pdf_path}")
+
+        doc_title = self.extract_title(doc, default_title=title or "")
+        raw_pages = [doc[page_idx].get_text("text") for page_idx in range(total_pages)]
+        doc.close()
+        return doc_title, raw_pages
+
+    def _segment_sections(
+        self,
+        page_contents: List[PageContent],
+        total_pages: int,
+    ) -> Tuple[List[SectionContent], List[str]]:
+        """Segments cleaned pages into sections with fallback to 'unknown'."""
+        sections: List[SectionContent] = []
+        current_section = "unknown"
+        current_section_lines: List[str] = []
+        current_section_page_start = 1
+        current_section_page_end = 1
+        parsing_notes: List[str] = []
+
+        def flush_current_section() -> None:
+            if not current_section_lines:
+                return
+            section_body = "\n".join(current_section_lines).strip()
+            if section_body:
+                sections.append(SectionContent(
+                    section=current_section,
+                    text=section_body,
+                    page_start=current_section_page_start,
+                    page_end=current_section_page_end,
+                ))
+
+        for p in page_contents:
+            page_num = p.page_number
+            for line in p.cleaned_text.split("\n"):
+                detected = identify_heading(line)
+                if detected is not None:
+                    flush_current_section()
+                    current_section = detected
+                    current_section_lines = []
+                    current_section_page_start = page_num
+                    current_section_page_end = page_num
+                else:
+                    current_section_lines.append(line)
+                    current_section_page_end = page_num
+
+        flush_current_section()
+
+        if not sections:
+            all_text = "\n\n".join([p.cleaned_text for p in page_contents if p.cleaned_text])
+            sections.append(SectionContent(
+                section="unknown",
+                text=all_text,
+                page_start=1,
+                page_end=total_pages,
+            ))
+            parsing_notes.append("No standard section headings identified; assigned to unknown.")
+
+        if any(s.section.lower() == "references" for s in sections):
+            parsing_notes.append("Decision: Preserved References section in parsed document for citation tracing.")
+
+        return sections, parsing_notes
+
     def parse_pdf(
         self,
         pdf_path: Path,
@@ -166,99 +235,20 @@ class PDFParser:
         )
 
         with OperationTimer(logger, "pdf_parsing", arxiv_id=arxiv_id):
-            doc = fitz.open(pdf_path)
-            total_pages = len(doc)
-
-            if total_pages == 0:
-                doc.close()
-                raise ValueError(f"PDF has 0 pages: {pdf_path}")
-
-            doc_title = self.extract_title(doc, default_title=title or "")
-
-            # 1. Extract raw page texts
-            raw_pages: List[str] = []
-            for page_idx in range(total_pages):
-                page = doc[page_idx]
-                text = page.get_text("text")
-                raw_pages.append(text)
-
-            doc.close()
-
-            # 2. Strip repeated headers and footers across pages
+            doc_title, raw_pages = self._extract_raw_pages(pdf_path, title)
+            total_pages = len(raw_pages)
             deheadered_pages = remove_repeated_headers_footers(raw_pages)
 
-            # 3. Clean page texts
-            page_contents: List[PageContent] = []
-            for i, deheadered in enumerate(deheadered_pages):
-                page_num = i + 1
-                cleaned = clean_text(deheadered)
-                page_contents.append(PageContent(
-                    page_number=page_num,
+            page_contents = [
+                PageContent(
+                    page_number=i + 1,
                     raw_text=raw_pages[i],
-                    cleaned_text=cleaned
-                ))
+                    cleaned_text=clean_text(deheadered),
+                )
+                for i, deheadered in enumerate(deheadered_pages)
+            ]
 
-            # 4. Heuristic section segmentation
-            # We track section transitions across lines and pages
-            sections: List[SectionContent] = []
-            current_section = "unknown"
-            current_section_lines: List[str] = []
-            current_section_page_start = 1
-            current_section_page_end = 1
-            parsing_notes: List[str] = []
-
-            for p in page_contents:
-                page_num = p.page_number
-                lines = p.cleaned_text.split("\n")
-
-                for line in lines:
-                    detected = identify_heading(line)
-                    if detected is not None:
-                        # Flush existing section
-                        if current_section_lines:
-                            section_body = "\n".join(current_section_lines).strip()
-                            if section_body:
-                                sections.append(SectionContent(
-                                    section=current_section,
-                                    text=section_body,
-                                    page_start=current_section_page_start,
-                                    page_end=current_section_page_end
-                                ))
-                        current_section = detected
-                        current_section_lines = []
-                        current_section_page_start = page_num
-                        current_section_page_end = page_num
-                    else:
-                        current_section_lines.append(line)
-                        current_section_page_end = page_num
-
-            # Flush remaining section
-            if current_section_lines:
-                section_body = "\n".join(current_section_lines).strip()
-                if section_body:
-                    sections.append(SectionContent(
-                        section=current_section,
-                        text=section_body,
-                        page_start=current_section_page_start,
-                        page_end=current_section_page_end
-                    ))
-
-            # If no sections could be detected at all, assign all text to "unknown"
-            if not sections:
-                all_text = "\n\n".join([p.cleaned_text for p in page_contents if p.cleaned_text])
-                sections.append(SectionContent(
-                    section="unknown",
-                    text=all_text,
-                    page_start=1,
-                    page_end=total_pages
-                ))
-                parsing_notes.append("No standard section headings identified; assigned to unknown.")
-
-            # Decision record: Note preservation of references section
-            has_refs = any(s.section.lower() == "references" for s in sections)
-            if has_refs:
-                parsing_notes.append("Decision: Preserved References section in parsed document for citation tracing.")
-
+            sections, parsing_notes = self._segment_sections(page_contents, total_pages)
             full_text = "\n\n".join([s.text for s in sections])
 
             parsed_doc = ParsedDocument(

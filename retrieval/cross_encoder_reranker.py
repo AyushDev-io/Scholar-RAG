@@ -2,7 +2,7 @@
 Reranks candidates retrieved by Hybrid RRF using joint query-passage cross-attention.
 """
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import List, Optional
 
 from sentence_transformers import CrossEncoder
 
@@ -110,24 +110,17 @@ class CrossEncoderReranker:
         # Create reranked chunk instances without mutating inputs
         scored_candidates: List[RerankedRetrievedChunk] = []
         for orig, ce_score in zip(candidates, scores):
-            chunk = RerankedRetrievedChunk(
-                chunk_id=orig.chunk_id,
-                arxiv_id=orig.arxiv_id,
-                title=orig.title,
-                authors=orig.authors,
-                section=orig.section,
-                page_start=orig.page_start,
-                page_end=orig.page_end,
-                chunk_index=orig.chunk_index,
-                text=orig.text,
-                similarity_score=round(ce_score, 4),
+            rounded_ce = round(ce_score, 4)
+            chunk = RerankedRetrievedChunk.from_chunk(
+                orig,
+                similarity_score=rounded_ce,
                 rrf_score=getattr(orig, "rrf_score", 0.0),
                 dense_rank=getattr(orig, "dense_rank", None),
                 sparse_rank=getattr(orig, "sparse_rank", None),
                 dense_score=getattr(orig, "dense_score", None),
                 sparse_score=getattr(orig, "sparse_score", None),
-                cross_encoder_score=round(ce_score, 4),
-                reranked_rank=None
+                cross_encoder_score=rounded_ce,
+                reranked_rank=None,
             )
             scored_candidates.append(chunk)
 

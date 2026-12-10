@@ -2,7 +2,6 @@
 import pytest
 from ingestion.chunker import (
     TokenChunker,
-    TextChunk,
     generate_deterministic_chunk_id,
 )
 from ingestion.pdf_parser import ParsedDocument, SectionContent, PageContent

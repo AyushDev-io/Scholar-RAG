@@ -1,8 +1,6 @@
 """Unit and regression tests for CrossEncoderReranker (Phase 3C)."""
-import pytest
-from retrieval.dense_retriever import RetrievedChunk
 from retrieval.hybrid_retriever import HybridRetrievedChunk, HybridRetriever
-from retrieval.cross_encoder_reranker import CrossEncoderReranker, RerankedRetrievedChunk
+from retrieval.cross_encoder_reranker import CrossEncoderReranker
 
 
 def make_hybrid_chunk(

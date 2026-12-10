@@ -1,6 +1,4 @@
 """Unit tests for dense retrieval filtering and BGE query instruction configurations."""
-import pytest
-from configs.config import get_settings
 from retrieval.dense_retriever import DenseRetriever
 from retrieval.embedder import BGEEmbedder
 

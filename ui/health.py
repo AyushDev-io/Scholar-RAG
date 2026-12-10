@@ -1,5 +1,4 @@
 """Health check utilities for ScholarRAG local services (Ollama, Qdrant, BM25)."""
-import os
 from pathlib import Path
 from typing import Any, Dict
 import requests

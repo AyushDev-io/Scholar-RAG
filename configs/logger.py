@@ -2,8 +2,7 @@
 import logging
 import json
 import time
-from typing import Any, Dict, Optional
-from pathlib import Path
+from typing import Optional
 from configs.config import get_settings
 
 

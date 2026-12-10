@@ -1,10 +1,10 @@
 """Dense retriever executing embedding search against vector store."""
 import time
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from configs.config import get_settings
-from configs.logger import setup_logger, OperationTimer
+from configs.logger import setup_logger
 from retrieval.embedder import BGEEmbedder, get_embedder
 from retrieval.vector_store import VectorStoreInterface, QdrantVectorStore
 
@@ -25,8 +25,13 @@ class RetrievedChunk(BaseModel):
     similarity_score: float
 
     @classmethod
-    def from_search_result(cls, result: Dict[str, Any]) -> "RetrievedChunk":
-        payload = result.get("payload", {})
+    def from_payload(
+        cls,
+        payload: Dict[str, Any],
+        score: float = 0.0,
+        **extra: Any
+    ) -> "RetrievedChunk":
+        """Builds a chunk (or subclass) from a vector store / corpus payload dict."""
         return cls(
             chunk_id=payload.get("chunk_id", ""),
             arxiv_id=payload.get("arxiv_id", ""),
@@ -37,8 +42,34 @@ class RetrievedChunk(BaseModel):
             page_end=payload.get("page_end", 1),
             chunk_index=payload.get("chunk_index", 0),
             text=payload.get("text", ""),
-            similarity_score=round(float(result.get("score", 0.0)), 4)
+            similarity_score=round(float(score), 4),
+            **extra
         )
+
+    @classmethod
+    def from_search_result(cls, result: Dict[str, Any]) -> "RetrievedChunk":
+        return cls.from_payload(
+            result.get("payload", {}),
+            score=float(result.get("score", 0.0)),
+        )
+
+    @classmethod
+    def from_chunk(cls, base: "RetrievedChunk", **overrides: Any) -> "RetrievedChunk":
+        """Creates a new chunk (or subclass) copying base fields with overrides."""
+        data = {
+            "chunk_id": base.chunk_id,
+            "arxiv_id": base.arxiv_id,
+            "title": base.title,
+            "authors": base.authors,
+            "section": base.section,
+            "page_start": base.page_start,
+            "page_end": base.page_end,
+            "chunk_index": base.chunk_index,
+            "text": base.text,
+            "similarity_score": base.similarity_score,
+        }
+        data.update(overrides)
+        return cls(**data)
 
 
 class DenseRetriever:

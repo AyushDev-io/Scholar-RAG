@@ -1,8 +1,7 @@
 """Unit and regression tests for BM25 Sparse Retrieval and Hybrid RRF Fusion."""
-import pytest
 from retrieval.bm25_retriever import BM25Retriever, tokenize_scientific_text
 from retrieval.dense_retriever import DenseRetriever, RetrievedChunk
-from retrieval.hybrid_retriever import HybridRetriever, reciprocal_rank_fusion, rrf_fuse
+from retrieval.hybrid_retriever import HybridRetriever, rrf_fuse
 
 
 def make_chunk(

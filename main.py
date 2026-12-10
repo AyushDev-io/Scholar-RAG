@@ -8,10 +8,9 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from configs.config import get_settings
 from configs.logger import setup_logger
-from ingestion.pipeline import IngestionPipeline
+from ingestion.pipeline import IngestionPipeline, run_ingest
 from scripts.build_index import main as build_index_main
 from generation.answer_generator import BaselineAnswerGenerator
-from evaluation.baseline_report import run_baseline_evaluation
 
 logger = setup_logger("main")
 
@@ -91,9 +90,7 @@ def main():
     if args.command == "pilot":
         run_pilot()
     elif args.command == "ingest":
-        from scripts.ingest_papers import main as ingest_main
-        sys.argv = [sys.argv[0]] + (["--pilot"] if args.pilot else ([] if args.limit is None else ["--limit", str(args.limit)]))
-        ingest_main()
+        run_ingest(limit=args.limit, pilot=args.pilot)
     elif args.command == "index":
         build_index_main()
     elif args.command == "query":

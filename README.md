@@ -254,9 +254,9 @@ python main.py pilot
 python -m pytest
 ```
 
-### Run Full Generation Benchmark (Phase 4D.2)
+### Run Full 75-Question Benchmark Suite
 ```powershell
-python scripts/run_phase_4d2_benchmark.py
+python tests/run_tests.py
 ```
 
 ---
@@ -278,14 +278,17 @@ scholar-rag/
 │   ├── DEMO_GUIDE.md         # Comprehensive CLI demonstration & interview guide
 │   ├── FRONTEND_GUIDE.md     # Interactive Streamlit web dashboard guide
 │   └── assets/               # Demo assets and screenshot capture guide
-├── evaluation/               # Comprehensive evaluation framework
-│   ├── dataset/              # Frozen 75-question benchmark (JSON & JSONL)
-│   ├── results/              # Machine-readable evaluation JSON summaries
-│   ├── review_batches/       # Human review packets for qualitative audit
-│   ├── FINAL_PROJECT_EVALUATION_REPORT.md  # 14-section technical report
+├── evaluation/               # Consolidated evaluation framework & reports
+│   ├── dataset/              # Frozen 75-question benchmark & calibration set
+│   ├── results/              # Canonical machine-readable summary JSONs
+│   ├── review_batches/       # Consolidated human review packet (`REVIEW_BATCHES.md`)
+│   ├── FINAL_PROJECT_EVALUATION_REPORT.md  # Comprehensive report, bug triage & handoff
 │   ├── RESUME_RESULTS_SUMMARY.md           # Executive portfolio summary
-│   ├── PHASE_5B_HUMAN_REVIEW_TRACKER.md    # 20-question human review ledger
-│   └── PHASE_5F_METRICS_RECONCILIATION.md  # Forensic metrics audit log
+│   ├── PHASE_2_CORPUS_AND_DATASET.md       # Corpus audit & frozen dataset spec
+│   ├── PHASE_3_RETRIEVAL_AND_RELIABILITY.md# Ablation, calibration & reliability
+│   ├── PHASE_4_GENERATION_EVALUATION.md  # Grounded generation & 75-question eval
+│   ├── PHASE_5_HUMAN_REVIEW.md             # Human review tracker & metrics audit
+│   └── PHASE_8_OPTIMIZATION_REPORT.md      # Phase 8 optimization audit & results
 ├── generation/               # LLM integration and citation validation
 │   ├── answer_generator.py   # Baseline generator
 │   ├── citation_validator.py # Level 1, 2, and 3 citation verification engine
@@ -306,10 +309,8 @@ scholar-rag/
 │   └── vector_store.py       # Qdrant client integration
 ├── scripts/                  # Standalone CLI tools and evaluation runners
 │   ├── build_index.py        # Vector index builder
-│   ├── ingest_papers.py      # arXiv bulk downloader
 │   ├── query.py              # CLI query entry point
-│   ├── run_phase_3d_ablation.py  # 16-configuration ablation suite
-│   └── run_phase_4d2_benchmark.py # Full 75-question generation benchmark
+│   └── run_phase_3d_ablation.py  # 16-configuration ablation suite
 ├── storage/                  # Local persistent database files
 │   └── qdrant/               # On-disk Qdrant storage (1,924 points)
 ├── tests/                    # 94 automated PyTest tests
@@ -336,7 +337,7 @@ ScholarRAG is an evaluated portfolio prototype developed to study RAG reliabilit
 - **False-Negative Abstention on `U016` (`BUG-P0-2`):** In `U016`, the model failed to abstain when asked for training hyperparameters of a zero-shot model, attempting a speculative answer.
 - **Human Semantic Validation Pending:** Automated Level 1 citation checks prove syntactic and context alignment; human semantic review across the 20-question representative sample remains pending.
 
-For a prioritized triage of these issues, see [evaluation/FINAL_BUG_TRIAGE.md](evaluation/FINAL_BUG_TRIAGE.md).
+For a prioritized triage of these issues, see [evaluation/FINAL_PROJECT_EVALUATION_REPORT.md](evaluation/FINAL_PROJECT_EVALUATION_REPORT.md#high-priority-bug-triage--reliability-audit).
 
 ---
 
@@ -354,12 +355,12 @@ For a prioritized triage of these issues, see [evaluation/FINAL_BUG_TRIAGE.md](e
 
 - **[CLI Demonstration Guide](docs/DEMO_GUIDE.md):** Complete step-by-step CLI demonstration manual for technical interviews.
 - **[Streamlit Frontend Guide](docs/FRONTEND_GUIDE.md):** User guide and configuration details for the interactive web dashboard.
-- **[Final Project Evaluation Report](evaluation/FINAL_PROJECT_EVALUATION_REPORT.md):** 14-section comprehensive research report detailing all baseline comparisons, ablation studies, and score calibration curves.
+- **[Final Project Evaluation Report](evaluation/FINAL_PROJECT_EVALUATION_REPORT.md):** Comprehensive research report detailing baseline comparisons, ablation studies, score calibration, bug triage, and handoff.
 - **[Resume Results Summary](evaluation/RESUME_RESULTS_SUMMARY.md):** Executive summary with copy-ready resume bullet points.
 - **[System Architecture Guide](docs/ARCHITECTURE.md):** In-depth technical architecture and component data flows.
-- **[Metrics Reconciliation Audit Log](evaluation/PHASE_5F_METRICS_RECONCILIATION.md):** Itemized audit verifying all metrics against machine-readable JSON artifacts.
-- **[High-Priority Bug Triage Matrix](evaluation/FINAL_BUG_TRIAGE.md):** Formal triage classifying known defects into P0, P1, and P2 tiers.
-- **[Human Review Tracker](evaluation/PHASE_5B_HUMAN_REVIEW_TRACKER.md):** 20-question stratified review tracker for manual qualitative evaluation.
-- **[Phase 3D Retrieval Ablation Report](evaluation/PHASE_3D_ABLATION_REPORT.md):** 16-configuration systematic ablation study.
-- **[Phase 4D.2 Full Generation Report](evaluation/PHASE_4D2_FULL_GENERATION_REPORT.md):** Full 75-question end-to-end generation benchmark report.
+- **[Phase 2: Corpus & Dataset Report](evaluation/PHASE_2_CORPUS_AND_DATASET.md):** Corpus audit, dataset construction, and benchmark freeze documentation.
+- **[Phase 3: Retrieval & Reliability Report](evaluation/PHASE_3_RETRIEVAL_AND_RELIABILITY.md):** 16-configuration retrieval ablation study, calibration, and reliability analysis.
+- **[Phase 4: Generation Evaluation Report](evaluation/PHASE_4_GENERATION_EVALUATION.md):** Grounded generator implementation, pilot fixes, and 75-question benchmark report.
+- **[Phase 5: Human Review & Metrics Reconciliation](evaluation/PHASE_5_HUMAN_REVIEW.md):** 20-question review tracker, integrity checks, and forensic metrics audit log.
+- **[Phase 8: System Optimization Report](evaluation/PHASE_8_OPTIMIZATION_REPORT.md):** Multi-chunk prompt refinement, refusal parser fixes, and CPU threading optimization.
 

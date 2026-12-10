@@ -1,11 +1,10 @@
 """Baseline RAG answer generation orchestrating retrieval, context formatting, and prompt execution."""
-import re
 import time
-from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field
+from typing import Dict, List, Optional
+from pydantic import BaseModel
 
 from configs.config import get_settings
-from configs.logger import setup_logger, OperationTimer
+from configs.logger import setup_logger
 from retrieval.dense_retriever import DenseRetriever, RetrievedChunk
 from generation.llm_interface import LLMInterface
 from generation.ollama_provider import OllamaProvider
@@ -56,9 +55,6 @@ class BaselineAnswerGenerator:
 
         context_blocks = []
         for i, chunk in enumerate(chunks, 1):
-            authors_str = ", ".join(chunk.authors[:3])
-            if len(chunk.authors) > 3:
-                authors_str += " et al."
             header = (
                 f"[Document {i}] arXiv:{chunk.arxiv_id} | Title: {chunk.title} | "
                 f"Section: {chunk.section} | Pages {chunk.page_start}-{chunk.page_end}"

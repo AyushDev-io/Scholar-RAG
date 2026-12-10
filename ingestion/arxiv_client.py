@@ -2,11 +2,10 @@
 import json
 import re
 import time
-from datetime import datetime
 from pathlib import Path
 from typing import Dict, Generator, List, Optional, Set
 import arxiv
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from configs.config import get_settings
 from configs.logger import setup_logger

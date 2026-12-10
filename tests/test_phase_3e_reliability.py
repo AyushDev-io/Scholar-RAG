@@ -1,14 +1,11 @@
 """Unit and regression tests for Phase 3E: Reliability, Abstention & Robustness Evaluation."""
 import json
-import pytest
 from pathlib import Path
 
 from evaluation.phase_3e_evaluate_reliability import (
     compute_confusion_matrix,
     compute_roc_auc,
     compute_pr_auc,
-    compute_distribution_stats,
-    compute_retrieval_metrics
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent

@@ -2,7 +2,6 @@
 Executes Experiments A, B, C, D across the 75 frozen benchmark questions in scholarrag_eval_v1.
 Balances retrieval quality, complete evidence coverage, latency, and memory consumption.
 """
-import copy
 import json
 import math
 import os
@@ -11,7 +10,7 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 
 # Ensure project root in sys.path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -19,12 +18,11 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import psutil
-from configs.config import get_settings
 from retrieval.bm25_retriever import BM25Retriever, get_bm25_retriever
 from retrieval.cross_encoder_reranker import CrossEncoderReranker
-from retrieval.dense_retriever import DenseRetriever, RetrievedChunk
+from retrieval.dense_retriever import RetrievedChunk
 from retrieval.embedder import BGEEmbedder
-from retrieval.hybrid_retriever import HybridRetriever, reciprocal_rank_fusion
+from retrieval.hybrid_retriever import reciprocal_rank_fusion
 from retrieval.vector_store import QdrantVectorStore
 
 BGE_INSTRUCTION = "Represent this sentence for searching relevant passages: "
@@ -149,6 +147,45 @@ def analyze_unanswerable(per_question_results: List[Dict[str, Any]]) -> Dict[str
     }
 
 
+def _run_hybrid_pool(
+    effective_query: str,
+    q_text: str,
+    embedder: BGEEmbedder,
+    vector_store: QdrantVectorStore,
+    bm25_retriever: BM25Retriever,
+    pool_size: int,
+    top_k: int,
+) -> Tuple[List[RetrievedChunk], float, float, float, float]:
+    """Executes dense + BM25 search and RRF fusion with per-stage timings."""
+    t0 = time.perf_counter()
+    query_vector = embedder.embed_query(effective_query)
+    t_embed = time.perf_counter() - t0
+
+    t1 = time.perf_counter()
+    dense_raw = vector_store.search(
+        query_vector=query_vector,
+        top_k=pool_size,
+        score_threshold=None,
+        exclude_sections=["References"],
+    )
+    t_dense_search = time.perf_counter() - t1
+    dense_chunks = [RetrievedChunk.from_search_result(r) for r in dense_raw]
+
+    t2 = time.perf_counter()
+    sparse_chunks = bm25_retriever.retrieve(q_text, top_k=pool_size)
+    t_bm25 = time.perf_counter() - t2
+
+    t3 = time.perf_counter()
+    fused_chunks = reciprocal_rank_fusion(
+        dense_results=dense_chunks,
+        sparse_results=sparse_chunks,
+        rrf_k=60,
+        top_k=top_k,
+    )
+    t_fusion = time.perf_counter() - t3
+    return fused_chunks, t_embed, t_dense_search, t_bm25, t_fusion
+
+
 def run_single_configuration(
     config_name: str,
     questions: List[Dict[str, Any]],
@@ -175,7 +212,7 @@ def run_single_configuration(
 
     per_q_results = []
 
-    for idx, q_item in enumerate(questions, 1):
+    for q_item in questions:
         qid = q_item["question_id"]
         q_type = q_item["question_type"]
         q_text = q_item["question"]
@@ -223,65 +260,17 @@ def run_single_configuration(
             top_scores = [getattr(c, "bm25_score", 0.0) for c in retrieved_chunks]
 
         elif strategy == "hybrid":
-            # Dense candidates (fetch 20 for fusion)
-            t0 = time.perf_counter()
-            query_vector = embedder.embed_query(effective_query)
-            t_embed = time.perf_counter() - t0
-
-            t1 = time.perf_counter()
-            dense_raw = vector_store.search(
-                query_vector=query_vector,
-                top_k=20,
-                score_threshold=None,
-                exclude_sections=["References"]
+            retrieved_chunks, t_embed, t_dense_search, t_bm25, t_fusion = _run_hybrid_pool(
+                effective_query, q_text, embedder, vector_store, bm25_retriever,
+                pool_size=20, top_k=output_k,
             )
-            t_dense_search = time.perf_counter() - t1
-            dense_chunks = [RetrievedChunk.from_search_result(r) for r in dense_raw]
-
-            # BM25 candidates (fetch 20 for fusion)
-            t2 = time.perf_counter()
-            sparse_chunks = bm25_retriever.retrieve(q_text, top_k=20)
-            t_bm25 = time.perf_counter() - t2
-
-            # RRF Fusion
-            t3 = time.perf_counter()
-            retrieved_chunks = reciprocal_rank_fusion(
-                dense_results=dense_chunks,
-                sparse_results=sparse_chunks,
-                rrf_k=60,
-                top_k=output_k
-            )
-            t_fusion = time.perf_counter() - t3
             top_scores = [getattr(c, "rrf_score", 0.0) for c in retrieved_chunks]
 
         elif strategy == "hybrid_rerank":
-            # Hybrid retrieval with ce_candidate_pool candidates
-            t0 = time.perf_counter()
-            query_vector = embedder.embed_query(effective_query)
-            t_embed = time.perf_counter() - t0
-
-            t1 = time.perf_counter()
-            dense_raw = vector_store.search(
-                query_vector=query_vector,
-                top_k=ce_candidate_pool,
-                score_threshold=None,
-                exclude_sections=["References"]
+            fusion_candidates, t_embed, t_dense_search, t_bm25, t_fusion = _run_hybrid_pool(
+                effective_query, q_text, embedder, vector_store, bm25_retriever,
+                pool_size=ce_candidate_pool, top_k=ce_candidate_pool,
             )
-            t_dense_search = time.perf_counter() - t1
-            dense_chunks = [RetrievedChunk.from_search_result(r) for r in dense_raw]
-
-            t2 = time.perf_counter()
-            sparse_chunks = bm25_retriever.retrieve(q_text, top_k=ce_candidate_pool)
-            t_bm25 = time.perf_counter() - t2
-
-            t3 = time.perf_counter()
-            fusion_candidates = reciprocal_rank_fusion(
-                dense_results=dense_chunks,
-                sparse_results=sparse_chunks,
-                rrf_k=60,
-                top_k=ce_candidate_pool
-            )
-            t_fusion = time.perf_counter() - t3
 
             # Cross-Encoder Reranking
             t4 = time.perf_counter()

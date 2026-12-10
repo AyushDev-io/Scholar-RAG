@@ -1,10 +1,8 @@
 """Unit tests for metadata validation, vector store payloads, and dimension consistency."""
-import json
 import pytest
 from pydantic import ValidationError
 
 from ingestion.arxiv_client import PaperMetadata, parse_arxiv_id_and_version
-from ingestion.chunker import TextChunk
 from retrieval.vector_store import chunk_id_to_uuid
 
 

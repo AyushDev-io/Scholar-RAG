@@ -1,11 +1,10 @@
 """Reusable UI components for the ScholarRAG Streamlit interface."""
 import html
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 import streamlit as st
 
-from generation.grounded_answer_generator import GroundedAnswerRecord, INSUFFICIENT_EVIDENCE_REFUSAL
+from generation.grounded_answer_generator import GroundedAnswerRecord
 from scripts.query import ReconciledCitation
-from retrieval.dense_retriever import RetrievedChunk
 
 
 def render_header(ollama_status: Dict[str, Any], qdrant_status: Dict[str, Any]):
@@ -182,7 +181,6 @@ def render_answer_section(record: GroundedAnswerRecord, reconciled_citations: Li
     if reconciled_citations:
         table_rows = []
         for i, rc in enumerate(reconciled_citations, 1):
-            status_color = "#10b981" if rc.status == "VALID_ALIGNED" else ("#f59e0b" if rc.status == "RECONCILED_SWAP" else "#ef4444")
             table_rows.append({
                 "#": i,
                 "Raw Model Citation": rc.raw_citation,

@@ -1,9 +1,8 @@
 """Fixed-size token-based chunking preserving section and paper metadata."""
 import hashlib
 import json
-from pathlib import Path
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from configs.config import get_settings
 from configs.logger import setup_logger
@@ -31,10 +30,6 @@ class TextChunk(BaseModel):
 
     def to_jsonl(self) -> str:
         return json.dumps(self.to_dict(), ensure_ascii=False)
-
-    @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "TextChunk":
-        return cls(**data)
 
 
 def generate_deterministic_chunk_id(arxiv_id: str, chunk_index: int, text: str) -> str:
@@ -72,12 +67,6 @@ class TokenChunker:
             except Exception as e:
                 logger.warning(f"Could not load HuggingFace tokenizer '{model}': {e}. Using fallback character tokenizer.")
                 self.tokenizer = None
-
-    def count_tokens(self, text: str) -> int:
-        """Returns token count using tokenizer or whitespace fallback."""
-        if self.tokenizer is not None:
-            return len(self.tokenizer.encode(text, add_special_tokens=False))
-        return len(text.split())
 
     def _chunk_tokens(self, tokens: List[int]) -> List[List[int]]:
         """Splits token IDs into sliding window slices with overlap."""

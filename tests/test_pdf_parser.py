@@ -4,7 +4,7 @@ from pathlib import Path
 import pymupdf as fitz
 import pytest
 
-from ingestion.pdf_parser import PDFParser, identify_heading, ParsedDocument
+from ingestion.pdf_parser import PDFParser, identify_heading
 from ingestion.downloader import PDFDownloader
 
 

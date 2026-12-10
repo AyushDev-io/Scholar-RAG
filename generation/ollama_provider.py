@@ -1,8 +1,8 @@
 """Ollama LLM provider connecting to local Ollama instance."""
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 import requests
-from requests.exceptions import ConnectionError, Timeout, RequestException
+from requests.exceptions import ConnectionError, Timeout
 
 from configs.config import get_settings
 from configs.logger import setup_logger, OperationTimer
@@ -45,28 +45,64 @@ class OllamaProvider(LLMInterface):
         else:
             logger.info(f"Ollama provider ready with model '{self.model}' at {self.base_url}")
 
-    def check_health(self) -> bool:
-        """Pings Ollama /api/tags endpoint to check if daemon is running."""
-        try:
-            resp = requests.get(f"{self.base_url}/api/tags", timeout=5)
-            return resp.status_code == 200
-        except Exception:
-            return False
-
-    def is_model_available(self, model_name: str) -> bool:
-        """Queries local models in Ollama to verify availability."""
+    def _get_installed_models(self) -> Optional[List[Dict[str, Any]]]:
+        """Fetches installed models from /api/tags, or None if unreachable."""
         try:
             resp = requests.get(f"{self.base_url}/api/tags", timeout=5)
             if resp.status_code == 200:
-                models_data = resp.json().get("models", [])
-                for m in models_data:
-                    name = m.get("name", "")
-                    if name == model_name or name.startswith(f"{model_name}:"):
-                        return True
-            return False
+                return resp.json().get("models", [])
+            return None
         except Exception as e:
-            logger.warning(f"Error checking model availability: {e}")
+            logger.warning(f"Error querying Ollama /api/tags: {e}")
+            return None
+
+    def check_health(self) -> bool:
+        """Pings Ollama /api/tags endpoint to check if daemon is running."""
+        return self._get_installed_models() is not None
+
+    def is_model_available(self, model_name: str) -> bool:
+        """Queries local models in Ollama to verify availability."""
+        models_data = self._get_installed_models()
+        if not models_data:
             return False
+        for m in models_data:
+            name = m.get("name", "")
+            if name == model_name or name.startswith(f"{model_name}:"):
+                return True
+        return False
+
+    def _build_options(
+        self,
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None
+    ) -> Dict[str, Any]:
+        return {
+            "temperature": temperature if temperature is not None else self.default_temperature,
+            "num_predict": max_tokens or self.default_max_tokens,
+            "num_ctx": self.context_window,
+            "num_thread": 8,
+        }
+
+    def _post_request(
+        self,
+        endpoint: str,
+        payload: Dict[str, Any],
+        operation_name: str,
+        error_prefix: str,
+    ) -> Tuple[Dict[str, Any], float]:
+        """Executes an Ollama POST request and returns parsed JSON and latency."""
+        start_time = time.perf_counter()
+        with OperationTimer(logger, operation_name):
+            resp = requests.post(
+                f"{self.base_url}{endpoint}",
+                json=payload,
+                timeout=self.timeout_seconds
+            )
+
+        if resp.status_code != 200:
+            raise RuntimeError(f"{error_prefix} {resp.status_code}: {resp.text}")
+
+        return resp.json(), time.perf_counter() - start_time
 
     def generate(
         self,
@@ -76,39 +112,19 @@ class OllamaProvider(LLMInterface):
         max_tokens: Optional[int] = None
     ) -> LLMResponse:
         """Sends a text completion request to Ollama /api/generate."""
-        temp = temperature if temperature is not None else self.default_temperature
-        tokens_limit = max_tokens or self.default_max_tokens
-
         payload: Dict[str, Any] = {
             "model": self.model,
             "prompt": prompt,
             "stream": False,
-            "options": {
-                "temperature": temp,
-                "num_predict": tokens_limit,
-                "num_ctx": self.context_window,
-                "num_thread": 8,
-            }
+            "options": self._build_options(temperature, max_tokens),
         }
         if system_prompt:
             payload["system"] = system_prompt
 
-        start_time = time.perf_counter()
         try:
-            with OperationTimer(logger, "ollama_generate"):
-                resp = requests.post(
-                    f"{self.base_url}/api/generate",
-                    json=payload,
-                    timeout=self.timeout_seconds
-                )
-
-            if resp.status_code != 200:
-                raise RuntimeError(
-                    f"Ollama API error {resp.status_code}: {resp.text}"
-                )
-
-            data = resp.json()
-            latency = time.perf_counter() - start_time
+            data, latency = self._post_request(
+                "/api/generate", payload, "ollama_generate", "Ollama API error"
+            )
             response_text = data.get("response", "").strip()
 
             return LLMResponse(
@@ -136,40 +152,17 @@ class OllamaProvider(LLMInterface):
         max_tokens: Optional[int] = None
     ) -> LLMResponse:
         """Sends a multi-turn chat request to Ollama /api/chat."""
-        temp = temperature if temperature is not None else self.default_temperature
-        tokens_limit = max_tokens or self.default_max_tokens
-
-        formatted_messages = [
-            {"role": m.role, "content": m.content}
-            for m in messages
-        ]
-
-        payload = {
+        payload: Dict[str, Any] = {
             "model": self.model,
-            "messages": formatted_messages,
+            "messages": [{"role": m.role, "content": m.content} for m in messages],
             "stream": False,
-            "options": {
-                "temperature": temp,
-                "num_predict": tokens_limit,
-                "num_ctx": self.context_window,
-                "num_thread": 8,
-            }
+            "options": self._build_options(temperature, max_tokens),
         }
 
-        start_time = time.perf_counter()
         try:
-            with OperationTimer(logger, "ollama_chat"):
-                resp = requests.post(
-                    f"{self.base_url}/api/chat",
-                    json=payload,
-                    timeout=self.timeout_seconds
-                )
-
-            if resp.status_code != 200:
-                raise RuntimeError(f"Ollama chat error {resp.status_code}: {resp.text}")
-
-            data = resp.json()
-            latency = time.perf_counter() - start_time
+            data, latency = self._post_request(
+                "/api/chat", payload, "ollama_chat", "Ollama chat error"
+            )
             content = data.get("message", {}).get("content", "").strip()
 
             return LLMResponse(

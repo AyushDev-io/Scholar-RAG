@@ -1,10 +1,8 @@
 """Unit and regression tests for Phase 3D retrieval ablation metrics and evaluation harness."""
-import pytest
 from scripts.run_phase_3d_ablation import (
     compute_metrics_for_question,
     aggregate_group_metrics,
     calc_stats,
-    analyze_unanswerable,
     BGE_INSTRUCTION
 )
 

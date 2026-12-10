@@ -2,7 +2,6 @@
 Evaluates the 75 frozen benchmark questions using the frozen calibrated thresholds.
 Generates comprehensive distribution metrics, abstention confusion matrices, and adaptive retrieval performance.
 """
-import copy
 import json
 import math
 import os
@@ -20,12 +19,11 @@ if str(PROJECT_ROOT) not in sys.path:
 import numpy as np
 import psutil
 
-from configs.config import get_settings
-from retrieval.bm25_retriever import BM25Retriever, get_bm25_retriever
+from retrieval.bm25_retriever import get_bm25_retriever
 from retrieval.cross_encoder_reranker import CrossEncoderReranker
-from retrieval.dense_retriever import DenseRetriever, RetrievedChunk
+from retrieval.dense_retriever import RetrievedChunk
 from retrieval.embedder import BGEEmbedder
-from retrieval.hybrid_retriever import HybridRetriever, reciprocal_rank_fusion
+from retrieval.hybrid_retriever import reciprocal_rank_fusion
 from retrieval.vector_store import QdrantVectorStore
 
 
@@ -147,7 +145,6 @@ def compute_retrieval_metrics(gold_chunk_ids: List[str], retrieved_chunk_ids: Li
 
     gold_set = set(gold_chunk_ids)
     num_gold = len(gold_set)
-    k_actual = len(retrieved_chunk_ids)
 
     relevance_ranks = [rank for rank, cid in enumerate(retrieved_chunk_ids, 1) if cid in gold_set]
     mrr = (1.0 / relevance_ranks[0]) if relevance_ranks else 0.0
@@ -218,6 +215,84 @@ def calc_latency_stats(latencies_ms: List[float]) -> Dict[str, float]:
     }
 
 
+def _record_policy_eval(
+    policy_entry: Dict[str, Any],
+    gold_chunks: List[str],
+    chunks: List[RetrievedChunk],
+    latency_ms: float,
+    k_override: Optional[int] = None,
+) -> Tuple[List[str], Dict[str, Any]]:
+    """Records retrieval metrics, latency, and chunk counts for one policy."""
+    chunk_ids = [c.chunk_id for c in chunks]
+    metrics = compute_retrieval_metrics(gold_chunks, chunk_ids)
+    policy_entry["q_res"].append({"metrics": metrics})
+    policy_entry["latencies_ms"].append(latency_ms)
+    k_val = k_override if k_override is not None else len(chunks)
+    policy_entry["chunks_returned"].append(k_val)
+    if "routed_k5" in policy_entry:
+        if k_val == 5:
+            policy_entry["routed_k5"] += 1
+        else:
+            policy_entry["routed_k10"] += 1
+    return chunk_ids, metrics
+
+
+def _summarize_signals(
+    signal_dict: Dict[str, List[float]],
+    y_true: List[int],
+    frozen_thresholds: Dict[str, float],
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """Computes distribution stats, ROC/PR-AUC, and confusion matrices for all signals."""
+    five_signal_analysis = {}
+    abstention_results = {}
+    for sig_name, scores in signal_dict.items():
+        ans_sc = [scores[i] for i, y in enumerate(y_true) if y == 1]
+        unans_sc = [scores[i] for i, y in enumerate(y_true) if y == 0]
+        five_signal_analysis[sig_name] = {
+            "roc_auc": compute_roc_auc(y_true, scores),
+            "pr_auc_answerable": compute_pr_auc(y_true, scores),
+            "answerable_distribution": compute_distribution_stats(ans_sc),
+            "unanswerable_distribution": compute_distribution_stats(unans_sc),
+            "overlap_range": [round(float(min(ans_sc)), 4), round(float(max(unans_sc)), 4)],
+            "overlap_notes": "Overlap exists" if max(unans_sc) >= min(ans_sc) else "Separable",
+        }
+        abstention_results[sig_name] = compute_confusion_matrix(y_true, scores, frozen_thresholds[sig_name])
+    return five_signal_analysis, abstention_results
+
+
+def _summarize_policies(
+    policy_outputs: Dict[str, Dict[str, Any]],
+    questions: List[Dict[str, Any]],
+    y_true: List[int],
+) -> Dict[str, Any]:
+    """Aggregates per-policy latency, routing breakdown, and group retrieval metrics."""
+    adaptive_comparison = {}
+    total_q = len(questions)
+    for p_name, p_data in policy_outputs.items():
+        ans_q = [p_data["q_res"][i] for i, y in enumerate(y_true) if y == 1]
+        single_q = [p_data["q_res"][i] for i, q in enumerate(questions) if q["question_type"] == "single_hop"]
+        multi_q = [p_data["q_res"][i] for i, q in enumerate(questions) if q["question_type"] == "multi_chunk"]
+
+        route_stats = {}
+        if "routed_k5" in p_data:
+            route_stats = {
+                "routed_top5_count": p_data["routed_k5"],
+                "routed_top5_pct": round(p_data["routed_k5"] / total_q * 100, 2),
+                "routed_top10_count": p_data["routed_k10"],
+                "routed_top10_pct": round(p_data["routed_k10"] / total_q * 100, 2),
+            }
+
+        adaptive_comparison[p_name] = {
+            "average_returned_chunks": round(float(np.mean(p_data["chunks_returned"])), 2),
+            "routing_breakdown": route_stats,
+            "latency": calc_latency_stats(p_data["latencies_ms"]),
+            "answerable_overall": aggregate_retrieval_group(ans_q),
+            "single_hop_factual": aggregate_retrieval_group(single_q),
+            "multi_chunk_synthesis": aggregate_retrieval_group(multi_q),
+        }
+    return adaptive_comparison
+
+
 def run_evaluation():
     bench_path = PROJECT_ROOT / "evaluation" / "dataset" / "scholarrag_eval_v1.json"
     calib_params_path = PROJECT_ROOT / "evaluation" / "results" / "phase_3e_calibration_frozen_params.json"
@@ -241,7 +316,6 @@ def run_evaluation():
 
     # 1. Initialize components
     process = psutil.Process()
-    mem_before = process.memory_info().rss / (1024 * 1024)
 
     t0 = time.perf_counter()
     embedder = BGEEmbedder(query_instruction="")
@@ -258,8 +332,6 @@ def run_evaluation():
     t0 = time.perf_counter()
     reranker = CrossEncoderReranker(model_name="cross-encoder/ms-marco-MiniLM-L-6-v2", device="cpu")
     t_ce_load = time.perf_counter() - t0
-
-    mem_after_load = process.memory_info().rss / (1024 * 1024)
 
     # Warmup
     _ = embedder.embed_query("warmup query")
@@ -366,53 +438,14 @@ def run_evaluation():
         t_ce_total = t_fast_total + t_ce
 
         # Evaluate Policies:
-        # Policy 1: Fixed Top-5 Hybrid RRF
-        c_top5 = fused[:5]
-        ids_top5 = [c.chunk_id for c in c_top5]
-        m_top5 = compute_retrieval_metrics(gold_chunks, ids_top5)
-        policy_outputs["fixed_top5"]["q_res"].append({"metrics": m_top5})
-        policy_outputs["fixed_top5"]["latencies_ms"].append(t_fast_total)
-        policy_outputs["fixed_top5"]["chunks_returned"].append(5)
+        _record_policy_eval(policy_outputs["fixed_top5"], gold_chunks, fused[:5], t_fast_total, k_override=5)
+        ids_top10, m_top10 = _record_policy_eval(policy_outputs["fixed_top10"], gold_chunks, fused[:10], t_fast_total, k_override=10)
 
-        # Policy 2: Fixed Top-10 Hybrid RRF
-        c_top10 = fused[:10]
-        ids_top10 = [c.chunk_id for c in c_top10]
-        m_top10 = compute_retrieval_metrics(gold_chunks, ids_top10)
-        policy_outputs["fixed_top10"]["q_res"].append({"metrics": m_top10})
-        policy_outputs["fixed_top10"]["latencies_ms"].append(t_fast_total)
-        policy_outputs["fixed_top10"]["chunks_returned"].append(10)
+        k_a = 5 if (s_dense >= policy_a_params["dense_sim_threshold"] and rank_spread <= policy_a_params["max_rank_spread"]) else 10
+        _record_policy_eval(policy_outputs["adaptive_policy_a_fast"], gold_chunks, fused[:k_a], t_fast_total, k_override=k_a)
 
-        # Policy 3: Adaptive Policy A (Fast - No CE)
-        # Condition: s_dense >= 0.839 and rank_spread <= 2 -> Top 5, else Top 10
-        if s_dense >= policy_a_params["dense_sim_threshold"] and rank_spread <= policy_a_params["max_rank_spread"]:
-            k_a = 5
-            c_a = fused[:5]
-            policy_outputs["adaptive_policy_a_fast"]["routed_k5"] += 1
-        else:
-            k_a = 10
-            c_a = fused[:10]
-            policy_outputs["adaptive_policy_a_fast"]["routed_k10"] += 1
-        ids_a = [c.chunk_id for c in c_a]
-        m_a = compute_retrieval_metrics(gold_chunks, ids_a)
-        policy_outputs["adaptive_policy_a_fast"]["q_res"].append({"metrics": m_a})
-        policy_outputs["adaptive_policy_a_fast"]["latencies_ms"].append(t_fast_total)
-        policy_outputs["adaptive_policy_a_fast"]["chunks_returned"].append(k_a)
-
-        # Policy 4: Adaptive Policy B (Cross-Encoder)
-        # Condition: (s_ce1 - s_ce3) > 2.0 -> Top 5, else Top 10
-        if s_decay > policy_b_params["ce_decay_threshold"]:
-            k_b = 5
-            c_b = ce_reranked[:5]
-            policy_outputs["adaptive_policy_b_ce"]["routed_k5"] += 1
-        else:
-            k_b = 10
-            c_b = ce_reranked[:10]
-            policy_outputs["adaptive_policy_b_ce"]["routed_k10"] += 1
-        ids_b = [c.chunk_id for c in c_b]
-        m_b = compute_retrieval_metrics(gold_chunks, ids_b)
-        policy_outputs["adaptive_policy_b_ce"]["q_res"].append({"metrics": m_b})
-        policy_outputs["adaptive_policy_b_ce"]["latencies_ms"].append(t_ce_total)
-        policy_outputs["adaptive_policy_b_ce"]["chunks_returned"].append(k_b)
+        k_b = 5 if s_decay > policy_b_params["ce_decay_threshold"] else 10
+        _record_policy_eval(policy_outputs["adaptive_policy_b_ce"], gold_chunks, ce_reranked[:k_b], t_ce_total, k_override=k_b)
 
         # Abstention Decisions under frozen thresholds
         decisions = {
@@ -465,60 +498,10 @@ def run_evaluation():
         "ce_margin": ce_margin_scores
     }
 
-    five_signal_analysis = {}
-    abstention_results = {}
-
-    for sig_name, scores in signal_dict.items():
-        ans_sc = [scores[i] for i, y in enumerate(y_true) if y == 1]
-        unans_sc = [scores[i] for i, y in enumerate(y_true) if y == 0]
-
-        roc = compute_roc_auc(y_true, scores)
-        prauc = compute_pr_auc(y_true, scores)
-
-        five_signal_analysis[sig_name] = {
-            "roc_auc": roc,
-            "pr_auc_answerable": prauc,
-            "answerable_distribution": compute_distribution_stats(ans_sc),
-            "unanswerable_distribution": compute_distribution_stats(unans_sc),
-            "overlap_range": [
-                round(float(min(ans_sc)), 4),
-                round(float(max(unans_sc)), 4)
-            ],
-            "overlap_notes": "Overlap exists" if max(unans_sc) >= min(ans_sc) else "Separable"
-        }
-
-        # Abstention on frozen threshold
-        th = frozen_thresholds[sig_name]
-        cm = compute_confusion_matrix(y_true, scores, th)
-        abstention_results[sig_name] = cm
-
-    # 2. Adaptive Retrieval Aggregations
-    adaptive_comparison = {}
-    for p_name, p_data in policy_outputs.items():
-        ans_q = [p_data["q_res"][i] for i, y in enumerate(y_true) if y == 1]
-        single_q = [p_data["q_res"][i] for i, q in enumerate(questions) if q["question_type"] == "single_hop"]
-        multi_q = [p_data["q_res"][i] for i, q in enumerate(questions) if q["question_type"] == "multi_chunk"]
-
-        avg_chunks = round(float(np.mean(p_data["chunks_returned"])), 2)
-        total_q = len(questions)
-
-        route_stats = {}
-        if "routed_k5" in p_data:
-            route_stats = {
-                "routed_top5_count": p_data["routed_k5"],
-                "routed_top5_pct": round(p_data["routed_k5"] / total_q * 100, 2),
-                "routed_top10_count": p_data["routed_k10"],
-                "routed_top10_pct": round(p_data["routed_k10"] / total_q * 100, 2)
-            }
-
-        adaptive_comparison[p_name] = {
-            "average_returned_chunks": avg_chunks,
-            "routing_breakdown": route_stats,
-            "latency": calc_latency_stats(p_data["latencies_ms"]),
-            "answerable_overall": aggregate_retrieval_group(ans_q),
-            "single_hop_factual": aggregate_retrieval_group(single_q),
-            "multi_chunk_synthesis": aggregate_retrieval_group(multi_q)
-        }
+    five_signal_analysis, abstention_results = _summarize_signals(
+        signal_dict, y_true, frozen_thresholds
+    )
+    adaptive_comparison = _summarize_policies(policy_outputs, questions, y_true)
 
     # Summary environment and latency
     env_summary = {
