@@ -33,40 +33,25 @@ def reciprocal_rank_fusion(
     """
     candidates_map: Dict[str, Dict[str, Any]] = {}
 
-    for rank, chunk in enumerate(dense_results, 1):
-        cid = chunk.chunk_id
-        if cid not in candidates_map:
-            candidates_map[cid] = {
-                "chunk": chunk,
-                "dense_rank": rank,
-                "sparse_rank": None,
-                "dense_score": getattr(chunk, "similarity_score", None),
-                "sparse_score": None,
-                "rrf_score": 0.0
-            }
-        else:
-            candidates_map[cid]["dense_rank"] = rank
-            candidates_map[cid]["dense_score"] = getattr(chunk, "similarity_score", None)
-
-        candidates_map[cid]["rrf_score"] += 1.0 / (rrf_k + rank)
-
-    for rank, chunk in enumerate(sparse_results, 1):
-        cid = chunk.chunk_id
-        sparse_score = getattr(chunk, "bm25_score", getattr(chunk, "similarity_score", None))
-        if cid not in candidates_map:
-            candidates_map[cid] = {
+    def _accumulate(results: List[RetrievedChunk], modality: str, score_attr: str) -> None:
+        rank_key = f"{modality}_rank"
+        score_key = f"{modality}_score"
+        for rank, chunk in enumerate(results, 1):
+            cid = chunk.chunk_id
+            entry = candidates_map.setdefault(cid, {
                 "chunk": chunk,
                 "dense_rank": None,
-                "sparse_rank": rank,
+                "sparse_rank": None,
                 "dense_score": None,
-                "sparse_score": sparse_score,
-                "rrf_score": 0.0
-            }
-        else:
-            candidates_map[cid]["sparse_rank"] = rank
-            candidates_map[cid]["sparse_score"] = sparse_score
+                "sparse_score": None,
+                "rrf_score": 0.0,
+            })
+            entry[rank_key] = rank
+            entry[score_key] = getattr(chunk, score_attr, getattr(chunk, "similarity_score", None))
+            entry["rrf_score"] += 1.0 / (rrf_k + rank)
 
-        candidates_map[cid]["rrf_score"] += 1.0 / (rrf_k + rank)
+    _accumulate(dense_results, "dense", "similarity_score")
+    _accumulate(sparse_results, "sparse", "bm25_score")
 
     # Deterministic sorting: primary descending rrf_score, secondary ascending chunk_id
     ranked_candidates = list(candidates_map.values())

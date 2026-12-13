@@ -1,4 +1,4 @@
-"""ScholarRAG — Streamlit Research Assistant Frontend (Phase 7B).
+"""ScholarRAG — Streamlit Research Assistant Frontend.
 
 Interactive interface for evaluated Hybrid RAG over ML research papers,
 featuring grounded generation, inline citation audit, evidence inspection,

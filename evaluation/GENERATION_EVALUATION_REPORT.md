@@ -1,25 +1,25 @@
-# ScholarRAG — Phase 4: Grounded Generation Implementation & Benchmark Evaluation
+# ScholarRAG — Grounded Generation: Grounded Generation Implementation & Benchmark Evaluation
 
-> Consolidated report merging Phases 4A–4D.2 (Readiness Audits, Grounded Generator, Pilot, Regex Fixes & Full 75-Question Run).
+> Consolidated report merging Generation Readiness through Full 75-Question Benchmark (Readiness Audits, Grounded Generator, Pilot, Regex Fixes & Full 75-Question Run).
 
 ---
 
 ## Contents
 
-1. **Phase 4D.2: Full 75-Question Generation Benchmark (Authoritative)** *(originally `PHASE_4D2_FULL_GENERATION_REPORT.md`)*
-2. **Phase 4D.1: Citation Parsing & Generation Reliability Fix** *(originally `PHASE_4D1_RELIABILITY_FIX_REPORT.md`)*
-3. **Phase 4D: Controlled 9-Question Generation Pilot** *(originally `PHASE_4D_PILOT_REPORT.md`)*
-4. **Phase 4B: Grounded Generator & Citation Validator Implementation** *(originally `PHASE_4B_IMPLEMENTATION_REPORT.md`)*
-5. **Phase 4A: Generation Readiness Audit** *(originally `PHASE_4A_GENERATION_READINESS_AUDIT.md`)*
-6. **Phase 4C: Pre-Benchmark Readiness Audit** *(originally `PHASE_4C_READINESS_AUDIT.md`)*
+1. **Full Generation Benchmark: Full 75-Question Generation Benchmark (Authoritative)** *(originally `FULL_GENERATION_ARCHIVE.md`)*
+2. **Citation Regression Fix: Citation Parsing & Generation Reliability Fix** *(originally `CITATION_REGRESSION_FIX_ARCHIVE.md`)*
+3. **Generation Pilot: Controlled 9-Question Generation Pilot** *(originally `GENERATION_PILOT_ARCHIVE.md`)*
+4. **Grounded Generator: Grounded Generator & Citation Validator Implementation** *(originally `GROUNDED_GENERATOR_ARCHIVE.md`)*
+5. **Generation Readiness Audit: Generation Readiness Audit** *(originally `GENERATION_READINESS_ARCHIVE.md`)*
+6. **Pre-Benchmark Audit: Pre-Benchmark Readiness Audit** *(originally `PRE_BENCHMARK_AUDIT_ARCHIVE.md`)*
 
 ---
 
-## Part 1: Phase 4D.2: Full 75-Question Generation Benchmark (Authoritative)
+## Part 1: Full Generation Benchmark: Full 75-Question Generation Benchmark (Authoritative)
 
 **Date:** 2026-11-15  
 **Role:** Senior ML Engineer and RAG Evaluation Researcher  
-**Phase:** 4D.2 (End-to-End Generation Benchmark on Frozen Dataset)  
+**Stage:** End-to-End Generation Benchmark on Frozen Dataset  
 **Status:** COMPLETE (75/75 Questions Evaluated, 0 Failures, 0 Timeouts)  
 **Execution Time:** 8,702.04 seconds (~2.42 hours)
 
@@ -27,9 +27,9 @@
 
 ### 1. Executive Summary
 
-In Phase 4D.2, the full frozen ScholarRAG benchmark (`scholarrag_eval_v1_frozen`, 75 questions) was evaluated end-to-end through the complete retrieval, context conditioning, local LLM generation, and multi-level citation-validation pipeline.
+In Full Generation Benchmark, the full frozen ScholarRAG benchmark (`scholarrag_eval_v1_frozen`, 75 questions) was evaluated end-to-end through the complete retrieval, context conditioning, local LLM generation, and multi-level citation-validation pipeline.
 
-This evaluation executed the corrected Phase 4D.1 codebase incorporating:
+This evaluation executed the corrected Citation Regression Fix codebase incorporating:
 1. The canonical `#` chunk ID citation parser fix in [generation/citation_validator.py](generation/citation_validator.py).
 2. The hardened grounded-generation prompt with explicit negative constraints against citation-only degenerate outputs in [generation/grounded_answer_generator.py](generation/grounded_answer_generator.py).
 
@@ -39,7 +39,7 @@ This evaluation executed the corrected Phase 4D.1 codebase incorporating:
    - **75/75 (100.0%)** questions executed successfully with **0 errors, 0 retries needed, and 0 timeouts**.
    - Total sequential wall-clock runtime: **2.42 hours** (mean total latency per question: 116.02s).
 2. **Degenerate Generation Completely Eliminated:**
-   - The degenerate shortcutting observed in Phase 4D (where F011 output only a citation tag) was completely eradicated: **0 / 75 (0.0% degenerate rate)** across the entire benchmark.
+   - The degenerate shortcutting observed in Generation Pilot (where F011 output only a citation tag) was completely eradicated: **0 / 75 (0.0% degenerate rate)** across the entire benchmark.
    - **0 / 75 (0.0% empty response rate)**.
 3. **Abstention Accuracy on Unanswerable Queries:**
    - On unanswerable questions, the model abstained with the canonical `INSUFFICIENT_EVIDENCE` token on **24 out of 25 questions (96.0% correct abstention rate)**.
@@ -165,13 +165,13 @@ Across 74 emitted citations, **68 were strictly valid (91.89%)**. Exactly 6 cita
 
 The following persistent files were produced and verified:
 
-1. **Results JSONL:** [evaluation/results/phase_4d2_generation_results.jsonl](evaluation/results/phase_4d2_generation_results.jsonl)
+1. **Results JSONL:** [evaluation/results/grounded_generation_results.jsonl](evaluation/results/grounded_generation_results.jsonl)
    - Contains all 75 questions in strict canonical order with complete raw LLM responses, token budgets, included/omitted chunk IDs, latencies, and citation records.
-2. **Summary JSON:** [evaluation/results/phase_4d2_generation_summary.json](evaluation/results/phase_4d2_generation_summary.json)
+2. **Summary JSON:** [evaluation/results/grounded_generation_summary.json](evaluation/results/grounded_generation_summary.json)
    - Machine-readable aggregate metrics split across all 75, answerable 50, single-hop 30, multi-chunk 20, and unanswerable 25.
-3. **Human Review CSV:** [evaluation/results/phase_4d2_human_review.csv](evaluation/results/phase_4d2_human_review.csv)
+3. **Human Review CSV:** [evaluation/results/grounded_generation_human_review.csv](evaluation/results/grounded_generation_human_review.csv)
    - 75 rows pre-populated with question IDs, question text, generated answers, expected answers, abstention status, and review columns initialized to `pending`.
-4. **Reproducible Benchmark Script:** [scripts/run_phase_4d2_benchmark.py](scripts/run_phase_4d2_benchmark.py)
+4. **Reproducible Benchmark Script:** [scripts/run_stage_4d2_benchmark.py](scripts/run_stage_4d2_benchmark.py)
    - Self-contained, sequential execution script with checkpointing and transient error recovery.
 
 ---
@@ -179,46 +179,46 @@ The following persistent files were produced and verified:
 ### 7. Preservation & Scientific Integrity Audit
 
 1. **Frozen Dataset Preservation:** [evaluation/dataset/scholarrag_eval_v1.json](evaluation/dataset/scholarrag_eval_v1.json) was not modified in any way.
-2. **Prior Phase Baselines Preserved:** Phase 3A dense, Phase 3B hybrid, Phase 3C reranking, Phase 3D ablation, Phase 3E reliability, and Phase 4D/4D.1 records are intact and unmodified.
+2. **Prior Retrieval Baselines Preserved:** Dense Retrieval Audit, Hybrid RRF Evaluation, Cross-Encoder Reranking, Retrieval Ablation, Reliability Evaluation, and Generation Pilot/Citation Regression Fix records are intact and unmodified.
 3. **Attribution & Claim Honesty:** Level 1 existence validation and Level 2 lexical overlap are strictly reported as syntactic and heuristic checks. They are **not** claimed as semantic entailment.
 4. **Human Review Separation:** Factual correctness is marked as `pending` in the review CSV; no automated accuracy claims are made without human judgment.
 5. **Git Status:** Clean working tree with **0 staged changes and 0 commits**.
 
 ---
 
-### 8. Recommendations for Next Phase (Phase 5 / Human Review)
+### 8. Recommendations for Next Stage (Human Review / Human Review)
 
 1. **Conduct Blind Human Review:**
-   - Execute the human review protocol using [evaluation/results/phase_4d2_human_review.csv](evaluation/results/phase_4d2_human_review.csv) to evaluate factual correctness, completeness, and claim entailment.
+   - Execute the human review protocol using [evaluation/results/grounded_generation_human_review.csv](evaluation/results/grounded_generation_human_review.csv) to evaluate factual correctness, completeness, and claim entailment.
 2. **Multi-Chunk Evidence Retrieval Improvement:**
-   - Because 40% of multi-chunk abstentions were driven by partial evidence retrieval (Complete Evidence Set@10 = 45%), Phase 5 should consider query decomposition or sub-query routing specifically for multi-chunk synthesis queries.
+   - Because 40% of multi-chunk abstentions were driven by partial evidence retrieval (Complete Evidence Set@10 = 45%), Human Review should consider query decomposition or sub-query routing specifically for multi-chunk synthesis queries.
 3. **Citation Formatting Constraint:**
    - To eliminate the 6 minor ID typos (e.g. `261.` vs `2611.`), consider constraining the generation to select from a small discrete document index menu (e.g. `[Doc 1]`, `[Doc 2]`) and mapping back to canonical IDs deterministically in post-processing.
 
 
 ---
 
-## Part 2: Phase 4D.1: Citation Parsing & Generation Reliability Fix
+## Part 2: Citation Regression Fix: Citation Parsing & Generation Reliability Fix
 
 **Date:** 2026-11-15  
 **Role:** Senior Python Engineer and RAG Evaluation Researcher  
-**Phase:** 4D.1 (Targeted Reliability & Parsing Fixes)  
+**Stage:** Targeted Reliability & Parsing Fixes  
 **Status:** COMPLETE (79/79 Tests Passing, 3/3 Re-evaluated Questions Verified)
 
 ---
 
 ### 1. Executive Summary
 
-During the Phase 4D Controlled Generation Pilot (9 representative questions from the frozen 75-question benchmark), three critical anomalies were detected across the factual single-hop subset:
+During the Generation Pilot Controlled Generation Pilot (9 representative questions from the frozen 75-question benchmark), three critical anomalies were detected across the factual single-hop subset:
 1. **Issue A (Parser Bug on F001):** The model correctly emitted a citation `[Doc 1 | ID: 2611.14397#c1_be58ee527444f3a2]`, but `CitationValidator` reported `0` citations because its regex character class omitted `#`.
 2. **Issue B (Missing Citations on F002):** The model generated a substantively accurate technical explanation of speculative decoding but omitted citation markers entirely.
 3. **Issue C (Degenerate Generation on F011):** The model emitted only a bare citation tag (`[Doc 1 | ID: 2611.14459#c1_fa47d0c66b4a1eee]`) with zero explanatory prose.
 
-In Phase 4D.1, we implemented targeted parser and prompt fixes, added a dedicated regression test suite (`tests/test_phase_4d1_regression.py`), verified that all 79 repository unit/integration tests pass, and re-evaluated **strictly questions F001, F002, and F011**.
+In Citation Regression Fix, we implemented targeted parser and prompt fixes, added a dedicated regression test suite (`tests/test_citation_regression.py`), verified that all 79 repository unit/integration tests pass, and re-evaluated **strictly questions F001, F002, and F011**.
 
 #### Key Outcomes Summary
 
-| Question ID | Question Topic | Original State | Phase 4D.1 State | Primary Attribution |
+| Question ID | Question Topic | Original State | Citation Regression Fix State | Primary Attribution |
 | :--- | :--- | :--- | :--- | :--- |
 | **F001** | Parameter-Efficient Fine-Tuning (LoRA) | Citations: 0 parsed (model had emitted 1 citation) | **Citations: 2 valid** (both Level 1 & Level 2 verified) | **Parser Regex Fix** (scientific correction: model was already citing) |
 | **F002** | Speculative Decoding Acceleration | Citations: 0 in text (model omitted citations) | **Citations: 2 valid** (both Level 1 & Level 2 verified) | **Prompt Hardening** (model followed inline citation mandate) |
@@ -258,7 +258,7 @@ In Phase 4D.1, we implemented targeted parser and prompt fixes, added a dedicate
 
 #### 2.2 Issue B: Missing Citations (Model Omission Under Permissive Instructions)
 
-- **Root Cause:** In the initial Phase 4B prompt, the citation requirement was framed as an affirmative instruction at the end of the context block (`"citing sources as [Doc {i} | ID: {chunk_id}]"`), but did not enforce strict sentence-level or claim-level citation density. For factual questions where Qwen 2.5 3B had strong internal prior knowledge (such as speculative decoding in F002), the model synthesized an accurate explanation directly from memory and context without inserting citation brackets.
+- **Root Cause:** In the initial Grounded Generator prompt, the citation requirement was framed as an affirmative instruction at the end of the context block (`"citing sources as [Doc {i} | ID: {chunk_id}]"`), but did not enforce strict sentence-level or claim-level citation density. For factual questions where Qwen 2.5 3B had strong internal prior knowledge (such as speculative decoding in F002), the model synthesized an accurate explanation directly from memory and context without inserting citation brackets.
 - **Code Modification:**
   In [generation/grounded_answer_generator.py](generation/grounded_answer_generator.py):
   1. Strengthened `GROUNDED_SYSTEM_PROMPT`:
@@ -290,16 +290,16 @@ In Phase 4D.1, we implemented targeted parser and prompt fixes, added a dedicate
 A core tenet of rigorous ML evaluation is disentangling parser artifacts from model capability changes:
 
 1. **F001 is a Parser Fix, NOT a Generation Quality Improvement:**
-   - In the Phase 4D baseline, Qwen 2.5 3B had *already* produced a grounded, well-formulated answer with a citation tag for F001. The apparent defect (0 citations) was entirely an artifact of `CitationValidator` rejecting the `#` symbol. Fixing the regex restored visibility into the model's existing behavior.
+   - In the Generation Pilot baseline, Qwen 2.5 3B had *already* produced a grounded, well-formulated answer with a citation tag for F001. The apparent defect (0 citations) was entirely an artifact of `CitationValidator` rejecting the `#` symbol. Fixing the regex restored visibility into the model's existing behavior.
 2. **F002 and F011 are Genuine Generation Improvements:**
-   - For F002, the model previously produced 0 citation tags; in Phase 4D.1, it produced 2 inline citations adhering to the schema.
-   - For F011, the model previously failed completely by generating a degenerate single tag; in Phase 4D.1, it generated a comprehensive 120-word explanation of UTF-8's variable-length encoding impact on Chinese/Korean vs Georgian/Tamil scripts.
+   - For F002, the model previously produced 0 citation tags; in Citation Regression Fix, it produced 2 inline citations adhering to the schema.
+   - For F011, the model previously failed completely by generating a degenerate single tag; in Citation Regression Fix, it generated a comprehensive 120-word explanation of UTF-8's variable-length encoding impact on Chinese/Korean vs Georgian/Tamil scripts.
 
 ---
 
 ### 4. Automated Regression Testing
 
-To prevent regressions and protect the generation pipeline, a new test suite was created in [tests/test_phase_4d1_regression.py](tests/test_phase_4d1_regression.py).
+To prevent regressions and protect the generation pipeline, a new test suite was created in [tests/test_citation_regression.py](tests/test_citation_regression.py).
 
 #### 4.1 Test Suite Structure (10 New Tests)
 1. `test_citation_validator_canonical_chunk_id_with_hash`: Verifies parsing of canonical IDs with `#c1_...`.
@@ -316,21 +316,21 @@ To prevent regressions and protect the generation pipeline, a new test suite was
 #### 4.2 Test Verification Execution
 - Regression Suite: **10/10 passed** in 0.53s.
 - Grounded Generator + Regression Suites: **24/24 passed** in 30.51s.
-- Full Repository Test Suite: **79/79 passed** in 52.39s (0 failures across all phases 3A–4D.1).
+- Full Repository Test Suite: **79/79 passed** in 52.39s (0 failures across all retrieval and citation stages).
 
 ---
 
 ### 5. Controlled Re-Evaluation Results (F001, F002, F011)
 
-Execution script: [scripts/run_phase_4d1_reeval.py](scripts/run_phase_4d1_reeval.py)  
+Execution script: [scripts/run_stage_4d1_reeval.py](scripts/run_stage_4d1_reeval.py)  
 Execution environment: Local CPU (`Intel/AMD x86_64`), Ollama `qwen2.5:3b`, `context_window=4096`, `max_context_tokens=3200`, `top_k=10`, Hybrid RRF ($k=60$).  
 Stored results:
-- JSONL raw records: [evaluation/results/phase_4d1_pilot_results.jsonl](evaluation/results/phase_4d1_pilot_results.jsonl)
-- Comparison JSON: [evaluation/results/phase_4d1_comparison.json](evaluation/results/phase_4d1_comparison.json)
+- JSONL raw records: [evaluation/results/citation_regression_pilot_results.jsonl](evaluation/results/citation_regression_pilot_results.jsonl)
+- Comparison JSON: [evaluation/results/citation_regression_comparison.json](evaluation/results/citation_regression_comparison.json)
 
 #### 5.1 Before-and-After Quantitative Metric Comparison
 
-| Metric | F001 (Phase 4D) | F001 (Phase 4D.1) | F002 (Phase 4D) | F002 (Phase 4D.1) | F011 (Phase 4D) | F011 (Phase 4D.1) |
+| Metric | F001 (Generation Pilot) | F001 (Citation Regression Fix) | F002 (Generation Pilot) | F002 (Citation Regression Fix) | F011 (Generation Pilot) | F011 (Citation Regression Fix) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Abstained** | False | False | False | False | False | False |
 | **Gold Recall@10** | 1.0 (1/1) | 1.0 (1/1) | 1.0 (1/1) | 1.0 (1/1) | 1.0 (1/1) | 1.0 (1/1) |
@@ -350,25 +350,25 @@ Stored results:
 #### 5.2 Qualitative Answer Excerpts & Text Diffs
 
 ##### Question F001: LoRA Parameter-Efficiency
-* **Phase 4D Answer:**
+* **Generation Pilot Answer:**
   > "Low-Rank Adaptation (LoRA) is a method for parameter-efficient fine-tuning of large neural networks, achieving strong task adaptation with minimal trainable parameters and low optimization cost. It augments pre-trained weight matrices $w$ with low-rank adapters $b$, keeping $w$ frozen. Empirically, LoRA matches the performance of full fine-tuning while training only a small fraction of the parameters. `[Doc 1 | ID: 2611.14397#c1_be58ee527444f3a2]`"
   *(Note: Model had generated the citation tag, but parser failed to match `#`.)*
-* **Phase 4D.1 Answer:**
+* **Citation Regression Fix Answer:**
   > "Low-Rank Adaptation (LoRA) is a method for parameter-efficient fine-tuning of large neural networks, as described in `[Doc 1 | ID: 2611.14397#c1_be58ee527444f3a2]`. It achieves strong task adaptation with minimal trainable parameters and low optimization cost. Practitioners have observed two striking properties of LoRA: robustness to catastrophic forgetting and the ability to merge independently trained adapters into a single model that performs competitively across multiple tasks. LoRA addresses the challenge of traditional full fine-tuning, which updates all parameters of a pre-trained model, by augmenting pre-trained weight matrices with low-rank adapters. This augmentation allows for adaptation while keeping the pre-trained weights frozen, leading to a significant reduction in the number of trainable parameters and lowering the optimization cost. Therefore, LoRA offers substantial efficiency benefits for large neural networks. `[Doc 2 | ID: 2611.14397#c2_e6be93fd596d0df2]`"
 * **Assessment:** Citations parsed: 2. Valid: 2. Both point to actual retrieved context passages.
 
 ##### Question F002: Speculative Decoding Acceleration
-* **Phase 4D Answer:**
+* **Generation Pilot Answer:**
   > "Speculative decoding accelerates LLM inference by having a draft model propose multiple tokens for the target model to verify in one forward pass. This approach is based on the speculative decoding framework, where a frozen target model and a trainable draft model share a vocabulary... *(No citation tags anywhere)*"
-* **Phase 4D.1 Answer:**
+* **Citation Regression Fix Answer:**
   > "Speculative decoding accelerates LLM inference by having a draft model propose multiple tokens for the target model to verify in one forward pass `[Doc 3 | ID: 2611.14399#c4_9cec247f7219d1d0]`. This approach allows the target model to evaluate the proposed tokens in parallel but accepts them sequentially, stopping at the first rejection. By doing so, it reduces the number of rounds needed for the target model to verify the proposed tokens, thereby speeding up the inference process `[Doc 6 | ID: 2611.14399#c5_2070d38d0e5e9d47]`."
 * **Assessment:** Strict prompt instruction resolved omission. Citations parsed: 2. Valid: 2. Both point directly to REAL Loss paper passages in the prompt context.
 
 ##### Question F011: Text Encodings and UTF-8 Inequities
-* **Phase 4D Answer (Degenerate):**
+* **Generation Pilot Answer (Degenerate):**
   > "`[Doc 1 | ID: 2611.14459#c1_fa47d0c66b4a1eee]`"
   *(Nothing else)*
-* **Phase 4D.1 Answer (Fully Resolved):**
+* **Citation Regression Fix Answer (Fully Resolved):**
   > "`[Doc 1 | ID: 2611.14459#c1_fa47d0c66b4a1eee]` According to the study, UTF-8 introduces cross-lingual inequities in language models due to its variable-length design. This means that different languages may have varying lengths of text encoded in UTF-8, which can lead to differences in model performance. Specifically, the study mentions that languages with information-dense characters, such as Chinese and Korean, significantly benefit from compressive encodings, while languages with less information-dense characters, such as Georgian and Tamil, are largely insensitive to encoding choice. Therefore, UTF-8's variable-length design can introduce disparities in model performance across different languages. `[Doc 1 | ID: 2611.14459#c1_fa47d0c66b4a1eee]`"
 * **Assessment:** Degenerate shortcutting completely eliminated. Explains the exact nuance from paper `2611.14459` with 100% precision.
 
@@ -389,7 +389,7 @@ Stored results:
 
 ### 7. Readiness Assessment & Recommendations for Full Benchmark
 
-With Phase 4D.1 verified, ScholarRAG's generation layer is now structurally sound:
+With Citation Regression Fix verified, ScholarRAG's generation layer is now structurally sound:
 1. **Citation Parsing:** Fully compatible with all canonical chunk IDs (`#` and `_` safe).
 2. **Citation Density:** Grounded prompt reliably elicits inline citations for factual statements.
 3. **Degenerate Prevention:** Negative constraints prevent single-tag shortcutting.
@@ -405,40 +405,40 @@ With Phase 4D.1 verified, ScholarRAG's generation layer is now structurally soun
 ### 8. Preserved Assets & Clean State Verification
 
 - Baseline retrieval results (`evaluation/results/baseline_dense_retrieval_v1.json`, `hybrid_rrf_retrieval_v1.json`) remain untouched.
-- Calibration dataset and results (`phase_3e_calibration.json`, `phase_3e_reliability_evaluation.json`) remain untouched.
-- Original Phase 4D pilot results (`phase_4d_pilot_results.jsonl`, `phase_4d_pilot_summary.json`) remain untouched.
+- Calibration dataset and results (`reliability_calibration.json`, `stage_3e_reliability_evaluation.json`) remain untouched.
+- Original Generation Pilot pilot results (`grounded_generation_pilot_results.jsonl`, `grounded_generation_pilot_summary.json`) remain untouched.
 - Frozen benchmark dataset (`scholarrag_eval_v1.json`) is intact and identical.
 - Git repository status is verified clean with **0 staged changes and 0 commits**.
 
 
 ---
 
-## Part 3: Phase 4D: Controlled 9-Question Generation Pilot
+## Part 3: Generation Pilot: Controlled 9-Question Generation Pilot
 
 **Status:** Completed with Critical Operational Findings & Mandatory Safety Stop Triggered  
 **Role:** Senior ML Engineer and RAG Evaluation Researcher  
 **Scope:** Controlled Empirical Generation Pilot on Benchmark Subset  
 **Deliverables Generated:**
-- `evaluation/results/phase_4d_pilot_results.jsonl`
-- `evaluation/results/phase_4d_pilot_summary.json`
-- `evaluation/results/phase_4d_pilot_human_review.csv`
-- `evaluation/PHASE_4D_PILOT_REPORT.md`
+- `evaluation/results/grounded_generation_pilot_results.jsonl`
+- `evaluation/results/grounded_generation_pilot_summary.json`
+- `evaluation/results/grounded_generation_pilot_human_review.csv`
+- `evaluation/GENERATION_PILOT_ARCHIVE.md`
 
 ---
 
 ### 1. Executive Summary & Stop Condition Report
 
-In strict accordance with the **Phase 4D Stop Conditions** and **Section 4 Execution Strategy**:
+In strict accordance with the **Generation Pilot Stop Conditions** and **Section 4 Execution Strategy**:
 > *"If memory pressure or repeated timeouts occur, stop safely and report the completed records. Do not force the remaining generations... Never fabricate missing results."*
 
-The pilot was initiated sequentially across the 9 pre-selected benchmark questions. After successfully executing, persisting, and evaluating the first 3 questions (**F001**, **F002**, **F011**), the pilot encountered severe CPU generation latency (127s to 160s per question) and uncovered a regex defect in the Phase 4B citation validator. Execution was halted safely to prevent system instability, preserve all persisted records, and document critical empirical findings before proceeding to the remaining questions or the full 75-question benchmark.
+The pilot was initiated sequentially across the 9 pre-selected benchmark questions. After successfully executing, persisting, and evaluating the first 3 questions (**F001**, **F002**, **F011**), the pilot encountered severe CPU generation latency (127s to 160s per question) and uncovered a regex defect in the Grounded Generator citation validator. Execution was halted safely to prevent system instability, preserve all persisted records, and document critical empirical findings before proceeding to the remaining questions or the full 75-question benchmark.
 
 #### Key Empirical Findings
 1. **Measured CPU Generation Latency:**
    - **F001:** Retrieval 0.263s | Generation **160.27s** | Total **160.53s**.
    - **F002:** Retrieval 0.251s | Generation **143.78s** | Total **144.03s**.
    - **F011:** Retrieval 0.330s | Generation **127.25s** | Total **127.59s**.
-   - *Analysis:* While the Phase 4C audit estimated generation latency on CPU would be ~3.0s–4.5s based on lightweight generation benchmarks, the actual Ollama prompt evaluation time for ~3,200 context tokens on CPU requires **~130–160 seconds per question**. Extrapolating 150 seconds $\times$ 75 questions yields **~3.1 hours of continuous 100% CPU utilization**, rendering batch generation without optimizations or timeout safeguards high-risk on this host.
+   - *Analysis:* While the Pre-Benchmark Audit audit estimated generation latency on CPU would be ~3.0s–4.5s based on lightweight generation benchmarks, the actual Ollama prompt evaluation time for ~3,200 context tokens on CPU requires **~130–160 seconds per question**. Extrapolating 150 seconds $\times$ 75 questions yields **~3.1 hours of continuous 100% CPU utilization**, rendering batch generation without optimizations or timeout safeguards high-risk on this host.
 2. **Identification of Citation Validator Regex Defect (`#` Character Omission):**
    - In [`generation/citation_validator.py`](generation/citation_validator.py), the regex pattern was:
      `FULL_CITATION_PATTERN = r"\[\s*Doc(?:ument)?\s+(\d+)\s*\|\s*ID:\s*([a-zA-Z0-9_\-\.]+)(?:\s*\|\s*[^\]]+)?\s*\]"`
@@ -574,27 +574,27 @@ Exactly 9 questions were selected from the frozen 75-question benchmark (`schola
 
 - [x] **Frozen Benchmark Untouched:** `evaluation/dataset/scholarrag_eval_v1.json` verified unchanged.
 - [x] **Zero Synthesized Replacement Questions:** Original question IDs and text strictly preserved.
-- [x] **Phase 3 Baselines Untouched:** Phase 3A–3E results remain intact.
+- [x] **Retrieval & Reliability Baselines Untouched:** Retrieval & Reliability results remain intact.
 - [x] **Qdrant Storage Intact:** 1,924 chunks intact in `storage/qdrant`.
-- [x] **Persistence Verified:** 3 question records saved in `evaluation/results/phase_4d_pilot_results.jsonl`.
-- [x] **Review CSV Generated:** `evaluation/results/phase_4d_pilot_human_review.csv` saved.
-- [x] **Summary JSON Generated:** `evaluation/results/phase_4d_pilot_summary.json` saved.
+- [x] **Persistence Verified:** 3 question records saved in `evaluation/results/grounded_generation_pilot_results.jsonl`.
+- [x] **Review CSV Generated:** `evaluation/results/grounded_generation_pilot_human_review.csv` saved.
+- [x] **Summary JSON Generated:** `evaluation/results/grounded_generation_pilot_summary.json` saved.
 - [x] **Git Cleanliness:** 0 files staged, 0 commits made.
 
 
 ---
 
-## Part 4: Phase 4B: Grounded Generator & Citation Validator Implementation
+## Part 4: Grounded Generator: Grounded Generator & Citation Validator Implementation
 
 **Status:** Completed & Fully Tested  
 **Scope:** Architecture Implementation, Token Budgeting, Citation Validation, Abstention Parsing, and Automated Unit Testing  
-**Evaluation Constraint:** Strictly NO benchmark execution or empirical accuracy claims performed in Phase 4B.
+**Evaluation Constraint:** Strictly NO benchmark execution or empirical accuracy claims performed in Grounded Generator.
 
 ---
 
 ### 1. Executive Summary
 
-Phase 4B connects the ScholarRAG Phase 3 retrieval architecture to the local `qwen2.5:3b` generation model via Ollama. It establishes an explicit, transparent generation harness designed for academic rigor:
+Grounded Generator connects the ScholarRAG Retrieval & Reliability retrieval architecture to the local `qwen2.5:3b` generation model via Ollama. It establishes an explicit, transparent generation harness designed for academic rigor:
 1. **Retriever Coupling:** Connected directly to `HybridRetriever(top_k=10, rrf_k=60)` with optional Cross-Encoder reranking (`cross-encoder/ms-marco-MiniLM-L-6-v2`), removing legacy hardcoded dense retriever dependencies.
 2. **Standardized Context Construction:** Explicit context formatting with 1-based document indexing, canonical chunk IDs, paper titles, sections, and authors:
    `[Doc {i} | ID: {canonical_chunk_id} | Paper: {title} | Section: {section} | Authors: {authors}]`
@@ -691,7 +691,7 @@ tests/test_cross_encoder_reranker.py .......                             [ 44%]
 tests/test_grounded_generator.py ..............                          [ 65%]
 tests/test_metadata.py .....                                             [ 72%]
 tests/test_pdf_parser.py ....                                            [ 78%]
-tests/test_phase_3e_reliability.py ......                                [ 86%]
+tests/test_reliability_evaluation.py ......                                [ 86%]
 tests/test_retrieval_filters.py ...                                      [ 91%]
 tests/test_text_cleaner.py ......                                        [100%]
 
@@ -711,11 +711,11 @@ tests/test_text_cleaner.py ......                                        [100%]
 
 ---
 
-## Part 5: Phase 4A: Generation Readiness Audit
+## Part 5: Generation Readiness Audit: Generation Readiness Audit
 
 **Date:** November 14, 2026  
 **Status:** Completed (Strict Read-Only Audit)  
-**Target Next Phase:** Phase 4B (LLM Generation Implementation & Evaluation)  
+**Target Next Stage:** Grounded Generator (LLM Generation Implementation & Evaluation)  
 **Model Under Audit:** `qwen2.5:3b` via Ollama local daemon  
 **Benchmark Release:** `scholarrag_eval_v1_frozen` (75 questions: 30 single-hop factual, 20 multi-chunk synthesis, 25 unanswerable)  
 
@@ -723,12 +723,12 @@ tests/test_text_cleaner.py ......                                        [100%]
 
 ### 1. Executive Summary
 
-Phase 4A is a strict, read-only technical audit of ScholarRAG's existing generation architecture, prompt engineering pipeline, citation extraction mechanisms, and hardware/model readiness.
+Generation Readiness Audit is a strict, read-only technical audit of ScholarRAG's existing generation architecture, prompt engineering pipeline, citation extraction mechanisms, and hardware/model readiness.
 
 #### Key Audit Findings:
 1. **Disconnected Pipeline Components**:
-   - The existing generation module (`generation/answer_generator.py`) is hard-coded to use the obsolete Phase 1 `DenseRetriever` with fixed top-k=5.
-   - It is completely decoupled from the Phase 3 winning architecture (**Fixed Top-10 Hybrid RRF**) and does not support the optional Cross-Encoder confidence gate established in Phase 3E.
+   - The existing generation module (`generation/answer_generator.py`) is hard-coded to use the obsolete Initial Baseline `DenseRetriever` with fixed top-k=5.
+   - It is completely decoupled from the Retrieval & Reliability winning architecture (**Fixed Top-10 Hybrid RRF**) and does not support the optional Cross-Encoder confidence gate established in Reliability Evaluation.
 2. **Missing Chunk Identifiers in Context Assembly**:
    - In `BaselineAnswerGenerator.build_context_prompt()`, context blocks are labeled with paper titles, arXiv IDs, and sections, but **omit the canonical `chunk_id`**.
    - As a result, the model cannot produce granular, traceable chunk-level citations (e.g., `[2611.14401#c6_98666597214d3709]` or `[Chunk 1]`), making fine-grained grounding verification impossible.
@@ -740,7 +740,7 @@ Phase 4A is a strict, read-only technical audit of ScholarRAG's existing generat
      - **Level 3 (Entailment / Support):** Does the cited passage explicitly support and prove the factual claim made by the LLM?
 4. **Context Window & Ollama Configuration Vulnerability**:
    - In `configs/settings.yaml` and `generation/ollama_provider.py`, generation requests do not set Ollama's `num_ctx` parameter.
-   - Ollama defaults to `num_ctx = 2048` tokens. In Phase 3D/3E, 10 retrieved chunks average ~3,200 tokens. Without explicitly configuring `num_ctx >= 4096`, **Ollama will silently truncate context passages**, losing multi-chunk evidence.
+   - Ollama defaults to `num_ctx = 2048` tokens. In Retrieval Ablation/3E, 10 retrieved chunks average ~3,200 tokens. Without explicitly configuring `num_ctx >= 4096`, **Ollama will silently truncate context passages**, losing multi-chunk evidence.
 5. **Hardware & Model Readiness**:
    - Ollama is verified to be installed on PATH (`C:\Users\AYUSH\AppData\Local\Programs\Ollama\ollama.EXE`).
    - The local Ollama daemon is running and reachable at `http://localhost:11434`.
@@ -779,7 +779,7 @@ flowchart TD
 
 ### 3. File-by-File Implementation Inventory
 
-| File Path | Primary Class / Functions | Current Status | Deficiencies / Required Phase 4 Enhancements |
+| File Path | Primary Class / Functions | Current Status | Deficiencies / Required Grounded Generation Enhancements |
 |---|---|---|---|
 | `generation/llm_interface.py` | `LLMInterface`, `LLMMessage`, `LLMResponse` | Implemented | Clean provider abstraction. Needs additional metadata in `LLMResponse` for prompt token count and eval metrics. |
 | `generation/ollama_provider.py` | `OllamaProvider(LLMInterface)` | Implemented | Working. Missing explicit `num_ctx` in `options` (causes 2048 token truncation). Missing structured JSON mode option. |
@@ -844,7 +844,7 @@ def extract_citations(self, answer_text: str, chunks: List[RetrievedChunk]) -> L
 1. **Paper-Level Rather than Chunk-Level**: If an answer mentions `2611.14401`, all retrieved chunks from that paper receive a positive citation match, even if the answer cited the wrong section or a hallucinated claim.
 2. **False Citation Attribution**: If an answer mentions "We evaluate against TabPFN", the extractor matches paper `2611.14462` regardless of whether the claim was supported by chunk `c33` or chunk `c4`.
 3. **No Sentence-to-Citation Alignment**: The method does not associate citations with specific factual claims in the answer text.
-4. **Three Levels of Citation Correctness (Mandatory for Phase 4)**:
+4. **Three Levels of Citation Correctness (Mandatory for Grounded Generation)**:
    - **Level 1 — Reference Existence (Deterministic):** Does the citation marker `[i]` or chunk ID correspond to an actual chunk in the retrieved context pool?
    - **Level 2 — Relevance (Deterministic / Lexical):** Does the cited chunk share overlapping named entities, numerical values, or technical terms with the sentence making the citation?
    - **Level 3 — Factual Entailment (Semantic / NLI / LLM Judge):** Does the cited chunk strictly entail and prove the claim made in the sentence?
@@ -854,7 +854,7 @@ def extract_citations(self, answer_text: str, chunks: List[RetrievedChunk]) -> L
 
 ### 6. Unanswerable-Question Handling Audit
 
-Phase 3E demonstrated that **retrieval scores alone cannot prevent hallucinations**:
+Reliability Evaluation demonstrated that **retrieval scores alone cannot prevent hallucinations**:
 - The Cross-Encoder threshold accepted 4 unanswerable questions (`U016`, `U021`, `U015`, `U018`) with logits up to $+4.22$.
 - In each case, the paper discusses the domain in depth, but omits the exact requested parameter (e.g. TabPFN learning rate in `U016`, Claude prompt in `U015`).
 
@@ -884,9 +884,9 @@ We audited the local runtime environment:
 
 ---
 
-### 8. Proposed Phase 4 Implementation Architecture
+### 8. Proposed Grounded Generation Implementation Architecture
 
-Phase 4 should introduce a clean, modular architecture that leaves existing Phase 3 code untouched:
+Grounded Generation should introduce a clean, modular architecture that leaves existing Retrieval & Reliability code untouched:
 
 ```mermaid
 flowchart TD
@@ -912,7 +912,7 @@ flowchart TD
     FactChecker --> FinalOutput["GroundedAnswerRecord"]
 ```
 
-#### Key Architectural Improvements for Phase 4:
+#### Key Architectural Improvements for Grounded Generation:
 1. **`GroundingContextFormatter`**:
    - Formats each chunk with explicit index and chunk ID:
      `[Document 1 | ID: 2611.14401#c6_98666597214d3709 | Section: Methodology]`
@@ -930,9 +930,9 @@ flowchart TD
 
 ---
 
-### 9. Phase 4 Evaluation Methodology
+### 9. Grounded Generation Evaluation Methodology
 
-The Phase 4 evaluation will be conducted against the **75 frozen benchmark questions** across two controlled retrieval configurations:
+The Grounded Generation evaluation will be conducted against the **75 frozen benchmark questions** across two controlled retrieval configurations:
 
 #### Controlled Retrieval Baselines:
 1. **Configuration 1 (Production Default):** **Hybrid RRF (Top-10)** + LLM Generation.
@@ -980,46 +980,46 @@ The Phase 4 evaluation will be conducted against the **75 frozen benchmark quest
 
 ---
 
-### 11. Recommended Implementation Sequence for Phase 4
+### 11. Recommended Implementation Sequence for Grounded Generation
 
 ```mermaid
 graph LR
-    P4A["Phase 4A: Audit (Complete)"] --> P4B["Phase 4B: Grounded Generator Implementation"]
-    P4B --> P4C["Phase 4C: Citation & Grounding Validator"]
-    P4C --> P4D["Phase 4D: End-to-End Benchmark Evaluation"]
-    P4D --> P4E["Phase 4E: Final Grounding Report & Delivery"]
+    P4A["Generation Readiness Audit: Audit (Complete)"] --> P4B["Grounded Generator: Grounded Generator Implementation"]
+    P4B --> P4C["Pre-Benchmark Audit: Citation & Grounding Validator"]
+    P4C --> P4D["Generation Pilot: End-to-End Benchmark Evaluation"]
+    P4D --> P4E["Grounded GenerationE: Final Grounding Report & Delivery"]
 ```
 
-1. **Phase 4B**: Implement `GroundedAnswerGenerator` supporting `HybridRetriever` (top-k=10), chunk ID tagging, Ollama `num_ctx: 4096`, and strict bracketed citation prompts.
-2. **Phase 4C**: Implement deterministic `CitationValidator` (Level 1 existence, Level 2 overlap, refusal parser) and unit tests.
-3. **Phase 4D**: Execute end-to-end evaluation across the 75 frozen benchmark questions comparing Hybrid RRF vs Hybrid RRF + Cross-Encoder.
-4. **Phase 4E**: Compile the comprehensive Phase 4 Evaluation Report and per-question answer ledger.
+1. **Grounded Generator**: Implement `GroundedAnswerGenerator` supporting `HybridRetriever` (top-k=10), chunk ID tagging, Ollama `num_ctx: 4096`, and strict bracketed citation prompts.
+2. **Pre-Benchmark Audit**: Implement deterministic `CitationValidator` (Level 1 existence, Level 2 overlap, refusal parser) and unit tests.
+3. **Generation Pilot**: Execute end-to-end evaluation across the 75 frozen benchmark questions comparing Hybrid RRF vs Hybrid RRF + Cross-Encoder.
+4. **Benchmark Reporting**: Compile the comprehensive Grounded Generation Evaluation Report and per-question answer ledger.
 
 ---
 
-### 12. Files to be Modified or Created in Later Phases
+### 12. Files to be Modified or Created in Later Stages
 
 - **Files to Create:**
   - `generation/grounded_generator.py` (New grounded generator supporting Hybrid RRF and chunk tags).
   - `generation/citation_validator.py` (Deterministic Level-1/2 citation verification).
-  - `scripts/evaluate_generation.py` (Evaluation runner for Phase 4D).
+  - `scripts/evaluate_generation.py` (Evaluation runner for Generation Pilot).
   - `tests/test_grounded_generator.py` (Unit tests for grounding, citation parsing, and context window).
 - **Files to Modify (Minor Config Updates):**
   - `configs/settings.yaml` (Add `context_window: 4096` to `llm` block).
   - `configs/config.py` (Add `context_window` field to `LLMConfig`).
 - **Files Preserved Strictly Unchanged:**
   - `evaluation/dataset/scholarrag_eval_v1.json` (Frozen benchmark).
-  - `evaluation/results/*` (Phase 3A–3E results).
+  - `evaluation/results/*` (Retrieval & Reliability results).
   - Persistent Qdrant index `scholar_papers`.
 
 
 ---
 
-## Part 6: Phase 4C: Pre-Benchmark Readiness Audit
+## Part 6: Pre-Benchmark Audit: Pre-Benchmark Readiness Audit
 
 **Status:** Conditionally Ready (Minor Documentation / Configuration Hardening Identified; Architecture Ready)  
 **Role:** Senior ML Evaluation Engineer  
-**Audit Scope:** Read-Only Technical Verification of Phase 4B Implementation, Pipeline Continuity, Evaluation Protocols, Human Review Rubric, and CPU Feasibility.  
+**Audit Scope:** Read-Only Technical Verification of Grounded Generator Implementation, Pipeline Continuity, Evaluation Protocols, Human Review Rubric, and CPU Feasibility.  
 **Constraint:** Strict read-only audit. No generation benchmark executed; no models downloaded; no Git modifications made.
 
 ---
@@ -1039,7 +1039,7 @@ ScholarRAG is **Conditionally Ready** for its first controlled end-to-end genera
 
 ---
 
-### 2. Phase 4B Implementation Verification
+### 2. Grounded Generator Implementation Verification
 
 #### A. Retrieval Integration
 - **Source:** [`generation/grounded_answer_generator.py`](generation/grounded_answer_generator.py#L76-L94)
@@ -1060,7 +1060,7 @@ ScholarRAG is **Conditionally Ready** for its first controlled end-to-end genera
   - Budget ceiling: `max_context_tokens = 3200`.
   - Sequential greedy packing: Chunks are added from rank 1 to $k$. If adding chunk $i$ exceeds 3,200 tokens, the chunk is appended to `omitted_chunks` and its ID to `budget_info.omitted_chunk_ids`. At least 1 chunk is always guaranteed.
 - **Omission Audit:**
-  In Phase 3D, 10 chunks averaged 3,190 tokens. For papers with large tables or dense mathematical derivations, chunks 8, 9, or 10 may occasionally exceed 3,200 tokens. The context builder guarantees:
+  In Retrieval Ablation, 10 chunks averaged 3,190 tokens. For papers with large tables or dense mathematical derivations, chunks 8, 9, or 10 may occasionally exceed 3,200 tokens. The context builder guarantees:
   1. No silent truncation by the LLM driver.
   2. Full logging of `omitted_chunk_ids`.
   3. Clear traceability if a required multi-chunk evidence passage is omitted due to budget constraints.
@@ -1114,7 +1114,7 @@ ScholarRAG is **Conditionally Ready** for its first controlled end-to-end genera
 
 ---
 
-### 3. Phase 4C Evaluation Protocol
+### 3. Pre-Benchmark Audit Evaluation Protocol
 
 #### 3.1 Two-Configuration Experimental Design
 
@@ -1135,8 +1135,8 @@ To isolate the impact of Cross-Encoder reranking on grounded generation, evaluat
 | **System Prompt** | `GROUNDED_SYSTEM_PROMPT` | `GROUNDED_SYSTEM_PROMPT` |
 
 #### 3.2 Key Hypotheses to Investigate
-1. **Hypothesis 1 (Abstention Efficacy):** The generation model with strict prompting will correctly abstain on the 25 unanswerable questions more reliably than retrieval similarity score thresholds (which had false acceptances in Phase 3E).
-2. **Hypothesis 2 (Evidence Continuity):** Configuration B (Cross-Encoder) will improve ranking position for factual single-hop questions, but may displace supporting chunks for multi-chunk synthesis questions due to cross-encoder score compression observed in Phase 3D.
+1. **Hypothesis 1 (Abstention Efficacy):** The generation model with strict prompting will correctly abstain on the 25 unanswerable questions more reliably than retrieval similarity score thresholds (which had false acceptances in Reliability Evaluation).
+2. **Hypothesis 2 (Evidence Continuity):** Configuration B (Cross-Encoder) will improve ranking position for factual single-hop questions, but may displace supporting chunks for multi-chunk synthesis questions due to cross-encoder score compression observed in Retrieval Ablation.
 3. **Hypothesis 3 (Citation Faithfulness):** Model citations will exhibit high Level 1 validity ($>90\%$), with lower Level 2 lexical relevance on abstractive synthesis questions where exact lexical overlap is naturally lower.
 
 ---
@@ -1243,14 +1243,14 @@ Automated metrics cannot establish factual truth or semantic entailment without 
 ### 8. Final Integrity Verification
 
 - [x] **Frozen Evaluation Benchmark Unchanged:** `evaluation/dataset/scholarrag_eval_v1.json` and `.jsonl` verified intact.
-- [x] **Phase 3A–3E Artifacts Preserved:** All baseline, hybrid, reranker, ablation, and reliability results remain unmodified.
-- [x] **Phase 4B Source Files Preserved:** All implementation files remain untouched during audit.
+- [x] **Retrieval & Reliability Artifacts Preserved:** All baseline, hybrid, reranker, ablation, and reliability results remain unmodified.
+- [x] **Grounded Generator Source Files Preserved:** All implementation files remain untouched during audit.
 - [x] **Persistent Qdrant Vector Store Unmodified:** 1,924 chunks intact in `storage/qdrant`.
 - [x] **Zero Live Generation Calls:** The 75-question benchmark was NOT executed.
 - [x] **Zero Models Downloaded:** No external downloads triggered.
 - [x] **Git Cleanliness:** 0 files staged, 0 commits made.
 
-**Conclusion:** ScholarRAG is verified ready for the Phase 4C controlled generation evaluation upon explicit authorization.
+**Conclusion:** ScholarRAG is verified ready for the Pre-Benchmark Audit controlled generation evaluation upon explicit authorization.
 
 
 ---

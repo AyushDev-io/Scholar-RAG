@@ -1,8 +1,8 @@
-"""Unit and regression tests for Phase 3E: Reliability, Abstention & Robustness Evaluation."""
+"""Unit and regression tests for Reliability, Abstention & Robustness Evaluation."""
 import json
 from pathlib import Path
 
-from evaluation.phase_3e_evaluate_reliability import (
+from evaluation.evaluate_reliability import (
     compute_confusion_matrix,
     compute_roc_auc,
     compute_pr_auc,
@@ -66,7 +66,7 @@ def test_roc_and_pr_auc():
 
 
 def test_calibration_dataset_independence():
-    calib_file = PROJECT_ROOT / "evaluation" / "dataset" / "phase_3e_calibration.json"
+    calib_file = PROJECT_ROOT / "evaluation" / "dataset" / "reliability_calibration.json"
     bench_file = PROJECT_ROOT / "evaluation" / "dataset" / "scholarrag_eval_v1.json"
 
     assert calib_file.exists()

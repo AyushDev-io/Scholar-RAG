@@ -17,7 +17,7 @@ Ensure your environment satisfies the following prerequisites:
 - **Python**: 3.11+
 - **Conda Environment**: `scholar-rag`
 - **Ollama**: Running locally with the `qwen2.5:3b` model downloaded.
-- **Storage / Vector Database**: Local Qdrant instance and BM25 index built in `storage/`.
+- **Storage / Vector Database**: Local Qdrant instance built in `storage/qdrant/` (BM25 index is built in memory from Qdrant).
 
 ### Activation Steps
 
@@ -34,7 +34,6 @@ ollama serve
 
 # 3. Confirm indexed storage assets exist
 # storage/qdrant/ (vector store)
-# storage/bm25/bm25_corpus.pkl (sparse index)
 ```
 
 *(Note: If setting up on a fresh machine without pre-built indexes, run `python main.py ingest --pilot` followed by `python main.py index` to build both indices from the 30 papers.)*

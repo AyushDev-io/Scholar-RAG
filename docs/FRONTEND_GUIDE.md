@@ -28,7 +28,7 @@ pip install -r requirements.txt
 2. **Qdrant Vector Database**:
    - Local on-disk Qdrant storage located at `storage/qdrant/` (1,924 chunks).
 3. **BM25 Lexical Index**:
-   - Inverted index located at `storage/bm25/bm25_corpus.pkl`.
+   - Built in memory directly from the local Qdrant collection at startup.
 
 ---
 

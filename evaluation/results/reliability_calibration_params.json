@@ -1,5 +1,5 @@
 {
-  "dataset": "phase_3e_calibration_v1",
+  "dataset": "reliability_calibration_v1",
   "num_calibration_questions": 15,
   "abstention_thresholds": {
     "dense_cosine": 0.7907,

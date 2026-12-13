@@ -1,24 +1,24 @@
-# ScholarRAG — Phase 2: Corpus Audit, Dataset Construction & Benchmark Freeze
+# ScholarRAG — Corpus & Dataset: Corpus Audit, Dataset Construction & Benchmark Freeze
 
-> Consolidated report merging Phases 2A–2D and the Dataset Manual Review Guide.
+> Consolidated report merging Corpus Audit through Benchmark Freeze and the Dataset Manual Review Guide.
 
 ---
 
 ## Contents
 
-1. **Phase 2A: Evaluation Corpus Suitability Audit** *(originally `PHASE_2A_CORPUS_AUDIT.md`)*
-2. **Phase 2B: Evaluation Dataset Construction** *(originally `PHASE_2B_DATASET_REPORT.md`)*
-3. **Phase 2C: Dataset Quality Audit** *(originally `PHASE_2C_QUALITY_AUDIT.md`)*
-4. **Phase 2C: Final Reconciliation** *(originally `PHASE_2C_FINAL_RECONCILIATION_REPORT.md`)*
-5. **Phase 2D: Dataset Freeze & Documentation** *(originally `PHASE_2D_FREEZE_REPORT.md`)*
+1. **Corpus Audit: Evaluation Corpus Suitability Audit** *(originally `CORPUS_AUDIT_ARCHIVE.md`)*
+2. **Dataset Construction: Evaluation Dataset Construction** *(originally `DATASET_CONSTRUCTION_ARCHIVE.md`)*
+3. **Dataset Quality Audit: Dataset Quality Audit** *(originally `DATASET_QUALITY_AUDIT_ARCHIVE.md`)*
+4. **Dataset Quality Audit: Final Reconciliation** *(originally `DATASET_RECONCILIATION_ARCHIVE.md`)*
+5. **Benchmark Freeze: Dataset Freeze & Documentation** *(originally `DATASET_FREEZE_ARCHIVE.md`)*
 6. **Manual Review Guide (Evaluation Dataset v1)** *(originally `MANUAL_REVIEW_GUIDE.md`)*
 
 ---
 
-## Part 1: Phase 2A: Evaluation Corpus Suitability Audit
+## Part 1: Corpus Audit: Evaluation Corpus Suitability Audit
 
 **Auditor:** Senior ML Engineer  
-**Stage:** Phase 2A (Read-Only Evaluation Corpus Suitability Audit)  
+**Stage:** Corpus Audit (Read-Only Evaluation Corpus Suitability Audit)  
 **Corpus Target:** 30 Ingested arXiv Machine Learning Research Papers (`cs.LG`, `cs.CL`)  
 **Base Commit:** `d88f641`  
 **Date:** 2026-11-11  
@@ -227,20 +227,20 @@ Based on the verified 1,307 usable chunks and 10 technical categories, the 30-pa
 
 ### 10. Final Recommendation
 
-## Verdict: **SUITABLE FOR PHASE 2B**
+## Verdict: **SUITABLE FOR DATASET CONSTRUCTION**
 
 The 30-paper corpus contains adequate technical depth, distinct domain clusters, traceable section boundaries, and verified empirical metrics to construct a reliable, rigorous RAG evaluation dataset of **75 high-quality questions** (30 factual, 20 multi-chunk, 25 unanswerable).
 
 ---
-*Report generated and committed to project archive under `evaluation/PHASE_2A_CORPUS_AUDIT.md`.*
+*Report generated and committed to project archive under `evaluation/CORPUS_AUDIT_ARCHIVE.md`.*
 
 
 ---
 
-## Part 2: Phase 2B: Evaluation Dataset Construction
+## Part 2: Dataset Construction: Evaluation Dataset Construction
 
 ### Executive Summary
-This report documents the completion of **Phase 2B: Evaluation Dataset Construction** for the ScholarRAG system. Using the findings and passage inventory established in the Phase 2A corpus audit, an evaluation benchmark comprising **75 high-quality questions** was constructed, formatted, and validated against strict integrity criteria.
+This report documents the completion of **Dataset Construction: Evaluation Dataset Construction** for the ScholarRAG system. Using the findings and passage inventory established in the Corpus Audit corpus audit, an evaluation benchmark comprising **75 high-quality questions** was constructed, formatted, and validated against strict integrity criteria.
 
 All questions are traceable to exact chunks in the 30-paper pilot corpus, accompanied by reasoning pathways, difficulty ratings, and explicit documentation for unanswerable queries. Human verification status across all 75 questions is appropriately initialized to `"pending"` with review workflows documented.
 
@@ -269,7 +269,7 @@ The evaluation dataset targets three key operational profiles of a production RA
 ### 2. Topic and Difficulty Breakdown
 
 #### Topic Distribution
-The 75 questions span all 10 primary research clusters identified during the Phase 2A audit:
+The 75 questions span all 10 primary research clusters identified during the Corpus Audit audit:
 
 | Research Topic Cluster | Single-Hop (`F`) | Multi-Chunk (`M`) | Unanswerable (`U`) | Total Questions |
 |---|---:|---:|---:|---:|
@@ -356,20 +356,20 @@ For every unanswerable query:
 ### 6. Manual Review and Next Steps
 
 1. **Reviewer Hand-off**: Project maintainers or domain experts can review `evaluation/manual_review.csv` following the instructions in `evaluation/MANUAL_REVIEW_GUIDE.md`.
-2. **Preparation for Phase 2C (Automated Evaluation Pipeline)**:
-   - With `scholarrag_eval_v1.jsonl` validated, the dataset is primed for running through the Phase 1.1 naive RAG pipeline to calculate baseline retrieval recall@k, MRR, citation precision, and answer abstention rates.
-3. **No Application Code Altered**: All changes were restricted to `evaluation/`, leaving core Phase 1.1 code untouched.
+2. **Preparation for Dataset Quality Audit (Automated Evaluation Pipeline)**:
+   - With `scholarrag_eval_v1.jsonl` validated, the dataset is primed for running through the Baseline naive RAG pipeline to calculate baseline retrieval recall@k, MRR, citation precision, and answer abstention rates.
+3. **No Application Code Altered**: All changes were restricted to `evaluation/`, leaving core Baseline code untouched.
 
 
 ---
 
-## Part 3: Phase 2C: Dataset Quality Audit
+## Part 3: Dataset Quality Audit: Dataset Quality Audit
 
 ### Executive Summary
-This document presents the complete findings of the **Phase 2C Quality Audit** of the 75-question evaluation benchmark (`scholarrag_eval_v1.jsonl` / `scholarrag_eval_v1.json`) generated in Phase 2B. 
+This document presents the complete findings of the **Dataset Quality Audit Quality Audit** of the 75-question evaluation benchmark (`scholarrag_eval_v1.jsonl` / `scholarrag_eval_v1.json`) generated in Dataset Construction. 
 
 The audit evaluated:
-1. **Topic Taxonomy Alignment**: Reconciling the 10 thematic clusters identified in the Phase 2A corpus audit with the 15 topic tags found in the Phase 2B dataset.
+1. **Topic Taxonomy Alignment**: Reconciling the 10 thematic clusters identified in the Corpus Audit corpus audit with the 15 topic tags found in the Dataset Construction dataset.
 2. **Factual Grounding (F001–F030)**: Direct verification that expected answers and supporting excerpts match the source chunk text.
 3. **Multi-Chunk Synthesis (M001–M020)**: Verification of multi-chunk necessity, evidence contribution, and cross-paper fairness.
 4. **Unanswerable Soundness (U001–U025)**: Full corpus search (across all 1,924 chunks and 30 papers) to verify evidence absence, distinguish partial mentions, and assign audit verdicts.
@@ -381,8 +381,8 @@ The audit evaluated:
 ### 1. Topic Taxonomy Reconciliation
 
 #### 1.1 The Inconsistency
-- In **Phase 2A**, the 30-paper pilot corpus was mapped into **10 primary topic clusters** (e.g. *PEFT & LoRA Adaptation*, *Speculative Decoding & LLM Inference*, *RAG & Evaluation Benchmarks*, etc.).
-- In **Phase 2B**, the generated questions carried **15 distinct topic labels**:
+- In **Corpus Audit**, the 30-paper pilot corpus was mapped into **10 primary topic clusters** (e.g. *PEFT & LoRA Adaptation*, *Speculative Decoding & LLM Inference*, *RAG & Evaluation Benchmarks*, etc.).
+- In **Dataset Construction**, the generated questions carried **15 distinct topic labels**:
   - 10 core paper-derived labels.
   - 4 specialized sub-labels created during authoring of unanswerable domain distractors:
     - `Quantum Machine Learning` (1 question: `U005`)
@@ -390,7 +390,7 @@ The audit evaluated:
     - `Graph Neural Networks & Relational Learning` (1 question: `U008`)
     - `Optimization & Machine Learning Theory` (1 question: `U021`)
   - 1 explicit catch-all distractor label: `Cross-Domain Distractor` (5 questions: `U021`–`U025`).
-- Furthermore, the Phase 2B report summary highlighted 9 broad field examples, causing apparent divergence between audit metrics and report text.
+- Furthermore, the Dataset Construction report summary highlighted 9 broad field examples, causing apparent divergence between audit metrics and report text.
 
 #### 1.2 Reconciled Topic Taxonomy
 Rather than forcing artificial groupings or losing distractor tracking, the taxonomy is reconciled into **10 Grounded Technical Clusters** plus **1 Explicit External Distractor Group**, documented in [`evaluation/corpus_audit/topic_reconciliation.json`](evaluation/corpus_audit/topic_reconciliation.json):
@@ -497,7 +497,7 @@ Programmatic safety checks confirmed:
 3. **Qdrant Vector DB Integrity**:
    - Total collection points: **1,924** (exactly matching the 1,924 ingested document chunks).
    - Zero evaluation questions, answers, or annotations are stored in the vector index or searchable payloads.
-   - Retrieval evaluation in future phases will run strictly against original paper text.
+   - Retrieval evaluation in future iterations will run strictly against original paper text.
 4. **Source Traceability**: All referenced paper IDs exist in `data/metadata/papers_metadata.jsonl` and all chunk IDs exist in `data/processed/*.jsonl`.
 
 ---
@@ -520,7 +520,7 @@ To facilitate human verification, a specialized, reconciled review spreadsheet w
 #### Human Review Guidelines:
 1. The human reviewer opens `manual_review_reconciled.csv` and inspects the evidence and reasoning for each question.
 2. The reviewer records their judgment in `reviewer_decision` and adds notes.
-3. Target: At least **50 questions** must be verified before locking down the evaluation benchmark for Phase 3.
+3. Target: At least **50 questions** must be verified before locking down the evaluation benchmark for Retrieval & Reliability.
 4. **All records currently remain strictly marked `pending`** in compliance with the audit rules.
 
 ---
@@ -536,7 +536,7 @@ While the current dataset is structurally valid, the following enhancements are 
 
 ### 8. Overall Quality Assessment
 
-The ScholarRAG Phase 2 evaluation dataset demonstrates **production-grade quality and strict empirical grounding**:
+The ScholarRAG Corpus & Dataset evaluation dataset demonstrates **production-grade quality and strict empirical grounding**:
 - Zero fabricated answers.
 - 100% of answerable claims are backed by verifiable text in the corpus.
 - High balance across factual retrieval, multi-passage reasoning, and abstention testing.
@@ -545,10 +545,10 @@ The ScholarRAG Phase 2 evaluation dataset demonstrates **production-grade qualit
 
 ---
 
-## Part 4: Phase 2C: Final Reconciliation
+## Part 4: Dataset Quality Audit: Final Reconciliation
 
 **Date:** 2026-11-13  
-**Status:** Complete & Validated (Ready for Human Approval before Phase 2D Freeze)  
+**Status:** Complete & Validated (Ready for Human Approval before Benchmark Freeze Freeze)  
 **Corpus:** 30 Papers | 1,924 Processed Chunks | 0 Corrupted Documents  
 **Dataset Scope:** 75 Evaluation Questions (30 Factual Single-Hop, 20 Multi-Chunk Synthesis, 25 Unanswerable Negative)
 
@@ -621,14 +621,14 @@ Every target question premise was aligned with the paper's actual architecture. 
 
 ---
 
-### Conclusion & Next Phase Readiness
+### Conclusion & Next Stage Readiness
 
-Phase 2C is completely technically sound, verified against actual papers, and validated. The evaluation dataset is ready for human approval and subsequent Phase 2D freeze.
+Dataset Quality Audit is completely technically sound, verified against actual papers, and validated. The evaluation dataset is ready for human approval and subsequent Benchmark Freeze freeze.
 
 
 ---
 
-## Part 5: Phase 2D: Dataset Freeze & Documentation
+## Part 5: Benchmark Freeze: Dataset Freeze & Documentation
 
 **Release Tag:** `scholarrag_eval_v1_frozen`  
 **Date:** 2026-11-13  
@@ -681,7 +681,7 @@ The evaluation suite consists of 75 distinct questions stratified across 30 rese
 #### B. Multi-Chunk Synthesis Questions (`M001`–`M020`)
 - **Role:** Evaluates multi-hop retrieval, cross-passage context aggregation, and joint reasoning.
 - **Criteria:** Strict counterfactual necessity. Neither cited chunk alone provides sufficient information to answer the question; removing either chunk creates an incomplete answer.
-- **Highlights from Phase 2C Revalidation:**
+- **Highlights from Dataset Quality Audit Revalidation:**
   - `M005` (*UTF-8 & Orthographic Granularity*): Synthesizes 3-byte UTF-8 arithmetic with cross-linguistic correlation differences driven by morpheme/syllable granularity vs single phonemes.
   - `M006` (*ReTrace & Agent Benchmarking*): Combines SOP-to-code agent distillation with LLM trace judging precision-recall metrics ($F_1 = 0.90$).
   - `M008` (*Monsoon Precipitation*): Joins equation-scale predictive skill with surface formulation diurnal peak corrections over land.
@@ -697,19 +697,19 @@ The evaluation suite consists of 75 distinct questions stratified across 30 rese
 
 ### 4. Human-Review & Reconciliation Process
 
-The evaluation dataset was refined through four systematic phases:
+The evaluation dataset was refined through four systematic stages:
 
 ```
-[Phase 2A: Corpus Audit] 
+[Corpus Audit: Corpus Audit] 
    └── 30 arXiv papers, 1,924 chunks verified; 0 PDF parsing corruption.
-[Phase 2B: Initial Dataset Generation] 
+[Dataset Construction: Initial Dataset Generation] 
    └── 75 questions generated across F, M, and U categories.
-[Phase 2C: Technical Review & Reconciliation] 
+[Dataset Quality Audit: Technical Review & Reconciliation] 
    ├── Identified evidence mismatches in M005–M018; corrected numerical claims and chunk pairs.
    ├── Audited unanswerable questions to eliminate false premises (e.g. non-existent mechanisms).
    ├── Corrected U019 (MaLoRA s* scaling grid search) and U025 (TorchCurves KAN initialization).
    └── Reconciled human review ledger to 75 unique, traceable records.
-[Phase 2D: Dataset Freeze]
+[Benchmark Freeze: Dataset Freeze]
    └── Synchronized JSON, JSONL, and CSV; passed all automated & manual integrity validations.
 ```
 
@@ -763,7 +763,7 @@ An independent script verified exact cross-file agreement across `scholarrag_eva
 
 1. **Context Window Boundary Sensitivity:** While evidence excerpts exist verifiably in parsed chunks, token boundary shifts during alternative chunking configurations (e.g., varying overlap or chunk size) could separate multi-chunk evidence pairs.
 2. **Subjective Boundary for Replication Details:** In unanswerable questions, determining what constitutes a "realistic omitted detail" relies on domain judgment regarding standard deep learning reporting practices.
-3. **Corpus Boundary Specificity:** Negative questions are verified absent within the current 30-paper corpus. If the corpus is expanded in future phases, previously unanswerable questions must be re-audited against newly introduced literature.
+3. **Corpus Boundary Specificity:** Negative questions are verified absent within the current 30-paper corpus. If the corpus is expanded in future iterations, previously unanswerable questions must be re-audited against newly introduced literature.
 
 ---
 
@@ -776,7 +776,7 @@ An independent script verified exact cross-file agreement across `scholarrag_eva
 | `evaluation/manual_review_reconciled.csv` | Reconciled human-review ledger | CSV | 75 | 75 Verified Records |
 | `evaluation/manual_review.csv` | Historical un-reconciled review log | CSV | 75 | Preserved Original Audit Baseline |
 | `evaluation/validate_dataset.py` | Official dataset validation script | Python | — | Active Verification Suite |
-| `evaluation/PHASE_2D_FREEZE_REPORT.md` | Phase 2D Freeze Documentation (This Document) | Markdown | — | Official Dataset Release Record |
+| `evaluation/DATASET_FREEZE_ARCHIVE.md` | Benchmark Freeze Freeze Documentation (This Document) | Markdown | — | Official Dataset Release Record |
 
 
 ---

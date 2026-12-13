@@ -1,4 +1,4 @@
-"""Unit tests for GroundedAnswerGenerator and CitationValidator (Phase 4B)."""
+"""Unit tests for GroundedAnswerGenerator and CitationValidator."""
 from unittest.mock import MagicMock, patch
 
 from retrieval.dense_retriever import RetrievedChunk
@@ -212,7 +212,7 @@ class TestGroundedAnswerGenerator:
         abstained, reason = generator.parse_abstention("Based on the retrieved papers, there is insufficient evidence to answer.")
         assert abstained is True
 
-        # Phase 8B: Leading INSUFFICIENT_EVIDENCE followed by substantive cited text should NOT be parsed as abstention
+        # Leading INSUFFICIENT_EVIDENCE followed by substantive cited text should NOT be parsed as abstention
         substantive_with_refusal_prefix = (
             "INSUFFICIENT_EVIDENCE\n\nBased on the provided context, modern continual learning agents use "
             "mechanisms such as agent harnesses and test-time parametric learning. [Doc 4 | ID: c1_fdbfa7e00c084330]"

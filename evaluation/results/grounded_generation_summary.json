@@ -1,5 +1,5 @@
 {
-  "benchmark_name": "ScholarRAG Phase 4D.2 Full 75-Question Generation Benchmark",
+  "benchmark_name": "ScholarRAG Full 75-Question Grounded Generation Benchmark",
   "benchmark_timestamp": "2026-11-15T09:55:16Z",
   "total_benchmark_time_seconds": 8702.04,
   "total_benchmark_time_hours": 2.42,

@@ -117,6 +117,49 @@ class PDFDownloader:
 
         return True, None
 
+    def _attempt_download(
+        self,
+        pdf_url: str,
+        temp_path: Path,
+        target_path: Path,
+        arxiv_id: str,
+    ) -> tuple[bool, Optional[str]]:
+        """Executes a single HTTP download + validation attempt."""
+        try:
+            with OperationTimer(logger, "download_pdf_request", arxiv_id=arxiv_id):
+                response = self.session.get(pdf_url, stream=True, timeout=self.timeout)
+
+            if response.status_code != 200:
+                error_msg = f"HTTP {response.status_code} received from {pdf_url}"
+                logger.warning(f"Download HTTP error for {arxiv_id}: {error_msg}")
+                return False, error_msg
+
+            with open(temp_path, "wb") as f:
+                for chunk in response.iter_content(chunk_size=8192):
+                    if chunk:
+                        f.write(chunk)
+
+            is_valid, reason = self.validate_pdf(temp_path)
+            if not is_valid:
+                if temp_path.exists():
+                    temp_path.unlink()
+                logger.warning(f"Validation failed for {arxiv_id}: {reason}")
+                return False, f"Downloaded file failed validation: {reason}"
+
+            if target_path.exists():
+                target_path.unlink()
+            temp_path.rename(target_path)
+            return True, None
+
+        except Exception as e:
+            logger.warning(f"Download exception for {arxiv_id}: {e}")
+            if temp_path.exists():
+                try:
+                    temp_path.unlink()
+                except Exception:
+                    pass
+            return False, f"Exception during download: {e}"
+
     def download_pdf(self, metadata: PaperMetadata, overwrite: bool = False) -> tuple[bool, Optional[Path], Optional[str]]:
         """
         Downloads a paper's PDF if not already present and valid.
@@ -125,7 +168,6 @@ class PDFDownloader:
         arxiv_id = metadata.arxiv_id
         target_path = self.output_dir / f"{arxiv_id}.pdf"
 
-        # Check if already present and valid
         if not overwrite and target_path.exists():
             is_valid, reason = self.validate_pdf(target_path)
             if is_valid:
@@ -135,71 +177,33 @@ class PDFDownloader:
                 )
                 self.checkpoint.record_success(arxiv_id, str(target_path), target_path.stat().st_size)
                 return True, target_path, None
-            else:
-                logger.warning(
-                    f"Existing PDF {target_path} is invalid ({reason}). Re-downloading...",
-                    extra={"operation": "pdf_download", "arxiv_id": arxiv_id, "status": "corrupt_re_download"}
-                )
+            logger.warning(
+                f"Existing PDF {target_path} is invalid ({reason}). Re-downloading...",
+                extra={"operation": "pdf_download", "arxiv_id": arxiv_id, "status": "corrupt_re_download"}
+            )
 
-        pdf_url = metadata.pdf_url
-        # Ensure url ends with .pdf or is proper arxiv pdf url
-        if not pdf_url.endswith(".pdf"):
-            pdf_url = f"{pdf_url}.pdf"
-
+        pdf_url = metadata.pdf_url if metadata.pdf_url.endswith(".pdf") else f"{metadata.pdf_url}.pdf"
         temp_path = self.output_dir / f"{arxiv_id}.tmp.pdf"
-        retries = 0
+        error_msg = "Unknown download error"
 
-        while retries < self.max_retries:
-            try:
-                with OperationTimer(logger, "download_pdf_request", arxiv_id=arxiv_id):
-                    response = self.session.get(pdf_url, stream=True, timeout=self.timeout)
+        for attempt in range(1, self.max_retries + 1):
+            ok, err = self._attempt_download(pdf_url, temp_path, target_path, arxiv_id)
+            if ok:
+                file_size = target_path.stat().st_size
+                self.checkpoint.record_success(arxiv_id, str(target_path), file_size)
+                logger.info(
+                    f"Downloaded and validated {arxiv_id} ({file_size} bytes)",
+                    extra={"operation": "pdf_download", "arxiv_id": arxiv_id, "status": "success"}
+                )
+                time.sleep(self.request_delay)
+                return True, target_path, None
 
-                if response.status_code == 200:
-                    with open(temp_path, "wb") as f:
-                        for chunk in response.iter_content(chunk_size=8192):
-                            if chunk:
-                                f.write(chunk)
-
-                    # Validate downloaded file
-                    is_valid, reason = self.validate_pdf(temp_path)
-                    if is_valid:
-                        if target_path.exists():
-                            target_path.unlink()
-                        temp_path.rename(target_path)
-                        file_size = target_path.stat().st_size
-
-                        self.checkpoint.record_success(arxiv_id, str(target_path), file_size)
-                        logger.info(
-                            f"Downloaded and validated {arxiv_id} ({file_size} bytes)",
-                            extra={"operation": "pdf_download", "arxiv_id": arxiv_id, "status": "success"}
-                        )
-                        time.sleep(self.request_delay)
-                        return True, target_path, None
-                    else:
-                        if temp_path.exists():
-                            temp_path.unlink()
-                        error_msg = f"Downloaded file failed validation: {reason}"
-                        logger.warning(f"Validation failed for {arxiv_id}: {reason}")
-                else:
-                    error_msg = f"HTTP {response.status_code} received from {pdf_url}"
-                    logger.warning(f"Download HTTP error for {arxiv_id}: {error_msg}")
-
-            except Exception as e:
-                error_msg = f"Exception during download: {e}"
-                logger.warning(f"Download exception for {arxiv_id}: {e}")
-                if temp_path.exists():
-                    try:
-                        temp_path.unlink()
-                    except Exception:
-                        pass
-
-            retries += 1
-            if retries < self.max_retries:
-                wait_time = self.request_delay * (self.backoff_factor ** retries)
-                logger.info(f"Retrying download for {arxiv_id} in {wait_time:.1f}s (Attempt {retries}/{self.max_retries})")
+            error_msg = err or error_msg
+            if attempt < self.max_retries:
+                wait_time = self.request_delay * (self.backoff_factor ** attempt)
+                logger.info(f"Retrying download for {arxiv_id} in {wait_time:.1f}s (Attempt {attempt}/{self.max_retries})")
                 time.sleep(wait_time)
 
-        # Record failure
         self.checkpoint.record_failure(arxiv_id, error_msg)
         logger.error(
             f"Failed to download PDF for {arxiv_id} after {self.max_retries} attempts: {error_msg}",

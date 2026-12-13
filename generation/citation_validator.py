@@ -1,4 +1,4 @@
-"""Citation validation module for grounded RAG generation (Phase 4B).
+"""Citation validation module for grounded RAG generation.
 
 Validates citations at three explicit levels:
 - Level 1: Deterministic existence validation (syntax, valid document index, canonical chunk ID matching).
@@ -208,7 +208,9 @@ class CitationValidator:
     def validate_level1(
         self,
         citation: CitationRecord,
-        context_chunks: List[RetrievedChunk]
+        context_chunks: List[RetrievedChunk],
+        _doc_map: Optional[Dict[int, RetrievedChunk]] = None,
+        _chunk_id_to_doc: Optional[Dict[str, int]] = None,
     ) -> None:
         """
         Level 1: Deterministic existence validation.
@@ -218,8 +220,7 @@ class CitationValidator:
         3. If only chunk_id was provided, verifies chunk_id is present in context_chunks.
         """
         num_chunks = len(context_chunks)
-        doc_map = {i: c for i, c in enumerate(context_chunks, 1)}
-        chunk_ids = {c.chunk_id: c for c in context_chunks if c.chunk_id}
+        doc_map = _doc_map if _doc_map is not None else {i: c for i, c in enumerate(context_chunks, 1)}
 
         # Case A: Document index provided
         if citation.doc_index is not None:
@@ -233,15 +234,13 @@ class CitationValidator:
             expected_chunk = doc_map[citation.doc_index]
             citation.paper_title = expected_chunk.title
 
-            # If chunk_id is also specified, verify consistency
-            if citation.chunk_id is not None:
-                if citation.chunk_id != expected_chunk.chunk_id:
-                    citation.level1_valid = False
-                    citation.level1_failure_reason = (
-                        f"Chunk ID mismatch: [Doc {citation.doc_index}] is '{expected_chunk.chunk_id}', "
-                        f"but citation specified '{citation.chunk_id}'."
-                    )
-                    return
+            if citation.chunk_id is not None and citation.chunk_id != expected_chunk.chunk_id:
+                citation.level1_valid = False
+                citation.level1_failure_reason = (
+                    f"Chunk ID mismatch: [Doc {citation.doc_index}] is '{expected_chunk.chunk_id}', "
+                    f"but citation specified '{citation.chunk_id}'."
+                )
+                return
 
             citation.level1_valid = True
             citation.chunk_id = expected_chunk.chunk_id
@@ -250,15 +249,15 @@ class CitationValidator:
 
         # Case B: Only chunk_id provided
         if citation.chunk_id is not None:
-            if citation.chunk_id in chunk_ids:
-                matched_chunk = chunk_ids[citation.chunk_id]
+            chunk_id_to_doc = (
+                _chunk_id_to_doc if _chunk_id_to_doc is not None
+                else {c.chunk_id: i for i, c in enumerate(context_chunks, 1) if c.chunk_id}
+            )
+            matched_idx = chunk_id_to_doc.get(citation.chunk_id)
+            if matched_idx is not None:
                 citation.level1_valid = True
-                citation.paper_title = matched_chunk.title
-                # Backfill doc_index
-                for idx, c in doc_map.items():
-                    if c.chunk_id == citation.chunk_id:
-                        citation.doc_index = idx
-                        break
+                citation.doc_index = matched_idx
+                citation.paper_title = doc_map[matched_idx].title
                 citation.level1_failure_reason = None
             else:
                 citation.level1_valid = False
@@ -271,25 +270,24 @@ class CitationValidator:
     def validate_level2(
         self,
         citation: CitationRecord,
-        context_chunks: List[RetrievedChunk]
+        context_chunks: List[RetrievedChunk],
+        _chunk_by_id: Optional[Dict[str, RetrievedChunk]] = None,
+        _chunk_tokens_cache: Optional[Dict[str, Set[str]]] = None,
     ) -> None:
         """
         Level 2: Heuristic lexical relevance validation.
         Computes token overlap between claim_text and cited passage text.
         Excludes common English stop words to ensure substantive semantic overlap.
         """
-        # If Level 1 failed or no claim text, cannot compute meaningful lexical relevance
         if not citation.level1_valid or not citation.chunk_id or not citation.claim_text:
             citation.level2_evaluated = False
             citation.level2_lexically_relevant = False
             return
 
-        # Find the target chunk
-        target_chunk: Optional[RetrievedChunk] = None
-        for c in context_chunks:
-            if c.chunk_id == citation.chunk_id:
-                target_chunk = c
-                break
+        if _chunk_by_id is not None:
+            target_chunk = _chunk_by_id.get(citation.chunk_id)
+        else:
+            target_chunk = next((c for c in context_chunks if c.chunk_id == citation.chunk_id), None)
 
         if not target_chunk or not target_chunk.text:
             citation.level2_evaluated = False
@@ -297,14 +295,20 @@ class CitationValidator:
             return
 
         claim_tokens = _tokenize_content_words(citation.claim_text)
-        chunk_tokens = _tokenize_content_words(target_chunk.text)
-
         if not claim_tokens:
             citation.level2_evaluated = True
             citation.level2_token_overlap_ratio = 0.0
             citation.level2_shared_terms_count = 0
             citation.level2_lexically_relevant = False
             return
+
+        if _chunk_tokens_cache is not None:
+            chunk_tokens = _chunk_tokens_cache.get(citation.chunk_id)
+            if chunk_tokens is None:
+                chunk_tokens = _tokenize_content_words(target_chunk.text)
+                _chunk_tokens_cache[citation.chunk_id] = chunk_tokens
+        else:
+            chunk_tokens = _tokenize_content_words(target_chunk.text)
 
         intersection = claim_tokens.intersection(chunk_tokens)
         overlap_ratio = len(intersection) / len(claim_tokens)
@@ -317,7 +321,7 @@ class CitationValidator:
     def validate_level3(self, citation: CitationRecord) -> None:
         """
         Level 3: Claim Entailment Interface.
-        Explicitly marked 'not_evaluated' per Phase 4B specifications.
+        Explicitly marked 'not_evaluated' per citation verification specifications.
         Prevents unsubstantiated NLI/verifier claims without an authorized model.
         """
         citation.level3_status = "not_evaluated"
@@ -342,14 +346,24 @@ class CitationValidator:
         if total == 0:
             return CitationSummary()
 
+        doc_map = {i: c for i, c in enumerate(context_chunks, 1)}
+        chunk_id_to_doc = {c.chunk_id: i for i, c in enumerate(context_chunks, 1) if c.chunk_id}
+        chunk_by_id = {c.chunk_id: c for c in context_chunks if c.chunk_id}
+        chunk_tokens_cache: Dict[str, Set[str]] = {}
+
         valid_count = 0
         l2_relevant_count = 0
 
         for cit in citations:
-            self.validate_level1(cit, context_chunks)
+            self.validate_level1(cit, context_chunks, _doc_map=doc_map, _chunk_id_to_doc=chunk_id_to_doc)
             if cit.level1_valid:
                 valid_count += 1
-                self.validate_level2(cit, context_chunks)
+                self.validate_level2(
+                    cit,
+                    context_chunks,
+                    _chunk_by_id=chunk_by_id,
+                    _chunk_tokens_cache=chunk_tokens_cache,
+                )
                 if cit.level2_lexically_relevant:
                     l2_relevant_count += 1
             else:

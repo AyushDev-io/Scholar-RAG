@@ -1,4 +1,5 @@
 """BM25 sparse retriever implementation and tokenizer for scientific text."""
+import heapq
 import math
 import re
 import time
@@ -96,6 +97,8 @@ class BM25Retriever:
         self.doc_freqs: Dict[str, int] = {}
         self.idf: Dict[str, float] = {}
         self.term_freqs: List[Dict[str, int]] = []
+        self.postings: Dict[str, List[Tuple[int, int]]] = {}
+        self._doc_norms: List[float] = []
         self.num_docs: int = 0
 
         if build_on_init:
@@ -132,9 +135,10 @@ class BM25Retriever:
         self.doc_lens = []
         self.doc_freqs = {}
         self.term_freqs = []
+        self.postings = {}
 
         total_tokens = 0
-        for doc in filtered_chunks:
+        for doc_idx, doc in enumerate(filtered_chunks):
             text = doc.get("text", "")
             tokens = tokenize_scientific_text(text)
             self.doc_lens.append(len(tokens))
@@ -145,15 +149,21 @@ class BM25Retriever:
                 tf[t] = tf.get(t, 0) + 1
             self.term_freqs.append(tf)
 
-            for t in tf.keys():
+            for t, count in tf.items():
                 self.doc_freqs[t] = self.doc_freqs.get(t, 0) + 1
+                self.postings.setdefault(t, []).append((doc_idx, count))
 
         self.avg_doc_len = total_tokens / max(1, self.num_docs)
+        self._doc_norms = [
+            self.k1 * (1.0 - self.b + self.b * (doc_len / self.avg_doc_len))
+            for doc_len in self.doc_lens
+        ]
 
         # Precompute Robertson-Spärck Jones IDF with smoothing
-        self.idf = {}
-        for term, df in self.doc_freqs.items():
-            self.idf[term] = math.log((self.num_docs - df + 0.5) / (df + 0.5) + 1.0)
+        self.idf = {
+            term: math.log((self.num_docs - df + 0.5) / (df + 0.5) + 1.0)
+            for term, df in self.doc_freqs.items()
+        }
 
         duration = time.perf_counter() - start_time
         logger.info(
@@ -204,40 +214,38 @@ class BM25Retriever:
         if not query_tokens:
             return []
 
-        # Calculate scores across matching documents
-        scores = [0.0] * self.num_docs
+        # Score only documents present in postings lists for query tokens
+        scores: Dict[int, float] = {}
+        k1_plus_1 = self.k1 + 1.0
         for q_token in query_tokens:
-            if q_token not in self.doc_freqs:
+            postings_list = self.postings.get(q_token)
+            if not postings_list:
                 continue
             idf_val = self.idf[q_token]
 
-            for doc_idx, tf_dict in enumerate(self.term_freqs):
-                if q_token not in tf_dict:
-                    continue
-                tf = tf_dict[q_token]
-                doc_len = self.doc_lens[doc_idx]
-                numerator = tf * (self.k1 + 1.0)
-                denominator = tf + self.k1 * (1.0 - self.b + self.b * (doc_len / self.avg_doc_len))
-                scores[doc_idx] += idf_val * (numerator / denominator)
+            for doc_idx, tf in postings_list:
+                numerator = tf * k1_plus_1
+                denominator = tf + self._doc_norms[doc_idx]
+                scores[doc_idx] = scores.get(doc_idx, 0.0) + idf_val * (numerator / denominator)
 
-        # Get top_k document indices with non-zero scores (or top_k sorted)
-        doc_score_pairs: List[Tuple[int, float]] = [
-            (idx, score) for idx, score in enumerate(scores) if score > 0.0
-        ]
-        # Sort descending by score, deterministic tie-breaking on chunk_id ascending
-        doc_score_pairs.sort(key=lambda x: (-x[1], str(self.corpus_chunks[x[0]]["chunk_id"])))
+        if not scores:
+            return []
 
-        results: List[RetrievedChunk] = []
-        for doc_idx, score in doc_score_pairs[:top_k]:
-            payload = self.corpus_chunks[doc_idx]
-            chunk = BM25RetrievedChunk.from_payload(
-                payload,
+        # Top-k descending by score, deterministic tie-breaking on chunk_id ascending
+        top_pairs = heapq.nsmallest(
+            top_k,
+            scores.items(),
+            key=lambda item: (-item[1], str(self.corpus_chunks[item[0]]["chunk_id"]))
+        )
+
+        return [
+            BM25RetrievedChunk.from_payload(
+                self.corpus_chunks[doc_idx],
                 score=score,
                 bm25_score=round(float(score), 4),
             )
-            results.append(chunk)
-
-        return results
+            for doc_idx, score in top_pairs
+        ]
 
 
 _bm25_instance: Optional[BM25Retriever] = None

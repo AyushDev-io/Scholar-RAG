@@ -1,10 +1,8 @@
-"""Phase 3E: Main Reliability, Abstention, and Robustness Evaluation Runner.
+"""Main Reliability, Abstention, and Robustness Evaluation Runner.
 Evaluates the 75 frozen benchmark questions using the frozen calibrated thresholds.
 Generates comprehensive distribution metrics, abstention confusion matrices, and adaptive retrieval performance.
 """
 import json
-import math
-import os
 import platform
 import sys
 import time
@@ -19,12 +17,14 @@ if str(PROJECT_ROOT) not in sys.path:
 import numpy as np
 import psutil
 
-from retrieval.bm25_retriever import get_bm25_retriever
-from retrieval.cross_encoder_reranker import CrossEncoderReranker
+from evaluation.retrieval_metrics import (
+    aggregate_retrieval_group,
+    calc_latency_stats,
+    compute_retrieval_metrics,
+    initialize_eval_components,
+    run_hybrid_pool,
+)
 from retrieval.dense_retriever import RetrievedChunk
-from retrieval.embedder import BGEEmbedder
-from retrieval.hybrid_retriever import reciprocal_rank_fusion
-from retrieval.vector_store import QdrantVectorStore
 
 
 def compute_roc_auc(y_true: List[int], y_score: List[float]) -> float:
@@ -130,91 +130,6 @@ def compute_confusion_matrix(y_true: List[int], y_score: List[float], threshold:
     }
 
 
-def compute_retrieval_metrics(gold_chunk_ids: List[str], retrieved_chunk_ids: List[str]) -> Dict[str, Any]:
-    if not gold_chunk_ids:
-        return {
-            "mrr": None,
-            "recall@5": None,
-            "recall@10": None,
-            "complete_set@5": None,
-            "complete_set@10": None,
-            "ndcg@10": None,
-            "effective_recall": None,
-            "effective_complete_set": None
-        }
-
-    gold_set = set(gold_chunk_ids)
-    num_gold = len(gold_set)
-
-    relevance_ranks = [rank for rank, cid in enumerate(retrieved_chunk_ids, 1) if cid in gold_set]
-    mrr = (1.0 / relevance_ranks[0]) if relevance_ranks else 0.0
-
-    # Metrics at 5
-    top5 = retrieved_chunk_ids[:5]
-    hits5 = len(set(top5) & gold_set)
-    rec5 = hits5 / num_gold
-    comp5 = 1.0 if gold_set.issubset(set(top5)) else 0.0
-
-    # Metrics at 10
-    top10 = retrieved_chunk_ids[:10]
-    hits10 = len(set(top10) & gold_set)
-    rec10 = hits10 / num_gold
-    comp10 = 1.0 if gold_set.issubset(set(top10)) else 0.0
-
-    # Effective metrics for the actual returned count (adaptive)
-    eff_hits = len(set(retrieved_chunk_ids) & gold_set)
-    eff_rec = eff_hits / num_gold
-    eff_comp = 1.0 if gold_set.issubset(set(retrieved_chunk_ids)) else 0.0
-
-    # NDCG@10
-    dcg = sum(1.0 / math.log2(r + 1) for r in relevance_ranks if r <= 10)
-    idcg = sum(1.0 / math.log2(i + 1) for i in range(1, min(num_gold, 10) + 1))
-    ndcg10 = (dcg / idcg) if idcg > 0.0 else 0.0
-
-    return {
-        "mrr": round(mrr, 4),
-        "recall@5": round(rec5, 4),
-        "recall@10": round(rec10, 4),
-        "complete_set@5": round(comp5, 4),
-        "complete_set@10": round(comp10, 4),
-        "ndcg@10": round(ndcg10, 6),
-        "effective_recall": round(eff_rec, 4),
-        "effective_complete_set": round(eff_comp, 4)
-    }
-
-
-def aggregate_retrieval_group(group_results: List[Dict[str, Any]]) -> Dict[str, Any]:
-    valid = [q for q in group_results if q["metrics"]["mrr"] is not None]
-    if not valid:
-        return {}
-    n = len(valid)
-    return {
-        "mean_mrr": round(sum(q["metrics"]["mrr"] for q in valid) / n, 4),
-        "mean_recall@5": round(sum(q["metrics"]["recall@5"] for q in valid) / n, 4),
-        "mean_recall@10": round(sum(q["metrics"]["recall@10"] for q in valid) / n, 4),
-        "complete_evidence_set@5": round(sum(q["metrics"]["complete_set@5"] for q in valid) / n, 4),
-        "complete_evidence_set@10": round(sum(q["metrics"]["complete_set@10"] for q in valid) / n, 4),
-        "effective_recall": round(sum(q["metrics"]["effective_recall"] for q in valid) / n, 4),
-        "effective_complete_evidence_set": round(sum(q["metrics"]["effective_complete_set"] for q in valid) / n, 4),
-        "mean_ndcg@10": round(sum(q["metrics"]["ndcg@10"] for q in valid) / n, 4)
-    }
-
-
-def calc_latency_stats(latencies_ms: List[float]) -> Dict[str, float]:
-    if not latencies_ms:
-        return {"mean_ms": 0.0, "median_ms": 0.0, "p95_ms": 0.0, "min_ms": 0.0, "max_ms": 0.0}
-    sorted_v = sorted(latencies_ms)
-    n = len(sorted_v)
-    p95_idx = min(int(math.ceil(0.95 * n)) - 1, n - 1)
-    return {
-        "mean_ms": round(float(np.mean(sorted_v)), 2),
-        "median_ms": round(float(np.median(sorted_v)), 2),
-        "p95_ms": round(sorted_v[p95_idx], 2),
-        "min_ms": round(sorted_v[0], 2),
-        "max_ms": round(sorted_v[-1], 2)
-    }
-
-
 def _record_policy_eval(
     policy_entry: Dict[str, Any],
     gold_chunks: List[str],
@@ -295,7 +210,7 @@ def _summarize_policies(
 
 def run_evaluation():
     bench_path = PROJECT_ROOT / "evaluation" / "dataset" / "scholarrag_eval_v1.json"
-    calib_params_path = PROJECT_ROOT / "evaluation" / "results" / "phase_3e_calibration_frozen_params.json"
+    calib_params_path = PROJECT_ROOT / "evaluation" / "results" / "reliability_calibration_params.json"
 
     with open(bench_path, "r", encoding="utf-8") as f:
         bench_data = json.load(f)
@@ -309,35 +224,14 @@ def run_evaluation():
     policy_b_params = calib_params["adaptive_policy_b_ce"]
 
     print("=" * 70)
-    print("SCHOLARRAG PHASE 3E: RETRIEVAL RELIABILITY & ROBUSTNESS EVALUATION")
+    print("SCHOLARRAG: RETRIEVAL RELIABILITY & ROBUSTNESS EVALUATION")
     print(f"Total frozen benchmark questions: {len(questions)}")
     print(f"Frozen Calibration Thresholds: {frozen_thresholds}")
     print("=" * 70)
 
-    # 1. Initialize components
+    # 1. Initialize and warm up components
     process = psutil.Process()
-
-    t0 = time.perf_counter()
-    embedder = BGEEmbedder(query_instruction="")
-    t_emb_load = time.perf_counter() - t0
-
-    t0 = time.perf_counter()
-    vector_store = QdrantVectorStore(vector_size=embedder.dimension)
-    t_vs_load = time.perf_counter() - t0
-
-    t0 = time.perf_counter()
-    bm25 = get_bm25_retriever(vector_store=vector_store)
-    t_bm25_load = time.perf_counter() - t0
-
-    t0 = time.perf_counter()
-    reranker = CrossEncoderReranker(model_name="cross-encoder/ms-marco-MiniLM-L-6-v2", device="cpu")
-    t_ce_load = time.perf_counter() - t0
-
-    # Warmup
-    _ = embedder.embed_query("warmup query")
-    _ = vector_store.search(embedder.embed_query("warmup"), top_k=5)
-    _ = bm25.retrieve("warmup", top_k=5)
-    _ = reranker.model.predict([("query", "passage text")])
+    embedder, vector_store, bm25, reranker, load_times = initialize_eval_components()
 
     # Per-question signal and policy tracking
     per_question_results = []
@@ -380,27 +274,17 @@ def run_evaluation():
         is_ans = 1 if q_type in ["single_hop", "multi_chunk"] else 0
         y_true.append(is_ans)
 
-        # Step 1: Dense Retrieval
-        t_start = time.perf_counter()
-        q_vec = embedder.embed_query(q_text)
-        t_embed = (time.perf_counter() - t_start) * 1000
+        # Steps 1-3: Dense + BM25 Retrieval and Hybrid RRF Fusion
+        fused, dense_chunks, sparse_chunks, timings = run_hybrid_pool(
+            q_text, q_text, embedder, vector_store, bm25, pool_size=20, top_k=20
+        )
+        t_embed = timings["embed"] * 1000
+        t_dense_search = timings["dense_search"] * 1000
+        t_bm25 = timings["bm25"] * 1000
+        t_fusion = timings["fusion"] * 1000
 
-        t_start = time.perf_counter()
-        dense_raw = vector_store.search(q_vec, top_k=20, score_threshold=None, exclude_sections=["References"])
-        t_dense_search = (time.perf_counter() - t_start) * 1000
-        dense_chunks = [RetrievedChunk.from_search_result(r) for r in dense_raw]
         s_dense = dense_chunks[0].similarity_score if dense_chunks else 0.0
-
-        # Step 2: BM25 Retrieval
-        t_start = time.perf_counter()
-        sparse_chunks = bm25.retrieve(q_text, top_k=20)
-        t_bm25 = (time.perf_counter() - t_start) * 1000
         s_bm25 = getattr(sparse_chunks[0], "bm25_score", 0.0) if sparse_chunks else 0.0
-
-        # Step 3: Hybrid RRF Fusion
-        t_start = time.perf_counter()
-        fused = reciprocal_rank_fusion(dense_chunks, sparse_chunks, rrf_k=60, top_k=20)
-        t_fusion = (time.perf_counter() - t_start) * 1000
         s_rrf = getattr(fused[0], "rrf_score", 0.0) if fused else 0.0
 
         top1_dense_rank = getattr(fused[0], "dense_rank", 20) or 20
@@ -510,10 +394,10 @@ def run_evaluation():
         "cpu_count": psutil.cpu_count(logical=True),
         "peak_process_memory_mb": round(mem_end, 2),
         "model_loading_overhead_s": {
-            "bge_embedder": round(t_emb_load, 4),
-            "vector_store": round(t_vs_load, 4),
-            "bm25_index": round(t_bm25_load, 4),
-            "cross_encoder": round(t_ce_load, 4)
+            "bge_embedder": load_times["embedder"],
+            "vector_store": load_times["vector_store"],
+            "bm25_index": load_times["bm25"],
+            "cross_encoder": load_times["cross_encoder"],
         },
         "component_latency_profile_ms": {
             k: calc_latency_stats(v) for k, v in component_latencies.items()
@@ -534,16 +418,16 @@ def run_evaluation():
     out_dir = PROJECT_ROOT / "evaluation" / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    summary_file = out_dir / "phase_3e_reliability_results.json"
+    summary_file = out_dir / "reliability_evaluation_results.json"
     with open(summary_file, "w", encoding="utf-8") as f:
         json.dump(final_results, f, indent=2)
 
-    per_q_file = out_dir / "phase_3e_per_question_results.json"
+    per_q_file = out_dir / "reliability_per_question_results.json"
     with open(per_q_file, "w", encoding="utf-8") as f:
         json.dump(per_question_results, f, indent=2)
 
     print("\n" + "=" * 70)
-    print("PHASE 3E EVALUATION COMPLETED SUCCESSFULLY")
+    print("RELIABILITY EVALUATION COMPLETED SUCCESSFULLY")
     print(f"Results written to: {summary_file}")
     print(f"Per-question records written to: {per_q_file}")
     print("=" * 70)

@@ -1,4 +1,4 @@
-"""Cross-Encoder Reranker for ScholarRAG (Phase 3C).
+"""Cross-Encoder Reranker for ScholarRAG.
 Reranks candidates retrieved by Hybrid RRF using joint query-passage cross-attention.
 """
 import time

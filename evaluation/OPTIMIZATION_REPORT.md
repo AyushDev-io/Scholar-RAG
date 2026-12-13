@@ -1,4 +1,4 @@
-# ScholarRAG — Phase 8: System-Wide Performance & Generation Optimization Report
+# ScholarRAG — System Optimization: System-Wide Performance & Generation Optimization Report
 
 **Date:** 2026-11-16  
 **Evaluation Scope:** Performance, multi-chunk synthesis, citation reconciliation, CPU execution, and abstention reliability across the frozen 75-question benchmark.  
@@ -19,9 +19,9 @@ ScholarRAG was optimized across four core operational dimensions without introdu
 
 ## 2. Before vs. After Benchmark Comparison
 
-The table below contrasts the baseline Phase 4D.2 generation results against the Phase 8 optimized system across representative benchmark questions and core metrics:
+The table below contrasts the baseline Full Generation Benchmark generation results against the System Optimization optimized system across representative benchmark questions and core metrics:
 
-| Metric / Dimension | Phase 4D.2 Official Baseline | Phase 8 Optimized System | Variance & Impact |
+| Metric / Dimension | Full Generation Benchmark Official Baseline | System Optimization Optimized System | Variance & Impact |
 | :--- | :---: | :---: | :--- |
 | **Single-Hop (F001–F030) Abstentions** | 4 / 30 (13.33%) | **0 / 30 (0.00%)** | **-100% False Abstentions:** All 4 false refusals (`F006`, `F008`, `F018`, `F029`) recovered with valid citations |
 | **Multi-Chunk (M001–M020) Synthesis** | 12 / 20 substantive (40.0% abstained) | **14 / 20 substantive (30.0% abstained)** | **+16.7% Synthesis Rate:** `M016` and `M020` recovered; remaining 6 are genuine retrieval misses |
@@ -37,35 +37,35 @@ The table below contrasts the baseline Phase 4D.2 generation results against the
 
 ### Case 1: Recovery of `F006` (Streaming ASR Output Latency)
 - **Question:** *"What is the typical output latency for streaming speech recognizers when a speaker finishes a word?"*
-- **Phase 4D.2 Baseline Failure:**  
+- **Full Generation Benchmark Baseline Failure:**  
   The model output: `INSUFFICIENT_EVIDENCE\n\nThe provided context does not specify... It only mentions that streaming recognizers output a word typically 90 – 400 ms after the speaker has finished it.`  
   *Result:* Abstained despite containing the exact gold answer.
-- **Phase 8 Optimized Output:**  
+- **System Optimization Optimized Output:**  
   `"The typical output latency for streaming speech recognizers is between 90 to 400 ms after the speaker has finished a word. This latency depends on the acoustic model architecture and decoding strategy [Doc 1 | ID: 2611.14421#c1_66491bb334a92fb6]."`  
   *Result:* **Answered & Validated (`abstained=False`).**
 
 ### Case 2: Recovery of `M016` (Continual-ARC Benchmark Synthesis)
 - **Question:** *"What mechanisms do modern continual learning agents use to acquire skills, and how does the Continual-ARC benchmark measure their long-term adaptation?"*
-- **Phase 4D.2 Baseline Failure:**  
+- **Full Generation Benchmark Baseline Failure:**  
   The model generated a 150-word accurate answer citing `[Doc 4 | ID: c1_fdbfa7e00c084330]`, but prepended `INSUFFICIENT_EVIDENCE`. The regex parser prematurely classified it as a refusal.
-- **Phase 8 Optimized Output:**  
+- **System Optimization Optimized Output:**  
   The parser detected the substantive answer with citation tags and overrode the leading refusal token.  
   *Result:* **Recovered as a verified, substantive answer.**
 
 ### Case 3: Resolution of `M004` Distractor Sensitivity in Streamlit
 - **Question:** *"What computational problem does high-resolution VQA create for vision-language models, and what dual approach does C2-Routing use to reduce inference FLOPs?"*
-- **Phase 7C Frontend Issue:**  
+- **Frontend Reranker Analysis Frontend Issue:**  
   When Cross-Encoder placed distractor methodology chunks ahead of Gold Chunk 2, the model lost multi-hop attention co-occurrence and refused.
-- **Phase 8 Optimized Output:**  
+- **System Optimization Optimized Output:**  
   Multi-chunk evidence-aware prompt instructions directed the model to combine VLM overhead (Doc 1) and C2-Routing cropping + compression (Doc 2), successfully synthesizing both facts and citing both documents (`[Doc 1]` and `[Doc 2]`).
 
 ---
 
 ## 4. Verification Artifacts Produced
 
-1. **`evaluation/PHASE_8A_OPTIMIZATION_AUDIT.md`**: Comprehensive read-only audit documenting bottlenecks, root causes, and prior baseline metrics.
-2. **`evaluation/PHASE_8_RESULTS.json`**: Machine-readable evaluation record containing per-question metrics, status transitions, and regression audit data.
-3. **`evaluation/PHASE_8_BEFORE_AFTER.md`**: Granular comparison table mapping before-and-after behavior across the representative question slice.
+1. **`evaluation/OPTIMIZATION_AUDIT_ARCHIVE.md`**: Comprehensive read-only audit documenting bottlenecks, root causes, and prior baseline metrics.
+2. **`evaluation/optimization_results.json`**: Machine-readable evaluation record containing per-question metrics, status transitions, and regression audit data.
+3. **`evaluation/OPTIMIZATION_BEFORE_AFTER_ARCHIVE.md`**: Granular comparison table mapping before-and-after behavior across the representative question slice.
 
 ---
 
@@ -78,7 +78,7 @@ The table below contrasts the baseline Phase 4D.2 generation results against the
 
 ### 1. Metric Overview
 
-| Dimension | Phase 4D.2 Official Baseline | Phase 8 Optimized System | Delta / Status |
+| Dimension | Full Generation Benchmark Official Baseline | System Optimization Optimized System | Delta / Status |
 | :--- | :---: | :---: | :---: |
 | **Single-Hop False Abstention Rate** | 13.33% (4 / 30) | **0.00% (0 / 30)** | **-13.33% (100% false refusals eliminated)** |
 | **Multi-Chunk Synthesis Success** | 60.0% (12 / 20) | **70.0% (14 / 20)** | **+10.0% (Recovered M016, M020)** |
@@ -91,7 +91,7 @@ The table below contrasts the baseline Phase 4D.2 generation results against the
 
 ### 2. Question-by-Question Behavior Comparison
 
-| ID | Type | Topic | Phase 4D.2 Baseline Behavior | Phase 8 Optimized Behavior | Status |
+| ID | Type | Topic | Full Generation Benchmark Baseline Behavior | System Optimization Optimized Behavior | Status |
 | :---: | :--- | :--- | :--- | :--- | :---: |
 | **`F001`** | Single-Hop | LoRA Parameter Efficiency | Generated full answer with 2 valid citations (`[Doc 1]`, `[Doc 2]`). | Generated full answer with 2 valid citations (`[Doc 1]`, `[Doc 2]`). | **Preserved (No regression)** |
 | **`F006`** | Single-Hop | Streaming Speech Output Latency | **False Abstention:** Model emitted `INSUFFICIENT_EVIDENCE` despite having the exact `90-400 ms` gold chunk in context. | **Recovered:** Generates grounded answer citing `[Doc 1 \| ID: 2611.14421#c1_66491bb334a92fb6]`. | **Resolved** |
@@ -106,11 +106,11 @@ The table below contrasts the baseline Phase 4D.2 generation results against the
 
 ---
 
-## Appendix: Phase 8A: Read-Only System Optimization Audit
+## Appendix: System Optimization Audit: Read-Only System Optimization Audit
 
 **Audit Date:** 2026-11-16  
 **Audit Scope:** End-to-end evaluation of ScholarRAG architecture (Retrieval, Context Construction, Generation, Citation Validation, Frontend, and CLI).  
-**Mode:** Strict Read-Only Audit. No code, configurations, or benchmark files were modified during this phase.
+**Mode:** Strict Read-Only Audit. No code, configurations, or benchmark files were modified during this stage.
 
 ---
 
@@ -118,7 +118,7 @@ The table below contrasts the baseline Phase 4D.2 generation results against the
 
 ScholarRAG was evaluated across a frozen 75-question benchmark (30 Single-Hop `F001–F030`, 20 Multi-Chunk `M001–M020`, 25 Unanswerable `U001–U025`) using Hybrid RRF retrieval (Dense BGE-base-en-v1.5 + Sparse BM25) and Qwen 2.5 3B local CPU generation.
 
-#### Official Phase 4D.2 Baseline Results (75 Frozen Questions)
+#### Official Full Generation Benchmark Baseline Results (75 Frozen Questions)
 
 | Benchmark Metric | Official Baseline Value | Analysis / Target |
 | :--- | :--- | :--- |
@@ -147,7 +147,7 @@ ScholarRAG was evaluated across a frozen 75-question benchmark (30 Single-Hop `F
    - *Evidence in Code:* In `retrieval/hybrid_retriever.py`, Dense and BM25 both retrieve with fixed `pool_size=20` and fixed RRF constant `k=60` with no query decomposition or chunk clustering.
 
 2. **Cross-Encoder Reranking Degradation on Multi-Hop Evidence:**
-   - *Observation:* As diagnosed in Phase 7C (M004), Cross-Encoder reranking (`ms-marco-MiniLM-L-6-v2`) scores passages independently against the full query string.
+   - *Observation:* As diagnosed in Frontend Reranker Analysis (M004), Cross-Encoder reranking (`ms-marco-MiniLM-L-6-v2`) scores passages independently against the full query string.
    - *Root Cause:* Because the secondary chunk only addresses *one half* of the question, the cross-encoder assigns it a lower score (e.g., `-0.52` for M004's Gold Chunk 2) than introductory or methodology passages that happen to mention broader keywords. This downshifts gold multi-hop evidence from Rank 5 to Rank 6+, interleaving distractors.
 
 3. **BM25 Sparse Index Exclusions:**
@@ -176,7 +176,7 @@ ScholarRAG was evaluated across a frozen 75-question benchmark (30 Single-Hop `F
 #### C. Generation & Abstention Behavior
 
 1. **False Abstention Mechanisms (The "Prefix Refusal" & Attention Dilution Bug):**
-   - *Observation:* In Phase 4D.2, 4 single-hop questions (`F006`, `F008`, `F018`, `F029`) and 2 multi-chunk questions (`M016`, `M020`) abstained **despite 100% of gold evidence being present in the prompt context**.
+   - *Observation:* In Full Generation Benchmark, 4 single-hop questions (`F006`, `F008`, `F018`, `F029`) and 2 multi-chunk questions (`M016`, `M020`) abstained **despite 100% of gold evidence being present in the prompt context**.
    - *Root Cause 1: Self-Contradictory Pre-Refusal Framing:*
      In `F006`, the model output:
      > `"INSUFFICIENT_EVIDENCE\n\nThe provided context does not specify the typical output latency for streaming speech recognizers when a speaker finishes a word. It only mentions that streaming recognizers output a word typically 90 – 400 ms after the speaker has finished it."`
@@ -205,7 +205,7 @@ ScholarRAG was evaluated across a frozen 75-question benchmark (30 Single-Hop `F
 #### D. Citation Validation & Reconciliation
 
 1. **Document Index vs. Chunk ID Swaps (6 Invalid Citations):**
-   - *Observation:* In Phase 4D.2, 6 citations failed Level 1 validity:
+   - *Observation:* In Full Generation Benchmark, 6 citations failed Level 1 validity:
      - `F002`: Cited `[Doc 6 | ID: 2611.14413#c0_4fc8292d24f5a312]`. The chunk ID actually existed at `Doc 5` in context, while `Doc 6` had a different chunk.
      - `M010`: Cited `[Doc 3 | ID: 2611.14459#c14_aef2e75c65f8ed2e]`. The chunk ID existed at `Doc 4`.
      - `F020`: Cited `[Doc 1 | ID: 2611.14492#c1_2611.14492#c1_efeb3520ad98d546]` (Duplicated prefix).
@@ -225,7 +225,7 @@ ScholarRAG was evaluated across a frozen 75-question benchmark (30 Single-Hop `F
 #### E. Frontend and CLI Systems
 
 1. **Redundant Client & Index Initialization:**
-   - *Observation:* Prior to Phase 7B fix, `QdrantVectorStore` was re-instantiated on every Streamlit script execution, risking Windows SQLite file lock errors (`storage/qdrant is already accessed by another instance`).
+   - *Observation:* Prior to Streamlit Frontend fix, `QdrantVectorStore` was re-instantiated on every Streamlit script execution, risking Windows SQLite file lock errors (`storage/qdrant is already accessed by another instance`).
    - *Mitigation Active:* Shared client caching in `ui/health.py` and `@st.cache_resource` in `app.py` resolved the lock.
 2. **Execution Discrepancy between CLI and Streamlit:**
    - *CLI default:* Reranker disabled by default (`--rerank` flag required). Top-k = 10.
@@ -257,22 +257,22 @@ ScholarRAG was evaluated across a frozen 75-question benchmark (30 Single-Hop `F
 
 ---
 
-### 5. Recommended Implementation Roadmap (Phases 8B – 8F)
+### 5. Recommended Implementation Roadmap (the optimization stages)
 
-1. **Phase 8B (Generation Quality):**
+1. **Prompt & Abstention Refinement (Generation Quality):**
    - Refine `GROUNDED_SYSTEM_PROMPT` to guide multi-chunk synthesis and eliminate false prefix refusals.
    - Fix `parse_abstention()` to prevent classifying substantive answers with citation tags as abstentions.
    - Run a controlled 10-question evaluation slice (F006, F008, M004, M016, M020, U001, etc.) to verify zero regressions.
-2. **Phase 8C (Retrieval & Context Optimization):**
+2. **Context & Retrieval Optimization (Retrieval & Context Optimization):**
    - Calibrate context budget and investigate conjunction-aware retrieval for multi-chunk questions.
    - Optimize context ordering (e.g., place highest-scoring chunks near the prompt bottom or edges).
-3. **Phase 8D (CPU Performance):**
+3. **CPU Thread Optimization (CPU Performance):**
    - Explicitly configure CPU thread pinning and context limits in Ollama provider.
    - Measure latency improvements (tokens/sec and wall-clock seconds).
-4. **Phase 8E (Controlled Benchmark Evaluation):**
-   - Run the controlled benchmark and quantify metrics against Phase 4D.2 baseline.
-5. **Phase 8F (Integration & Documentation):**
-   - Synchronize CLI and Streamlit interfaces, verify tests pass, and generate final Phase 8 reports.
+4. **Optimization Benchmark (Controlled Benchmark Evaluation):**
+   - Run the controlled benchmark and quantify metrics against Full Generation Benchmark baseline.
+5. **Integration & Reporting (Integration & Documentation):**
+   - Synchronize CLI and Streamlit interfaces, verify tests pass, and generate final System Optimization reports.
 
 ---
-*End of Phase 8A Audit Report. Awaiting user review and authorization before proceeding to Phase 8B.*
+*End of System Optimization Audit Audit Report. Awaiting user review and authorization before proceeding to Prompt & Abstention Refinement.*

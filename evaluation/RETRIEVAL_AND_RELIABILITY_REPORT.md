@@ -1,21 +1,21 @@
-# ScholarRAG — Phase 3: Retrieval Benchmarks, Ablations & Reliability Evaluation
+# ScholarRAG — Retrieval & Reliability: Retrieval Benchmarks, Ablations & Reliability Evaluation
 
-> Consolidated report merging Phases 3A–3E (Dense, BM25, Hybrid RRF, Cross-Encoder, Ablation, Calibration & Reliability).
+> Consolidated report merging Retrieval Baseline through Reliability Evaluation (Dense, BM25, Hybrid RRF, Cross-Encoder, Ablation, Calibration & Reliability).
 
 ---
 
 ## Contents
 
-1. **Phase 3D: 16-Configuration Retrieval Ablation Study (Authoritative)** *(originally `PHASE_3D_ABLATION_REPORT.md`)*
-2. **Phase 3E: Calibration Dataset & Independence Audit** *(originally `PHASE_3E_CALIBRATION_REPORT.md`)*
-3. **Phase 3E: Reliability, Abstention & Adaptive Routing Evaluation** *(originally `PHASE_3E_RELIABILITY_REPORT.md`)*
-4. **Phase 3A: Initial Dense Retrieval Baseline Audit** *(originally `PHASE_3A_RETRIEVAL_AUDIT.md`)*
-5. **Phase 3B: BM25 & Hybrid RRF Baseline Report** *(originally `PHASE_3B_HYBRID_RETRIEVAL_REPORT.md`)*
-6. **Phase 3C: Cross-Encoder Reranking Evaluation** *(originally `PHASE_3C_RERANKING_REPORT.md`)*
+1. **Retrieval Ablation: 16-Configuration Retrieval Ablation Study (Authoritative)** *(originally `ABLATION_STUDY_ARCHIVE.md`)*
+2. **Reliability Evaluation: Calibration Dataset & Independence Audit** *(originally `CALIBRATION_ARCHIVE.md`)*
+3. **Reliability Evaluation: Reliability, Abstention & Adaptive Routing Evaluation** *(originally `RELIABILITY_ARCHIVE.md`)*
+4. **Dense Retrieval Audit: Initial Dense Retrieval Baseline Audit** *(originally `RETRIEVAL_AUDIT_ARCHIVE.md`)*
+5. **Hybrid RRF Evaluation: BM25 & Hybrid RRF Baseline Report** *(originally `HYBRID_RETRIEVAL_ARCHIVE.md`)*
+6. **Cross-Encoder Reranking: Cross-Encoder Reranking Evaluation** *(originally `RERANKING_EVALUATION_ARCHIVE.md`)*
 
 ---
 
-## Part 1: Phase 3D: 16-Configuration Retrieval Ablation Study (Authoritative)
+## Part 1: Retrieval Ablation: 16-Configuration Retrieval Ablation Study (Authoritative)
 
 **Date:** November 14, 2026  
 **Status:** Completed & Fully Reconciled  
@@ -27,7 +27,7 @@
 
 ### 1. Executive Summary & Core Verdict
 
-Phase 3D executed a controlled, reproducible ablation study across 16 retrieval configurations to identify the optimal retrieval architecture for ScholarRAG. As mandated by the interpretation rule, **no winner was selected on a single metric alone**. Rather, our recommendation balances **retrieval quality (MRR, nDCG)**, **complete evidence set coverage**, **CPU latency (P50/P95)**, and **memory consumption**.
+Retrieval Ablation executed a controlled, reproducible ablation study across 16 retrieval configurations to identify the optimal retrieval architecture for ScholarRAG. As mandated by the interpretation rule, **no winner was selected on a single metric alone**. Rather, our recommendation balances **retrieval quality (MRR, nDCG)**, **complete evidence set coverage**, **CPU latency (P50/P95)**, and **memory consumption**.
 
 #### Core Verdict
 1. **The Overall Evidence Completeness Winner:** **Hybrid RRF (Top-k=10, uninstructed)** achieves the highest Complete Evidence Set across the entire benchmark at **84.00%** (Single-Hop: 100%, Multi-Chunk: 60%) and the highest Recall@10 (**91.00%**), while maintaining a lightning-fast CPU P50 latency of **188.58 ms** and a modest memory footprint (+548 MB).
@@ -267,9 +267,9 @@ To capture the precision and safety benefits of the Cross-Encoder without incurr
 All scripts, datasets, and benchmark results are reproducible and strictly verified:
 
 1. **Frozen Benchmark Dataset:** `evaluation/dataset/scholarrag_eval_v1.json` (75/75 verified questions preserved with zero edits).
-2. **Ablation Summary Results:** `evaluation/results/phase_3d_ablation_results.json` (contains all 16 configuration summaries, latency percentiles, and group aggregations).
-3. **Per-Question Results Ledger:** `evaluation/results/phase_3d_per_question_results.json` (detailed per-question rankings, scores, and retrieval IDs for all 16 runs).
-4. **Reproducible Experiment Harness:** `scripts/run_phase_3d_ablation.py`.
+2. **Ablation Summary Results:** `evaluation/results/retrieval_ablation_results.json` (contains all 16 configuration summaries, latency percentiles, and group aggregations).
+3. **Per-Question Results Ledger:** `evaluation/results/retrieval_ablation_per_question_results.json` (detailed per-question rankings, scores, and retrieval IDs for all 16 runs).
+4. **Reproducible Experiment Harness:** `scripts/run_retrieval_ablation.py`.
 5. **Regression & Metric Tests:** `tests/test_ablation_metrics.py` (all 6 tests passing).
 6. **Full Repository Test Suite:** **49/49 tests passing** (`pytest tests/`).
 7. **Git Workspace Status:** Clean working directory, 0 staged changes, 0 commits.
@@ -277,11 +277,11 @@ All scripts, datasets, and benchmark results are reproducible and strictly verif
 
 ---
 
-## Part 2: Phase 3E: Calibration Dataset & Independence Audit
+## Part 2: Reliability Evaluation: Calibration Dataset & Independence Audit
 
-**Release Identifier:** `phase_3e_calibration_v1`  
-**Dataset Location:** `evaluation/dataset/phase_3e_calibration.json`  
-**Evaluation Scope:** Phase 3E Retrieval Reliability, Abstention & Robustness Calibration  
+**Release Identifier:** `reliability_calibration_v1`  
+**Dataset Location:** `evaluation/dataset/reliability_calibration.json`  
+**Evaluation Scope:** Reliability Evaluation Retrieval Reliability, Abstention & Robustness Calibration  
 **Classification:** **Within-Corpus Calibration Dataset**  
 *(Note: As mandated by evaluation integrity principles, this dataset is derived from the same 30-paper corpus and serves for parameter and threshold tuning; it does not claim external generalizability to unseen academic paper domains).*
 
@@ -439,12 +439,12 @@ To avoid circular threshold tuning and ensure scientifically defensible evaluati
 
 ---
 
-## Part 3: Phase 3E: Reliability, Abstention & Adaptive Routing Evaluation
+## Part 3: Reliability Evaluation: Reliability, Abstention & Adaptive Routing Evaluation
 
 **Date:** November 14, 2026  
 **Status:** Completed & Validated  
 **Benchmark Release:** `scholarrag_eval_v1_frozen` (75 questions: 30 single-hop factual, 20 multi-chunk synthesis, 25 unanswerable)  
-**Calibration Dataset:** `phase_3e_calibration_v1` (15 within-corpus questions: 6 single-hop, 4 multi-chunk, 5 unanswerable)  
+**Calibration Dataset:** `reliability_calibration_v1` (15 within-corpus questions: 6 single-hop, 4 multi-chunk, 5 unanswerable)  
 **Corpus:** 30 peer-reviewed arXiv papers | 1,924 indexed chunks in persistent Qdrant | 70 unique benchmark gold chunks  
 **Hardware Environment:** Intel Core CPU (6 physical / 12 logical cores), 15.33 GB RAM, Windows 11  
 
@@ -452,7 +452,7 @@ To avoid circular threshold tuning and ensure scientifically defensible evaluati
 
 ### 1. Executive Summary & Core Verdicts
 
-Phase 3E evaluated whether ScholarRAG can reliably discriminate between answerable and unanswerable academic queries, tested threshold-based abstention strategies calibrated strictly on a separate within-corpus dataset, and investigated whether adaptive top-k retrieval policies can reduce computation without sacrificing evidence recall.
+Reliability Evaluation evaluated whether ScholarRAG can reliably discriminate between answerable and unanswerable academic queries, tested threshold-based abstention strategies calibrated strictly on a separate within-corpus dataset, and investigated whether adaptive top-k retrieval policies can reduce computation without sacrificing evidence recall.
 
 #### Core Empirical Findings:
 1. **Signal Discrimination Hierarchy**:
@@ -471,7 +471,7 @@ Phase 3E evaluated whether ScholarRAG can reliably discriminate between answerab
    - Cross-Encoder Adaptive Policy B (based on score decay) drops Complete Evidence Set to **74.00%** (multi-chunk drops to 35%).
    - *Causal Mechanism:* Adaptive routing to Top-5 cuts off complementary evidence chunks located at ranks 6–10 in multi-chunk queries, while providing **zero latency savings** on CPU because candidate pools (top-20) are already computed during initial retrieval.
 4. **The False-Premise Semantic Ceiling**:
-   - Cross-encoder rerankers cannot act as universal fact-checkers. When an unanswerable query asks about a missing parameter of a real algorithm (`U016`) or blends two real methods into a false premise (`U021`), the retriever retrieves topically relevant passages that score highly ($+2.5$ to $+4.2$ logits). Full hallucination prevention **cannot be achieved at the retrieval stage alone and requires generation-stage verification in Phase 4**.
+   - Cross-encoder rerankers cannot act as universal fact-checkers. When an unanswerable query asks about a missing parameter of a real algorithm (`U016`) or blends two real methods into a false premise (`U021`), the retriever retrieves topically relevant passages that score highly ($+2.5$ to $+4.2$ logits). Full hallucination prevention **cannot be achieved at the retrieval stage alone and requires generation-stage verification in Grounded Generation**.
 
 ---
 
@@ -489,7 +489,7 @@ To eliminate circularity and prevent optimistic metric fabrication, all candidat
 | **Category Distribution** | 6 single-hop, 4 multi-chunk, 5 unanswerable | 6 single-hop, 4 multi-chunk, 5 unanswerable | **PASS** |
 | **Null Expected Answer** | Unanswerable questions have `null` expected answer | 5 / 5 unanswerables strictly `null` | **PASS** |
 
-#### Calibration Tuning Results (`phase_3e_calibration_v1`)
+#### Calibration Tuning Results (`reliability_calibration_v1`)
 On the 15 calibration questions, candidate thresholds were swept to maximize Balanced Accuracy:
 - $\tau_{\text{dense}} = 0.7907$ (Balanced Acc: 90.00%, TAR: 1.0000, TRR: 0.8000)
 - $\tau_{\text{bm25}} = 24.0676$ (Balanced Acc: 90.00%, TAR: 1.0000, TRR: 0.8000)
@@ -499,7 +499,7 @@ On the 15 calibration questions, candidate thresholds were swept to maximize Bal
 - **Policy A Fast Rule:** Return Top-5 if $s_{\text{dense}} \ge 0.839$ and $|dense\_rank - sparse\_rank| \le 2$; else return Top-10.
 - **Policy B CE Rule:** Return Top-5 if $(s_{\text{ce1}} - s_{\text{ce3}}) > 2.0$; else return Top-10.
 
-*All thresholds and policy parameters were frozen into [`phase_3e_calibration_frozen_params.json`](evaluation/results/phase_3e_calibration_frozen_params.json) before touching the frozen 75-question benchmark.*
+*All thresholds and policy parameters were frozen into [`reliability_calibration_params.json`](evaluation/results/reliability_calibration_params.json) before touching the frozen 75-question benchmark.*
 
 ---
 
@@ -593,7 +593,7 @@ Fixed Top-5:    Single-Hop: 100% | Multi-Chunk: 30.0%  ===> Overall Complete Set
 
 ### 6. Difficult Distractor & False-Premise Taxonomy
 
-Using [`phase_3e_error_analysis.json`](evaluation/results/phase_3e_error_analysis.json), we conducted an in-depth audit of the failure cases across the benchmark:
+Using [`reliability_error_analysis.json`](evaluation/results/reliability_error_analysis.json), we conducted an in-depth audit of the failure cases across the benchmark:
 
 ```mermaid
 graph TD
@@ -604,8 +604,8 @@ graph TD
         F4["Distractor Displacement: Reranking Loss (M001)"]
     end
     subgraph Remedies ["Remedy Architecture"]
-        R1["Phase 4 LLM Generation-Stage Entity Check"]
-        R2["Phase 4 Premise Validation Prompt Directive"]
+        R1["Grounded Generation LLM Generation-Stage Entity Check"]
+        R2["Grounded Generation Premise Validation Prompt Directive"]
         R3["Dual-Mode Fallback to Pure Hybrid RRF"]
         R4["Top-10 Hybrid RRF (Fixed Output)"]
     end
@@ -666,13 +666,13 @@ All measurements taken with `time.perf_counter()` over the 75 benchmark question
 2. **Sample Size Constraints**:
    - With 25 unanswerable questions, confidence intervals for high-precision abstention are subject to small-sample variance: a single false acceptance changes the false acceptance rate by 4.0 percentage points.
 3. **Retrieval Cannot Replace Fact-Checking**:
-   - A retriever's function is to identify topically relevant passages. When an unanswerable query contains a false premise regarding a real paper, the retrieved passages will naturally match the topical keywords. **Eliminating false acceptances on chimera queries requires Phase 4 LLM generation verification.**
+   - A retriever's function is to identify topically relevant passages. When an unanswerable query contains a false premise regarding a real paper, the retrieved passages will naturally match the topical keywords. **Eliminating false acceptances on chimera queries requires Grounded Generation LLM generation verification.**
 
 ---
 
 ### 9. Final Recommended Reliability Architecture
 
-Applying the empirical evidence from Phase 3D and Phase 3E, we establish the **final retrieval architecture for ScholarRAG**:
+Applying the empirical evidence from Retrieval Ablation and Reliability Evaluation, we establish the **final retrieval architecture for ScholarRAG**:
 
 ```mermaid
 flowchart TD
@@ -689,7 +689,7 @@ flowchart TD
     ScoreCheck -->|"Yes (Accepted - 98% Recall)"| GenPrompt
     ScoreCheck -->|"No (Abstain - 95.5% Precision)"| ImmediateRefusal["Return Calibrated Abstention Refusal: 'I am sorry, but the provided corpus does not contain supporting evidence to answer this question.'"]
     
-    GenPrompt --> LLMGenerator["Phase 4 Answer Generator (with Grounding & Citation Prompts)"]
+    GenPrompt --> LLMGenerator["Grounded Generation Answer Generator (with Grounding & Citation Prompts)"]
 ```
 
 1. **Standard Fast Path (Default)**:
@@ -703,7 +703,7 @@ flowchart TD
 
 ---
 
-## Part 4: Phase 3A: Initial Dense Retrieval Baseline Audit
+## Part 4: Dense Retrieval Audit: Initial Dense Retrieval Baseline Audit
 
 **Audit Date:** 2026-11-14  
 **Audit Mode:** Strictly Read-Only (Source Code & Benchmark Unmodified)  
@@ -715,7 +715,7 @@ flowchart TD
 
 ### Executive Summary
 
-Phase 3A initiates the Retrieval Optimization phase of ScholarRAG. This read-only technical audit inspects the current retrieval architecture, validates the compatibility of the frozen Phase 2D evaluation suite, executes an automated baseline retrieval evaluation, and establishes an evidence-based roadmap for Phase 3B retrieval enhancements.
+Dense Retrieval Audit initiates the Retrieval Optimization stage of ScholarRAG. This read-only technical audit inspects the current retrieval architecture, validates the compatibility of the frozen Benchmark Freeze evaluation suite, executes an automated baseline retrieval evaluation, and establishes an evidence-based roadmap for Hybrid RRF Evaluation retrieval enhancements.
 
 #### Key Audit Findings:
 1. **Architecture Status:** Dense retrieval is powered by `BAAI/bge-base-en-v1.5` (768-dim, normalized embeddings, cosine distance) coupled with a local persistent Qdrant vector database holding 1,924 chunks.
@@ -859,14 +859,14 @@ Based on the quantitative failure patterns discovered in the baseline run, the f
 
 ---
 
-### 6. Optimization Roadmap (Phase 3B Proposal)
+### 6. Optimization Roadmap (Hybrid RRF Evaluation Proposal)
 
 ```
-[Phase 3A: Baseline Audit] ──► Recall@5: 80.0% (Single: 93.3%, Multi: 60.0%), Complete Set@5: 40.0%
+[Dense Retrieval Audit: Baseline Audit] ──► Recall@5: 80.0% (Single: 93.3%, Multi: 60.0%), Complete Set@5: 40.0%
                                MRR: 0.5849, Mean Latency: 204ms
         │
         ▼
-[Phase 3B: Pipeline Optimization]
+[Hybrid RRF Evaluation: Pipeline Optimization]
    ├── Step 1: Configure BGE Query Instruction Prefix.
    ├── Step 2: Implement BM25 Sparse Index over 1,924 chunks.
    ├── Step 3: Implement Reciprocal Rank Fusion (RRF) Hybrid Retriever.
@@ -879,13 +879,13 @@ Based on the quantitative failure patterns discovered in the baseline run, the f
 ### 7. Deliverable Verification
 
 - **Evaluation Results File:** [evaluation/results/baseline_dense_retrieval_v1.json](evaluation/results/baseline_dense_retrieval_v1.json)
-- **Audit Report:** [evaluation/PHASE_3A_RETRIEVAL_AUDIT.md](evaluation/PHASE_3A_RETRIEVAL_AUDIT.md)
+- **Audit Report:** [evaluation/RETRIEVAL_AUDIT_ARCHIVE.md](evaluation/RETRIEVAL_AUDIT_ARCHIVE.md)
 - **Git Working Tree:** Clean. No source code or config modified.
 
 
 ---
 
-## Part 5: Phase 3B: BM25 & Hybrid RRF Baseline Report
+## Part 5: Hybrid RRF Evaluation: BM25 & Hybrid RRF Baseline Report
 
 **Evaluation Benchmark**: `scholarrag_eval_v1_frozen` (75 Human-Reviewed Questions)  
 **Corpus Size**: 30 arXiv ML Papers | 1,924 Total Chunks | 1,331 Active Chunks (593 References Chunks Excluded)  
@@ -896,7 +896,7 @@ Based on the quantitative failure patterns discovered in the baseline run, the f
 
 ### 1. Executive Summary
 
-Phase 3B enhances ScholarRAG from single-modality dense retrieval to a production-grade **Hybrid Retrieval Pipeline** by pairing **Robertson-Spärck Jones BM25Okapi sparse retrieval** with **BGE-base-en-v1.5 dense retrieval** via **Reciprocal Rank Fusion (RRF, $k=60$)**.
+Hybrid RRF Evaluation enhances ScholarRAG from single-modality dense retrieval to a production-grade **Hybrid Retrieval Pipeline** by pairing **Robertson-Spärck Jones BM25Okapi sparse retrieval** with **BGE-base-en-v1.5 dense retrieval** via **Reciprocal Rank Fusion (RRF, $k=60$)**.
 
 #### Key Benchmark Findings:
 1. **Recall@5 Surpasses 84%**: Answerable overall Recall@5 rises from **80.00%** (dense baseline) to **84.00%** (hybrid RRF), capturing 42/50 answerable questions within the top 5 chunks.
@@ -913,7 +913,7 @@ All metrics are evaluated across the frozen 75-question benchmark (`evaluation/d
 
 #### Table 1: Answerable Overall Performance (50 Questions)
 
-| Metric | Dense Baseline (Phase 3A) | BM25 Sparse (Phase 3B) | Hybrid RRF (Phase 3B) | $\Delta$ (Hybrid vs Baseline) |
+| Metric | Dense Baseline (Dense Retrieval Audit) | BM25 Sparse (Hybrid RRF Evaluation) | Hybrid RRF (Hybrid RRF Evaluation) | $\Delta$ (Hybrid vs Baseline) |
 | :--- | :---: | :---: | :---: | :---: |
 | **Recall@1** | 0.2900 | **0.5300** | 0.4900 | +20.00% |
 | **Recall@3** | 0.6700 | **0.7300** | 0.7100 | +4.00% |
@@ -1022,7 +1022,7 @@ Dense Retriever (BGE-base)   BM25 Retriever (Scientific TF-IDF)
 
 ### 5. Unanswerable Query Discrimination Analysis
 
-In Phase 3B, unanswerable questions (25 records) were audited to evaluate whether sparse or hybrid fusion alters the score distribution of queries with false premises or absent evidence.
+In Hybrid RRF Evaluation, unanswerable questions (25 records) were audited to evaluate whether sparse or hybrid fusion alters the score distribution of queries with false premises or absent evidence.
 
 | Model / Retriever | Answerable Mean Top-1 Score | Unanswerable Mean Top-1 Score | Min Top-1 Score | Max Top-1 Score | Score Overlap Verdict |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -1031,7 +1031,7 @@ In Phase 3B, unanswerable questions (25 records) were audited to evaluate whethe
 | **Hybrid RRF** | 0.0324 (RRF) | 0.0298 (RRF) | 0.0164 | 0.0328 | **Indistinguishable**: RRF scores are monotonic with rank, not calibrated probabilities. |
 
 #### Conclusion on Unanswerable Queries:
-Because RRF transforms raw scores into reciprocal rank positions, a query with high lexical overlap to a real paper (even on an unanswerable detail) will still place in the top ranks of dense and BM25 search. Consequently, **neither dense, BM25, nor RRF can solve unanswerable query detection**. Calibrated abstention requires the **Phase 3C Cross-Encoder Reranker** and **Phase 4 Abstention Classifier**.
+Because RRF transforms raw scores into reciprocal rank positions, a query with high lexical overlap to a real paper (even on an unanswerable detail) will still place in the top ranks of dense and BM25 search. Consequently, **neither dense, BM25, nor RRF can solve unanswerable query detection**. Calibrated abstention requires the **Cross-Encoder Reranking Cross-Encoder Reranker** and **Grounded Generation Abstention Classifier**.
 
 ---
 
@@ -1054,14 +1054,14 @@ Because RRF transforms raw scores into reciprocal rank positions, a query with h
 
 ---
 
-### 7. Concrete Next Steps: Recommendations for Phase 3C
+### 7. Concrete Next Steps: Recommendations for Cross-Encoder Reranking
 
-Based on the quantitative findings of Phase 3B:
+Based on the quantitative findings of Hybrid RRF Evaluation:
 
 1. **Adopt Hybrid RRF as the Candidate Generator**:
    - Hybrid RRF at $k=10$ achieves **91.0% Recall** across all answerable questions and **77.5% Recall** on multi-chunk questions.
-   - Hybrid RRF should serve as the upstream candidate retrieval stage, feeding the top 10–20 candidates into Phase 3C.
-2. **Phase 3C: Cross-Encoder Reranker**:
+   - Hybrid RRF should serve as the upstream candidate retrieval stage, feeding the top 10–20 candidates into Cross-Encoder Reranking.
+2. **Cross-Encoder Reranking: Cross-Encoder Reranker**:
    - Deploy a cross-encoder model (e.g. `cross-encoder/ms-marco-MiniLM-L-6-v2` or `BAAI/bge-reranker-base`) to score query-chunk pairs jointly with full cross-attention.
    - Reranker will resolve remaining multi-chunk complete set ordering issues at top-3/top-5.
    - Calibrate cross-encoder logit outputs to establish a reliable threshold for rejecting unanswerable queries before generation.
@@ -1071,7 +1071,7 @@ Based on the quantitative findings of Phase 3B:
 
 ---
 
-## Part 6: Phase 3C: Cross-Encoder Reranking Evaluation
+## Part 6: Cross-Encoder Reranking: Cross-Encoder Reranking Evaluation
 
 **Evaluation Benchmark**: `scholarrag_eval_v1_frozen` (75 Human-Reviewed Questions)  
 **Corpus**: 30 arXiv Machine Learning Papers | 1,924 Chunks Indexed | 1,331 Non-Reference Active Chunks  
@@ -1082,14 +1082,14 @@ Based on the quantitative findings of Phase 3B:
 
 ### 1. Executive Summary
 
-Phase 3C integrates **Cross-Encoder Reranking** as a precision re-ordering stage on top of the Phase 3B **Hybrid RRF Retriever**. By deploying `cross-encoder/ms-marco-MiniLM-L-6-v2` over the top-20 hybrid candidates, ScholarRAG replaces independent query-document bi-encoder representations with **joint cross-attention scoring**, resolving fine-grained semantic subtleties and token interactions.
+Cross-Encoder Reranking integrates **Cross-Encoder Reranking** as a precision re-ordering stage on top of the Hybrid RRF Evaluation **Hybrid RRF Retriever**. By deploying `cross-encoder/ms-marco-MiniLM-L-6-v2` over the top-20 hybrid candidates, ScholarRAG replaces independent query-document bi-encoder representations with **joint cross-attention scoring**, resolving fine-grained semantic subtleties and token interactions.
 
 #### Key Benchmark Achievements:
 1. **MRR Surges to 0.8535 (+45.9% Relative Gain over Baseline)**: Overall answerable Mean Reciprocal Rank rises from **0.5849** (dense baseline) and **0.7473** (hybrid RRF) to **0.8535**, placing the relevant gold evidence at rank 1 in the majority of queries.
 2. **Top-1 Recall Jumps to 63.00% (+34.0% Absolute Gain)**: Recall@1 more than doubles compared to the dense baseline (from 29.00% to **63.00%**) and surges +14.0% over hybrid RRF (49.00%). Half of all answerable questions (**50.00% Complete Evidence Set@1**) now have their full gold evidence at the very first position.
 3. **Factual Single-Hop Precision Reaches 100% Recall@3**: Single-hop factual questions achieve **100.00% Recall@3** (up from 80.00% dense baseline) with an outstanding **0.8944 MRR** and **0.9218 nDCG@3**, with 80% (24/30) having the exact gold chunk at rank 1.
 4. **Multi-Chunk Synthesis MRR Reaches 0.7921 (+40.8% Relative Gain)**: Multi-chunk MRR improves from **0.5625** (dense baseline) and **0.7458** (hybrid RRF) to **0.7921**, with Recall@1 increasing from 17.50% to **37.50%**.
-5. **Clear Logit Separation on Unanswerable Queries**: For the first time across Phase 3, unanswerable questions exhibit a pronounced negative score distribution (mean top-1 logit of **-1.2635**, with 17/25 queries scoring negative) compared to answerable questions (mean top-1 logit of **+5.2143**).
+5. **Clear Logit Separation on Unanswerable Queries**: For the first time across Retrieval & Reliability, unanswerable questions exhibit a pronounced negative score distribution (mean top-1 logit of **-1.2635**, with 17/25 queries scoring negative) compared to answerable questions (mean top-1 logit of **+5.2143**).
 6. **Controlled Latency Overhead**: The reranker adds **~2.59 s** inference latency on CPU for 20 candidates (batch size 16), operating at **~1.13 GB peak memory footprint**, well within the 16 GB system budget.
 
 ---
@@ -1115,7 +1115,7 @@ To maintain strict reproducibility and responsiveness on a **Windows 11 CPU-only
 
 ### 3. Reranking Architecture & Pipeline Flow
 
-The ScholarRAG Phase 3C retrieval pipeline operates in two distinct stages:
+The ScholarRAG Cross-Encoder Reranking retrieval pipeline operates in two distinct stages:
 
 ```
 [ User Query ]
@@ -1240,7 +1240,7 @@ Measurements collected across all 75 benchmark questions after an initial warm-u
 
 ### 6. Unanswerable Query Discrimination Analysis
 
-One of the most significant discoveries of Phase 3C is the behavior of cross-encoder logit scores on unanswerable queries:
+One of the most significant discoveries of Cross-Encoder Reranking is the behavior of cross-encoder logit scores on unanswerable queries:
 
 | Metric | Dense Baseline (Cosine) | BM25 Sparse (BM25) | Hybrid RRF (RRF Score) | Cross-Encoder (Logits) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -1256,7 +1256,7 @@ One of the most significant discoveries of Phase 3C is the behavior of cross-enc
    - In contrast, 49 out of 50 answerable questions yield positive top-1 logits (up to +9.51).
 2. **False Premise Challenge**:
    - For queries with false premises referencing real entities (e.g. U021 regarding MaLoRA and speculative decoding), the cross-encoder still predicts positive logits (+4.22) because the passage contains heavy semantic relevance to MaLoRA.
-   - This proves that **while cross-encoders provide much better calibration than bi-encoders or RRF, thresholding alone cannot solve all unanswerable queries without a dedicated verification or abstention stage (Phase 4)**.
+   - This proves that **while cross-encoders provide much better calibration than bi-encoders or RRF, thresholding alone cannot solve all unanswerable queries without a dedicated verification or abstention stage (Grounded Generation)**.
 
 ---
 
@@ -1286,7 +1286,7 @@ One of the most significant discoveries of Phase 3C is the behavior of cross-enc
 2. `tests/test_cross_encoder_reranker.py`
 3. `scripts/evaluate_cross_encoder.py`
 4. `evaluation/results/cross_encoder_reranking_v1.json`
-5. `evaluation/PHASE_3C_RERANKING_REPORT.md`
+5. `evaluation/RERANKING_EVALUATION_ARCHIVE.md`
 
 #### Files Modified:
 1. `configs/settings.yaml` (added `reranker:` section)
@@ -1311,12 +1311,12 @@ One of the most significant discoveries of Phase 3C is the behavior of cross-enc
 
 ---
 
-### 10. Recommendations for Next Phase (Phase 3D / Phase 4)
+### 10. Recommendations for Next Stage (Retrieval Ablation and Grounded Generation)
 
 1. **Adopt Two-Tier Retrieval Architecture**:
    - **First Stage**: Hybrid RRF (dense + BM25) filters the 1,331 corpus chunks down to 20 candidates in ~230 ms.
    - **Second Stage**: Cross-Encoder (`ms-marco-MiniLM-L-6-v2`) reranks the 20 candidates down to top-5/top-10 in ~2.59 s, delivering **0.8535 MRR** and **100% single-hop Recall@3**.
-2. **Phase 4 (Abstention & Verification)**:
+2. **Grounded Generation (Abstention & Verification)**:
    - Leverage the cross-encoder logit distribution as a primary feature for the abstention classifier.
    - Combine cross-encoder scores with an NLI or self-consistency check to reliably reject unanswerable false-premise questions that achieve positive cross-encoder logits.
 

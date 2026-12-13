@@ -12,16 +12,16 @@
 
 Retrieval-Augmented Generation (RAG) systems in scientific domains face severe reliability challenges: dense embeddings often retrieve topically similar but factually unsupportive distractors, small local language models produce transcription errors or malformed citations, and naive pipelines cannot distinguish between answerable research questions and questions with no corpus support.
 
-ScholarRAG was developed to systematically measure and evaluate these failure modes through a phased, strictly frozen evaluation protocol across 30 arXiv research papers and 75 frozen benchmark questions. 
+ScholarRAG was developed to systematically measure and evaluate these failure modes through a multi-stage, strictly frozen evaluation protocol across 30 arXiv research papers and 75 frozen benchmark questions. 
 
 Key quantitative findings include:
 - **Retrieval Performance (50 Answerable Questions):** Hybrid Sparse-Dense Retrieval via Reciprocal Rank Fusion (RRF, $k=60$) achieves **Recall@10 of 0.9100**, **MRR of 0.7473**, and an **overall answerable Complete Evidence Set@10 of 0.8400** (42/50), substantially outperforming standalone dense retrieval (Recall@10: 0.8600, MRR: 0.5849) and standalone BM25 (Recall@10: 0.8500, MRR: 0.7372). For complex multi-chunk synthesis questions, Hybrid RRF achieves a Complete Evidence Set@10 of **0.6000** (12/20), compared to 0.3500 for BM25 and 0.5000 for Dense.
-- **Reranker Latency Trade-Off:** While an optional cross-encoder reranker (`ms-marco-MiniLM-L-6-v2`) raises MRR to 0.8535, it introduces an extreme latency overhead (+2,450 ms per query on CPU in Phase 3D ablations; +2,593 ms in Phase 3C), justifying the selection of Hybrid RRF top-10 as the production default.
-- **Answerability Boundary:** Score calibration in Phase 3E proved that retrieval similarity scores (whether cosine, BM25, or cross-encoder logits) cannot serve as an infallible gate for factual answerability. Even the best signal (`ce_top1`, ROC-AUC 0.9608, using unbounded cross-encoder logits rather than calibrated probabilities) admitted 4 unanswerable questions (16% false accept rate) and rejected 1 answerable question.
+- **Reranker Latency Trade-Off:** While an optional cross-encoder reranker (`ms-marco-MiniLM-L-6-v2`) raises MRR to 0.8535, it introduces an extreme latency overhead (+2,450 ms per query on CPU in Retrieval Ablation ablations; +2,593 ms in Cross-Encoder Reranking), justifying the selection of Hybrid RRF top-10 as the production default.
+- **Answerability Boundary:** Score calibration in Reliability Evaluation proved that retrieval similarity scores (whether cosine, BM25, or cross-encoder logits) cannot serve as an infallible gate for factual answerability. Even the best signal (`ce_top1`, ROC-AUC 0.9608, using unbounded cross-encoder logits rather than calibrated probabilities) admitted 4 unanswerable questions (16% false accept rate) and rejected 1 answerable question.
 - **Generation & Grounding:** Across 75 end-to-end questions on local CPU (`qwen2.5:3b`), the model achieved 100% execution completion (75/75), answered 39 questions, and abstained on 36 questions with `INSUFFICIENT_EVIDENCE`. All 39 answered questions contained citations (100% citation-bearing rate).
 - **Citation Fidelity:** Out of 74 emitted citations, **91.89% (68/74)** achieved Level 1 citation validity (valid canonical regex format, document index within context bounds, and chunk ID matching the cited document index). Exactly 6 citations (8.11%) across 5 questions failed Level 1 validation due to document-index swaps (`F002`, `M010`) or transcription formatting errors (`F020`, `M008`, `U016`). Level 1 validity is a syntactic and contextual alignment check; it does not prove semantic claim entailment.
 - **Abstention Behavior:** The observed unanswerable-question abstention rate was **96.0% (24/25)**, with exactly 1 unanswerable question (`U016`) receiving an attempted answer. On answerable questions, the model exhibited conservative behavior, abstaining on 4/30 single-hop questions (13.3%) and 8/20 multi-chunk questions (40.0%).
-- **Human Review Integrity:** Human validation across 20 representative questions is tracked in `PHASE_5_HUMAN_REVIEW.md`. All human rubric fields remain strictly pending manual review; automated metrics are never conflated with human correctness.
+- **Human Review Integrity:** Human validation across 20 representative questions is tracked in `HUMAN_REVIEW_REPORT.md`. All human rubric fields remain strictly pending manual review; automated metrics are never conflated with human correctness.
 
 ---
 
@@ -46,7 +46,7 @@ ScholarRAG is an open-source, reproducible RAG pipeline designed to answer factu
 - **Vector Storage:** Persistent local Qdrant collection (`scholar_papers`, 1,924 vectors) with cosine distance metric.
 
 ### 3.2 Frozen Benchmark Composition (`scholarrag_eval_v1_frozen`)
-The evaluation benchmark was constructed and permanently frozen in Phase 2D. It contains exactly 75 questions:
+The evaluation benchmark was constructed and permanently frozen in Benchmark Freeze. It contains exactly 75 questions:
 
 | Question Stratum | Count | Difficulty | Description | Evidence Requirement |
 | :--- | :---: | :---: | :--- | :--- |
@@ -102,14 +102,14 @@ All experiments adhere to strict evaluation guidelines:
 ### 6.1 Modality Comparison Across 50 Answerable Questions
 *(Recorded metrics from `baseline_dense_retrieval_v1.json`, `bm25_retrieval_v1.json`, `hybrid_rrf_retrieval_v1.json`, and `cross_encoder_reranking_v1.json`):*
 
-| Retrieval Method | Recall@1 | Recall@3 | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | Complete Evidence Set@10 | Latency (Phase 3B/3C Warm Mean) | Latency (Phase 3D P50 Median) |
+| Retrieval Method | Recall@1 | Recall@3 | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 | Complete Evidence Set@10 | Latency (Warm Retrieval Warm Mean) | Latency (Retrieval Ablation P50 Median) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Dense Only (`bge-base`)** | 0.2900 | 0.6700 | 0.8000 | 0.8600 | 0.5849 | 0.6035 | 0.6255 | 0.7800 | 204.3 ms | ~150 ms |
 | **Sparse Only (BM25)** | 0.5300 | 0.7300 | 0.7900 | 0.8500 | 0.7372 | 0.7026 | 0.7241 | 0.7400 | **10.0 ms** | **6.3 ms** |
 | **Hybrid RRF ($k=60$)** *(Default)* | 0.4900 | 0.7100 | **0.8400** | **0.9100** | **0.7473** | **0.7122** | **0.7402** | **0.8400** | 251.3 ms | 188.6 ms |
 | **Cross-Encoder Rerank** | **0.6300** | **0.7900** | 0.8300 | 0.9000 | 0.8535 | 0.7819 | 0.8095 | 0.8200 | 2,822.2 ms | 2,604.7 ms |
 
-*Notes on Latency Discrepancy:* Phase 3B/3C recorded initial end-to-end warm query latency (Mean: 251.3 ms for Hybrid, 2,822.2 ms total for Hybrid+CE). Phase 3D recorded component-level profiling during ablation runs (Mean: 195.6 ms, P50 Median: 188.6 ms for Hybrid; Mean: 2,645.8 ms, P50 Median: 2,604.7 ms for Cross-Encoder).
+*Notes on Latency Discrepancy:* Warm Retrieval recorded initial end-to-end warm query latency (Mean: 251.3 ms for Hybrid, 2,822.2 ms total for Hybrid+CE). Retrieval Ablation recorded component-level profiling during ablation runs (Mean: 195.6 ms, P50 Median: 188.6 ms for Hybrid; Mean: 2,645.8 ms, P50 Median: 2,604.7 ms for Cross-Encoder).
 
 ### 6.2 Granular Breakdown: Single-Hop (30) vs. Multi-Chunk (20)
 
@@ -123,14 +123,14 @@ All experiments adhere to strict evaluation guidelines:
 ### 6.3 Architectural Selection Rationales
 1. **Why Hybrid Retrieval was selected:** Sparse BM25 excels at exact keyword matching (hyperparameters, paper IDs, author names), achieving 96.67% Recall@5 and 100.0% Recall@10 on single-hop queries. Dense embedding captures semantic equivalence across conceptual paraphrases. RRF fuses them without requiring arbitrary score normalization, raising multi-chunk complete evidence set retrieval to 60.0% (12/20), compared to 35.0% for BM25 and 50.0% for Dense.
 2. **Why Top-10 was selected:** Moving from top-5 to top-10 increases Hybrid recall from 0.8400 to 0.9100 (+7.0%) and overall Complete Evidence Set retrieval from 0.7200 to 0.8400 (+12.0%), while easily fitting into the 4096-token generation budget.
-3. **Why Cross-Encoder was not enabled by default:** In Phase 3D ablations, the cross-encoder added +2,450 ms per query (increasing latency from 195.6 ms to 2,645.8 ms, a 13.5x penalty) on CPU. Furthermore, for multi-chunk synthesis, it slightly reduced Recall@10 (0.7500 vs 0.7750) and Complete Evidence Set@10 (0.5500 vs 0.6000) by penalizing complementary secondary chunks that lacked standalone lexical match with the full prompt.
-4. **Effect of BGE Query Instructions:** In Phase 3D ablations, prepending BGE domain instructions (*"Represent this sentence for searching relevant passages:"*) improved dense MRR from 0.5849 to 0.6905 (+0.1056 MRR), demonstrating substantial ranking gains on specialized academic queries.
+3. **Why Cross-Encoder was not enabled by default:** In Retrieval Ablation ablations, the cross-encoder added +2,450 ms per query (increasing latency from 195.6 ms to 2,645.8 ms, a 13.5x penalty) on CPU. Furthermore, for multi-chunk synthesis, it slightly reduced Recall@10 (0.7500 vs 0.7750) and Complete Evidence Set@10 (0.5500 vs 0.6000) by penalizing complementary secondary chunks that lacked standalone lexical match with the full prompt.
+4. **Effect of BGE Query Instructions:** In Retrieval Ablation ablations, prepending BGE domain instructions (*"Represent this sentence for searching relevant passages:"*) improved dense MRR from 0.5849 to 0.6905 (+0.1056 MRR), demonstrating substantial ranking gains on specialized academic queries.
 
 ---
 
-## 7. Retrieval Ablation Study (Phase 3D)
+## 7. Retrieval Ablation Study (Retrieval Ablation)
 
-In Phase 3D, 16 controlled configurations were benchmarked to isolate the effects of instruction tuning, candidate pool sizing, and reranker depth (with key representative results shown below):
+In Retrieval Ablation, 16 controlled configurations were benchmarked to isolate the effects of instruction tuning, candidate pool sizing, and reranker depth (with key representative results shown below):
 
 | Configuration | Output $k$ | Query Instruction | Recall@10 | MRR | Complete Set@10 (Overall) | Total Latency (Mean) | Total Latency (P50 Median) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -146,12 +146,12 @@ In Phase 3D, 16 controlled configurations were benchmarked to isolate the effect
 
 ---
 
-## 8. Generation Evaluation (Phase 4D.2)
+## 8. Generation Evaluation (Full Generation Benchmark)
 
 The generation benchmark evaluated all 75 questions end-to-end on local `qwen2.5:3b` via Ollama under CPU execution.
 
 ### 8.1 Performance Breakdown Across Strata
-*(Recorded metrics from `phase_4d2_generation_summary.json` and `phase_4d2_generation_results.jsonl`):*
+*(Recorded metrics from `grounded_generation_summary.json` and `grounded_generation_results.jsonl`):*
 
 | Metric | Single-Hop (`F001`–`F030`) | Multi-Chunk (`M001`–`M020`) | Unanswerable (`U001`–`U025`) | Overall Benchmark (75) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -174,8 +174,8 @@ The generation benchmark evaluated all 75 questions end-to-end on local `qwen2.5
 
 ## 9. Citation and Reliability Analysis
 
-### 9.1 Multi-Signal Answerability ROC Analysis (Phase 3E)
-Phase 3E evaluated five retrieval signals to determine whether retrieval relevance can filter unanswerable questions:
+### 9.1 Multi-Signal Answerability ROC Analysis (Reliability Evaluation)
+Reliability Evaluation evaluated five retrieval signals to determine whether retrieval relevance can filter unanswerable questions:
 
 | Signal | ROC-AUC | PR-AUC (Answerable) | Answerable Mean (Std) | Unanswerable Mean (Std) | Score Overlap Range |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -207,11 +207,11 @@ A forensic audit confirmed that zero citations referenced nonexistent papers, bu
 > [!IMPORTANT]
 > In strict compliance with research methodology, human review is officially reported as **NOT COMPLETED**. Automated metrics are never substituted for human judgments.
 
-A stratified representative sample of 20 questions was prepared in Phase 5B:
+A stratified representative sample of 20 questions was prepared in Human Review Tracking:
 - **10 Single-Hop Questions:** `F001`–`F010` ([review_batches/REVIEW_BATCHES.md](review_batches/REVIEW_BATCHES.md))
 - **5 Multi-Chunk Questions:** `M002`, `M004`, `M007`, `M008`, `M010` ([review_batches/REVIEW_BATCHES.md](review_batches/REVIEW_BATCHES.md))
 - **5 Unanswerable Questions:** `U001`, `U008`, `U016`, `U021`, `U024` ([review_batches/REVIEW_BATCHES.md](review_batches/REVIEW_BATCHES.md))
-- **Consolidated Tracking Ledger:** [PHASE_5_HUMAN_REVIEW.md](PHASE_5_HUMAN_REVIEW.md)
+- **Consolidated Tracking Ledger:** [HUMAN_REVIEW_REPORT.md](HUMAN_REVIEW_REPORT.md)
 
 All fields (`Correctness`, `Completeness`, `Evidence Support`, `Citation Quality`, `Abstention Appropriateness`) remain initialized to `pending`.
 
@@ -263,8 +263,8 @@ By combining hybrid sparse-dense search, canonical chunk identifiers, automated 
 ## High-Priority Bug Triage & Reliability Audit
 
 > **Status:** Read-Only Bug Triage Complete — Zero Changes Implemented  
-> **Evaluation Phase:** Phase 5B Readiness  
-> **Source Evidence:** Phase 4D.2 Full Generation Benchmark, Phase 5A / 5A.1 Forensic Audits
+> **Evaluation Stage:** Human Review Tracking Readiness  
+> **Source Evidence:** Full Generation Benchmark Full Generation Benchmark, Human Review Setup / 5A.1 Forensic Audits
 
 ---
 
@@ -291,7 +291,7 @@ By combining hybrid sparse-dense search, canonical chunk identifiers, automated 
   - `F002`: Emitted `[Doc 6 | ID: 2611.14413#c0_4fc8292d24f5a312]`. The chunk was actually present at `Doc 7`.
   - `M010`: Emitted `[Doc 3 | ID: 2611.14459#c14_aef2e75c65f8ed2e]` (actual position was `Doc 5`), and `[Doc 1 | ID: 2611.14421#c4_e4fd44873ce94cda]` (actual position was `Doc 2`).
 - **Impact:** In an interactive portfolio demo, clicking the `[Doc 1]` badge would navigate to the wrong document passage, giving the appearance of severe hallucination or pipeline failure despite the chunk ID hash being genuinely grounded.
-- **Recommended Action (Post-Phase 5):**
+- **Recommended Action (Post-Review):**
   - Implement an automated citation post-processor: When `[Doc X | ID: <canonical_id>]` is parsed, look up `<canonical_id>` directly in `included_chunk_ids` and rewrite `Doc X` to the true index `Doc Y` before rendering to the user or validator.
 
 #### `BUG-P0-2`: Under-Abstention on Unanswerable Question
@@ -299,7 +299,7 @@ By combining hybrid sparse-dense search, canonical chunk identifiers, automated 
 - **Evidence:**
   - `U016`: The benchmark asks for TabPFN fine-tuning hyperparameters (learning rate and weight decay) on impact sensitivity data. Paper `2611.14462` applies TabPFN strictly zero-shot, so training hyperparameters do not exist in the corpus. Rather than abstaining, the model emitted an answer with a malformed citation `[Doc 5 | ID: c25_aecfbec8d72cba81]`.
 - **Impact:** Violates the core reliability promise of ScholarRAG by generating ungrounded claims when confronted with missing data.
-- **Recommended Action (Post-Phase 5):**
+- **Recommended Action (Post-Review):**
   - Inject negative constraint instructions into the system prompt: *"If a question asks for specific quantitative hyperparameters, values, or code settings and the context only mentions zero-shot evaluation without stating these values, you MUST abstain with INSUFFICIENT_EVIDENCE."*
 
 ---
@@ -312,7 +312,7 @@ By combining hybrid sparse-dense search, canonical chunk identifiers, automated 
   - In `M001` and `M003`, both required gold chunks were retrieved in the top-10 context, but the model responded with `INSUFFICIENT_EVIDENCE`.
   - In single-hop factual questions `F006` and `F008`, gold chunks were retrieved at ranks 2 and 3, yet the model refused to answer.
 - **Impact:** Reduces effective answer recall; the system refuses to answer questions that a human researcher could easily synthesize from the provided context.
-- **Recommended Action (Post-Phase 5):**
+- **Recommended Action (Post-Review):**
   - Introduce structured multi-hop reasoning prompts (e.g. asking the model to first list relevant facts extracted from Doc A and Doc B before concluding whether evidence is sufficient to synthesize an answer).
 
 #### `BUG-P1-2`: Incomplete Multi-Chunk Synthesis
@@ -320,7 +320,7 @@ By combining hybrid sparse-dense search, canonical chunk identifiers, automated 
 - **Evidence:**
   - `M002`: Question asks for (1) how LoRA achieves efficiency and (2) how authors experimentally test margin predictions beyond linear approximations. The model answered the LoRA definition and cited `2611.14397#c1`, but completely omitted the experimental transfer discussion from `2611.14397#c19`.
 - **Impact:** Answer completeness suffers; multi-hop questions are answered superficially.
-- **Recommended Action (Post-Phase 5):**
+- **Recommended Action (Post-Review):**
   - Prompt the model to verify that all conjunctions and comparative clauses in the prompt are addressed and cited.
 
 #### `BUG-P1-3`: Token Transcription Stutters in Citation Identifiers
@@ -329,7 +329,7 @@ By combining hybrid sparse-dense search, canonical chunk identifiers, automated 
   - `F020`: The model emitted `2611.14492#c1_2611.14492#c1_efeb3520ad98d546` (doubled prefix).
   - `M008`: The model emitted `261.14401#c30_ec3ed89ae150a1c8` (dropped a `1` in `2611`).
 - **Impact:** The citations fail strict Level 1 regex validation even though the underlying source chunk is verified and relevant.
-- **Recommended Action (Post-Phase 5):**
+- **Recommended Action (Post-Review):**
   - Implement a fallback Levenshtein / fuzzy string matcher in the citation validator that matches corrupted IDs back to context chunk IDs when distance $\le 2$.
 
 ---
@@ -353,7 +353,7 @@ By combining hybrid sparse-dense search, canonical chunk identifiers, automated 
 
 ---
 
-## Phase 6C: Repository Audit & Portfolio Handoff
+## Repository Audit & Handoff: Repository Audit & Portfolio Handoff
 
 **Project Title:** ScholarRAG — Evaluated Hybrid RAG System for Question Answering over ML Research Papers  
 **Evaluation Benchmark:** Frozen 75-Question Stratified Benchmark (`scholarrag_eval_v1.json`)  
@@ -465,7 +465,7 @@ Evaluated across all 50 answerable questions (`F001`–`F030` and `M001`–`M020
 
 ### 5. Generation and Citation Evaluation Results
 
-Evaluated across all 75 benchmark questions using local `qwen2.5:3b` via Ollama under CPU execution (`phase_4d2_generation_summary.json`):
+Evaluated across all 75 benchmark questions using local `qwen2.5:3b` via Ollama under CPU execution (`grounded_generation_summary.json`):
 
 | Evaluation Metric | Single-Hop (`F001`–`F030`) | Multi-Chunk (`M001`–`M020`) | Unanswerable (`U001`–`U025`) | Benchmark Total (75) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -492,7 +492,7 @@ Evaluated across all 75 benchmark questions using local `qwen2.5:3b` via Ollama 
 
 1. **Hybrid Retrieval Pareto Optimality**: Standalone BM25 achieved 100% recall on single-hop queries but degraded on conceptual multi-chunk synthesis (62.5% Recall@10). Standalone dense embeddings captured semantics but missed exact keyword identifiers. Hybrid RRF achieved 0.9100 Recall@10 and 0.7473 MRR with sub-200ms latency (P50: 188.6 ms).
 2. **Instruction Tuning Impact**: Prepending domain-specific task instructions (*"Represent this sentence for searching relevant passages:"*) improved standalone dense MRR from 0.5849 to 0.6905 (+18.0% relative improvement) on specialized scientific queries.
-3. **Retrieval Scores Cannot Establish Answerability (Phase 3E)**: Analysis across 5 retrieval score signals demonstrated that score thresholding cannot reliably separate answerable from unanswerable queries (best signal `ce_top1` admitted 4 unanswerables, a 16% false accept rate, and rejected 1 answerable). Factual verification must be performed by the generator.
+3. **Retrieval Scores Cannot Establish Answerability (Reliability Evaluation)**: Analysis across 5 retrieval score signals demonstrated that score thresholding cannot reliably separate answerable from unanswerable queries (best signal `ce_top1` admitted 4 unanswerables, a 16% false accept rate, and rejected 1 answerable). Factual verification must be performed by the generator.
 4. **Local CPU Generation Overhead**: 3B LLM inference on CPU generates ~5–12 tokens/sec, requiring ~100–120s per substantive answer, establishing local GPU/GGUF acceleration as a necessary production enhancement.
 
 ---
@@ -552,8 +552,8 @@ tests\test_cross_encoder_reranker.py .......                             [ 44%]
 tests\test_grounded_generator.py ..............                          [ 60%]
 tests\test_metadata.py .....                                             [ 66%]
 tests\test_pdf_parser.py ....                                            [ 70%]
-tests\test_phase_3e_reliability.py ......                                [ 77%]
-tests\test_phase_4d1_regression.py ..........                            [ 89%]
+tests\test_reliability_evaluation.py ......                                [ 77%]
+tests\test_citation_regression.py ..........                            [ 89%]
 tests\test_retrieval_filters.py ...                                      [ 93%]
 tests\test_text_cleaner.py ......                                        [100%]
 
@@ -587,14 +587,14 @@ In accordance with strict portfolio integrity rules:
 
 ---
 
-### 11. Files Modified During Phase 6C
+### 11. Files Modified During Repository Audit & Handoff
 
 | Action | File | Description |
 | :--- | :--- | :--- |
 | **Modified** | `README.md` | Updated test badge and counts (86 passing tests), updated ablation suite count (16 configurations), removed trailing whitespace, verified clean git diff. |
 | **Modified** | `evaluation/RESUME_RESULTS_SUMMARY.md` | Corrected ablation suite count from 12 to 16 configurations. |
 | **Modified** | `evaluation/FINAL_PROJECT_EVALUATION_REPORT.md` | Corrected ablation suite count from 12 to 16 configurations. |
-| **Created** | `evaluation/PHASE_6C_FINAL_HANDOFF.md` | This comprehensive portfolio handoff report. |
+| **Created** | `evaluation/PORTFOLIO_HANDOFF_ARCHIVE.md` | This comprehensive portfolio handoff report. |
 
 ---
 
@@ -602,7 +602,7 @@ In accordance with strict portfolio integrity rules:
 
 The repository is technically complete. The only remaining tasks are visual and human grading steps:
 1. **Manual Screenshot Capture**: Open Windows Terminal / iTerm2, run the 4 commands in `docs/assets/SCREENSHOT_CAPTURE_GUIDE.md`, capture PNG screenshots, and place them into `docs/assets/`.
-2. **Manual Human Evaluation**: Complete the manual correctness scoring in `evaluation/review_batches/` according to the criteria in `PHASE_5_HUMAN_REVIEW.md` and record judgments in `PHASE_5_HUMAN_REVIEW.md`.
+2. **Manual Human Evaluation**: Complete the manual correctness scoring in `evaluation/review_batches/` according to the criteria in `HUMAN_REVIEW_REPORT.md` and record judgments in `HUMAN_REVIEW_REPORT.md`.
 3. **Intentional Git Commit**: When satisfied, perform a clean, intentional git commit of the portfolio repository.
 
 ---

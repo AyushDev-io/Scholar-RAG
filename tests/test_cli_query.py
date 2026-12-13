@@ -1,4 +1,4 @@
-"""Unit tests for ScholarRAG CLI query and citation reconciliation (Phase 6B)."""
+"""Unit tests for ScholarRAG CLI query and citation reconciliation."""
 from retrieval.dense_retriever import RetrievedChunk
 from generation.citation_validator import CitationRecord, CitationSummary
 from generation.grounded_answer_generator import GroundedAnswerRecord, ContextBudgetInfo

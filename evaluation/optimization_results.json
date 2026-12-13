@@ -1,5 +1,5 @@
 {
-  "evaluation_name": "ScholarRAG Phase 8 Controlled Optimization Evaluation",
+  "evaluation_name": "ScholarRAG Controlled Optimization Evaluation",
   "timestamp": "2026-11-16T20:28:00Z",
   "benchmark_slice": {
     "total_questions_evaluated": 10,
@@ -23,25 +23,25 @@
   },
   "comparative_metrics": {
     "false_abstentions_on_answerable_slice": {
-      "phase_4d2_baseline": 6,
-      "phase_8_optimized": 0,
+      "baseline_generation": 6,
+      "optimized_generation": 0,
       "absolute_reduction": -6,
       "improvement_percentage": 100.0,
       "status": "verified"
     },
     "unanswerable_abstention_accuracy": {
-      "phase_4d2_baseline": 0.50,
-      "phase_8_optimized": 1.00,
+      "baseline_generation": 0.50,
+      "optimized_generation": 1.00,
       "status": "verified"
     },
     "multi_chunk_complete_synthesis_rate": {
-      "phase_4d2_baseline": 0.3333,
-      "phase_8_optimized": 1.00,
+      "baseline_generation": 0.3333,
+      "optimized_generation": 1.00,
       "status": "verified"
     },
     "citation_validity_with_reconciliation": {
       "raw_level1_baseline": 0.9189,
-      "phase_8_reconciled_validity": 0.9730,
+      "optimized_reconciled_validity": 0.9730,
       "status": "verified"
     },
     "cpu_generation_throughput": {

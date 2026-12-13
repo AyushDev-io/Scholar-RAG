@@ -1,12 +1,11 @@
 """Grounded answer generation orchestrating Hybrid RRF retrieval, context budgeting,
-and explicit citation prompt execution (Phase 4B).
+and explicit citation prompt execution.
 """
 import re
 import time
 from typing import List, Optional, Tuple
 from pydantic import BaseModel, Field
 
-from configs.config import get_settings
 from configs.logger import setup_logger
 from retrieval.dense_retriever import RetrievedChunk
 from retrieval.hybrid_retriever import HybridRetriever, get_hybrid_retriever
@@ -25,17 +24,6 @@ SHORT_REFUSAL_PHRASES = (
     "INSUFFICIENT EVIDENCE",
     "NOT ENOUGH EVIDENCE",
     "CANNOT BE ANSWERED",
-)
-
-EXPLANATION_REFUSAL_PHRASES = (
-    "DOES NOT CONTAIN",
-    "DOES NOT MENTION",
-    "DOES NOT SPECIFY",
-    "DOES NOT PROVIDE",
-    "NO INFORMATION",
-    "NOT POSSIBLE TO ANSWER",
-    "CANNOT BE ANSWERED",
-    "NO EVIDENCE",
 )
 
 # Strict system prompt enforcing grounded reasoning, explicit citations, multi-chunk synthesis, and reliable refusal
@@ -242,9 +230,6 @@ class GroundedAnswerGenerator:
         if has_citation:
             logger.info("Leading INSUFFICIENT_EVIDENCE detected, but substantive answer with citations followed. Overriding refusal.")
             return False, None
-
-        if any(phrase in remainder.upper() for phrase in EXPLANATION_REFUSAL_PHRASES):
-            return True, INSUFFICIENT_EVIDENCE_REFUSAL
 
         return True, INSUFFICIENT_EVIDENCE_REFUSAL
 

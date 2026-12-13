@@ -117,9 +117,23 @@ class PDFParser:
         self.processed_dir = processed_dir or settings.storage.get_processed_dir()
         self.processed_dir.mkdir(parents=True, exist_ok=True)
 
+    @staticmethod
+    def _extract_largest_font_title(page: fitz.Page) -> str:
+        """Finds the text span with the largest font size on a page."""
+        max_size = 0.0
+        candidate = ""
+        for block in page.get_text("dict").get("blocks", []):
+            for line in block.get("lines", []):
+                for span in line.get("spans", []):
+                    size = span.get("size", 0.0)
+                    text = span.get("text", "").strip()
+                    if size > max_size and len(text) > 4:
+                        max_size = size
+                        candidate = text
+        return candidate
+
     def extract_title(self, doc: fitz.Document, default_title: str = "") -> str:
         """Extracts the title from PDF metadata or page 1 largest font text block."""
-        # Check metadata
         meta_title = doc.metadata.get("title", "") if doc.metadata else ""
         if meta_title and len(meta_title.strip()) > 5 and not meta_title.strip().lower().endswith(".pdf"):
             return clean_text(meta_title)
@@ -127,22 +141,8 @@ class PDFParser:
         if default_title:
             return default_title
 
-        # Heuristic from page 1: find highest size font text span
         if len(doc) > 0:
-            page = doc[0]
-            blocks = page.get_text("dict").get("blocks", [])
-            max_size = 0.0
-            candidate_title = ""
-            for b in blocks:
-                if "lines" in b:
-                    for line in b["lines"]:
-                        for span in line.get("spans", []):
-                            size = span.get("size", 0.0)
-                            text = span.get("text", "").strip()
-                            if size > max_size and len(text) > 4:
-                                max_size = size
-                                candidate_title = text
-
+            candidate_title = self._extract_largest_font_title(doc[0])
             if candidate_title:
                 return clean_text(candidate_title)
 
@@ -283,12 +283,12 @@ class PDFParser:
     def load_parsed_document(self, arxiv_id: str) -> Optional[ParsedDocument]:
         """Loads a previously parsed document if it exists."""
         target_file = self.processed_dir / f"{arxiv_id}.jsonl"
-        if target_file.exists():
-            try:
-                with open(target_file, "r", encoding="utf-8") as f:
-                    line = f.readline().strip()
-                    if line:
-                        return ParsedDocument.from_jsonl(line)
-            except Exception as e:
-                logger.error(f"Failed to load parsed document {target_file}: {e}")
-        return None
+        if not target_file.exists():
+            return None
+        try:
+            with open(target_file, "r", encoding="utf-8") as f:
+                line = f.readline().strip()
+                return ParsedDocument.from_jsonl(line) if line else None
+        except Exception as e:
+            logger.error(f"Failed to load parsed document {target_file}: {e}")
+            return None

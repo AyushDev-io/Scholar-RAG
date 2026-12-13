@@ -1,4 +1,4 @@
-"""Regression tests for Phase 4D.1 Citation Parsing and Grounded Generation."""
+"""Regression tests for Citation Parsing and Grounded Generation."""
 from unittest.mock import MagicMock
 
 from retrieval.dense_retriever import RetrievedChunk
@@ -31,7 +31,7 @@ def make_chunk(
     )
 
 
-class TestPhase4D1CitationParsing:
+class TestCanonicalCitationParsing:
     """Regression tests verifying canonical chunk ID parsing with '#' character."""
 
     def test_canonical_chunk_id_with_hash(self):
@@ -50,7 +50,7 @@ class TestPhase4D1CitationParsing:
             chunk_id="2611.14397#c1_be58ee527444f3a2",
             text="low - rank adaptation ( lora ) is the de facto method for parameter - efficient finetuning"
         )
-        # Exact generated text from Phase 4D pilot
+        # Exact generated text from grounded generation pilot
         raw_answer = (
             "Low-Rank Adaptation (LoRA) is a method for parameter-efficient fine-tuning of large neural networks, "
             "achieving strong task adaptation with minimal trainable parameters and low optimization cost. "
@@ -103,7 +103,7 @@ class TestPhase4D1CitationParsing:
         assert summary.citation_validity_rate == 1.0
 
 
-class TestPhase4D1PromptAndGenerationReliability:
+class TestPromptAndGenerationReliability:
     """Tests verifying prompt rules, degenerate generation prevention, and response handling."""
 
     def test_system_prompt_rules_present(self):

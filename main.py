@@ -6,17 +6,13 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from configs.config import get_settings
-from configs.logger import setup_logger
 from ingestion.pipeline import IngestionPipeline, run_ingest
-from scripts.build_index import main as build_index_main
-from generation.answer_generator import BaselineAnswerGenerator
-
-logger = setup_logger("main")
+from scripts.build_index import index_chunks, main as build_index_main
+from generation.grounded_answer_generator import GroundedAnswerGenerator
 
 
 def run_pilot():
-    """Runs end-to-end pilot: ingests 30 papers, indexes them, and executes a baseline query."""
+    """Runs end-to-end pilot: ingests 30 papers, indexes them, and executes a grounded query."""
     print("=" * 70)
     print("STARTING SCHOLARRAG PILOT PIPELINE (30 PAPERS)")
     print("=" * 70)
@@ -28,26 +24,13 @@ def run_pilot():
 
     # 2. Index Building
     print("\n[Pilot] Building vector index...")
-    from retrieval.embedder import get_embedder
-    from retrieval.vector_store import QdrantVectorStore
-
-    settings = get_settings()
-    embedder = get_embedder()
-    vector_store = QdrantVectorStore(
-        collection_name=settings.storage.collection_name,
-        vector_size=embedder.dimension
-    )
-
-    chunk_texts = [c.text for c in chunks]
-    embeddings = embedder.embed_texts(chunk_texts, show_progress_bar=True)
-    vector_store.insert_chunks(chunks, embeddings)
-    info = vector_store.get_collection_info()
+    info = index_chunks(chunks)
     print(f"[Pilot] Vector store populated: {info['points_count']} points.")
 
     # 3. Test Query
     test_q = "What is retrieval augmented generation and how does it reduce hallucination?"
-    print(f"\n[Pilot] Testing baseline query: '{test_q}'")
-    generator = BaselineAnswerGenerator(top_k=5)
+    print(f"\n[Pilot] Testing grounded query: '{test_q}'")
+    generator = GroundedAnswerGenerator(top_k=5)
     result = generator.answer_question(test_q)
 
     print("\n" + "-" * 70)
@@ -59,7 +42,7 @@ def run_pilot():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="ScholarRAG - Phase 1 CLI")
+    parser = argparse.ArgumentParser(description="ScholarRAG CLI")
     subparsers = parser.add_subparsers(dest="command", help="Command to execute")
 
     # Pilot
@@ -81,10 +64,6 @@ def main():
     query_p.add_argument("--no-evidence", action="store_true", default=False, help="Omit detailed evidence passages")
     query_p.add_argument("--json", action="store_true", default=False, help="Output raw JSON record")
 
-    # Evaluate
-    eval_p = subparsers.add_parser("evaluate", help="Run baseline evaluation")
-    eval_p.add_argument("--top-k", type=int, default=5, help="Retrieval top-k")
-
     args = parser.parse_args()
 
     if args.command == "pilot":
@@ -104,10 +83,6 @@ def main():
             cmd_args.append("--json")
         sys.argv = cmd_args
         query_main()
-    elif args.command == "evaluate":
-        from evaluation.baseline_report import main as eval_main
-        sys.argv = [sys.argv[0], "--top-k", str(args.top_k)]
-        eval_main()
     else:
         parser.print_help()
 

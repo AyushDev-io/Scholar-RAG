@@ -1,5 +1,5 @@
-"""Unit and regression tests for Phase 3D retrieval ablation metrics and evaluation harness."""
-from scripts.run_phase_3d_ablation import (
+"""Unit and regression tests for retrieval ablation metrics and evaluation harness."""
+from scripts.run_retrieval_ablation import (
     compute_metrics_for_question,
     aggregate_group_metrics,
     calc_stats,

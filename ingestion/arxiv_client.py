@@ -3,7 +3,7 @@ import json
 import re
 import time
 from pathlib import Path
-from typing import Dict, Generator, List, Optional, Set
+from typing import Dict, Generator, List, Optional
 import arxiv
 from pydantic import BaseModel
 
@@ -56,44 +56,28 @@ class ArxivClient:
         self.settings = get_settings()
         self.metadata_path = metadata_path or self.settings.arxiv.get_metadata_path()
         self.metadata_path.parent.mkdir(parents=True, exist_ok=True)
-        self._existing_ids: Set[str] = self._load_existing_ids()
-
-    def _load_existing_ids(self) -> Set[str]:
-        """Loads arXiv IDs already saved in local metadata JSONL."""
-        existing = set()
-        if self.metadata_path.exists():
-            with open(self.metadata_path, "r", encoding="utf-8") as f:
-                for line in f:
-                    line = line.strip()
-                    if line:
-                        try:
-                            meta = PaperMetadata.from_jsonl(line)
-                            existing.add(meta.arxiv_id)
-                        except Exception as e:
-                            logger.warning(f"Error parsing existing metadata line: {e}")
-        logger.info(f"Loaded {len(existing)} existing paper records from {self.metadata_path}")
-        return existing
 
     def load_all_metadata(self) -> Dict[str, PaperMetadata]:
         """Loads all existing metadata records mapped by arxiv_id."""
-        records = {}
-        if self.metadata_path.exists():
-            with open(self.metadata_path, "r", encoding="utf-8") as f:
-                for line in f:
-                    line = line.strip()
-                    if line:
-                        try:
-                            meta = PaperMetadata.from_jsonl(line)
-                            records[meta.arxiv_id] = meta
-                        except Exception as e:
-                            logger.warning(f"Error parsing metadata line: {e}")
+        if not self.metadata_path.exists():
+            return {}
+        records: Dict[str, PaperMetadata] = {}
+        with open(self.metadata_path, "r", encoding="utf-8") as f:
+            for line in f:
+                stripped = line.strip()
+                if not stripped:
+                    continue
+                try:
+                    meta = PaperMetadata.from_jsonl(stripped)
+                    records[meta.arxiv_id] = meta
+                except Exception as e:
+                    logger.warning(f"Error parsing metadata line: {e}")
         return records
 
     def save_metadata(self, metadata: PaperMetadata) -> None:
         """Appends a paper metadata record to the JSONL file."""
         with open(self.metadata_path, "a", encoding="utf-8") as f:
             f.write(metadata.to_jsonl() + "\n")
-        self._existing_ids.add(metadata.arxiv_id)
 
     def update_metadata_status(
         self,

@@ -1,6 +1,6 @@
 {
-  "calibration_dataset_id": "phase_3e_calibration_v1",
-  "description": "Within-corpus calibration dataset of 15 questions for ScholarRAG Phase 3E. Completely independent from the 75 frozen benchmark questions and gold chunk references.",
+  "calibration_dataset_id": "reliability_calibration_v1",
+  "description": "Within-corpus calibration dataset of 15 questions for ScholarRAG reliability calibration. Completely independent from the 75 frozen benchmark questions and gold chunk references.",
   "dataset_type": "within_corpus_calibration",
   "num_questions": 15,
   "category_counts": {

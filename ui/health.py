@@ -1,4 +1,4 @@
-"""Health check utilities for ScholarRAG local services (Ollama, Qdrant, BM25)."""
+"""Health check utilities for ScholarRAG local services (Ollama and Qdrant)."""
 from pathlib import Path
 from typing import Any, Dict
 import requests
@@ -42,7 +42,7 @@ def check_ollama_status(
             "models_installed": [],
             "message": f"Ollama HTTP {resp.status_code}"
         }
-    except Exception as e:
+    except Exception:
         return {
             "available": False,
             "model_available": False,
@@ -89,14 +89,3 @@ def check_qdrant_status() -> Dict[str, Any]:
             "collection_name": collection_name,
             "message": f"Qdrant collection error: {str(e)[:60]}"
         }
-
-
-def check_bm25_status() -> Dict[str, Any]:
-    """Checks if pre-built BM25 sparse index exists on disk."""
-    bm25_path = PROJECT_ROOT / "storage" / "bm25" / "bm25_corpus.pkl"
-    available = bm25_path.exists()
-    return {
-        "available": available,
-        "path": str(bm25_path),
-        "message": "BM25 index ready" if available else "BM25 corpus file missing"
-    }

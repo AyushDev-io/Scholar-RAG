@@ -1,19 +1,19 @@
-# ScholarRAG — Phase 5: Human Review Protocol, Integrity Audit & Metrics Reconciliation
+# ScholarRAG — Human Review: Human Review Protocol, Integrity Audit & Metrics Reconciliation
 
-> Consolidated report merging Phases 5A, 5A.1, 5B, and 5F.
+> Consolidated report merging Human Review Setup, Integrity Audit, Tracking, and Metrics Reconciliation.
 
 ---
 
 ## Contents
 
-1. **Phase 5F: Metrics Reconciliation & Audit Log** *(originally `PHASE_5F_METRICS_RECONCILIATION.md`)*
-2. **Phase 5B: Consolidated Human Review Tracker (20 Representative Questions)** *(originally `PHASE_5B_HUMAN_REVIEW_TRACKER.md`)*
-3. **Phase 5A: Human Review Guide & Citation Failure Audit** *(originally `PHASE_5A_HUMAN_REVIEW_GUIDE.md`)*
-4. **Phase 5A.1: Review Packet Integrity Reconciliation** *(originally `PHASE_5A1_INTEGRITY_RECONCILIATION.md`)*
+1. **Metrics Reconciliation: Metrics Reconciliation & Audit Log** *(originally `METRICS_RECONCILIATION_ARCHIVE.md`)*
+2. **Human Review Tracking: Consolidated Human Review Tracker (20 Representative Questions)** *(originally `HUMAN_REVIEW_TRACKER_ARCHIVE.md`)*
+3. **Human Review Setup: Human Review Guide & Citation Failure Audit** *(originally `HUMAN_REVIEW_GUIDE_ARCHIVE.md`)*
+4. **Review Integrity Audit: Review Packet Integrity Reconciliation** *(originally `REVIEW_INTEGRITY_ARCHIVE.md`)*
 
 ---
 
-## Part 1: Phase 5F: Metrics Reconciliation & Audit Log
+## Part 1: Metrics Reconciliation: Metrics Reconciliation & Audit Log
 
 **Audit Date:** 2026-11-15  
 **Auditor:** Senior ML Engineer & RAG Evaluation Researcher  
@@ -26,14 +26,14 @@
 
 | Claim / Metric Category | Original Value in Final Report / Summary | Corrected Authoritative Value | Source Artifact | Resolution Status | Explanatory Notes |
 | :--- | :--- | :--- | :--- | :---: | :--- |
-| **Complete Evidence Set Retrieval** | 0.8400 described loosely as evidence retrieval | **Overall Answerable CES@10: 0.8400 (42/50); Multi-Chunk CES@10: 0.6000 (12/20)** | `hybrid_rrf_retrieval_v1.json`, `phase_3d_ablation_results.json` | **Resolved** | The 84% figure applies across all 50 answerable questions (including 30 single-hop questions with 100% CES). For multi-chunk synthesis alone, CES@10 is 60.0% (12/20). Explicitly labeled with denominators. |
-| **Citation Validity Claims** | "Zero hallucinated papers or hashes across 75 questions" | **Level 1 Citation Validity: 91.89% (68/74 citations)** | `phase_4d2_generation_summary.json`, `phase_5a_citation_failure_audit.json` | **Resolved** | Removed blanket claim of "zero hallucinated citations". Exactly 6 citations (8.11%) failed Level 1 validation: 4 document-index swaps (`F002`, `M010`), 1 arXiv typo (`M008`), and 1 prefix error (`U016`). Clarified that Level 1 validity is syntactic and does not prove semantic claim entailment. |
-| **Unanswerable Abstention Rate** | "96.0% correct abstention rate" | **Observed unanswerable-question abstention rate: 96.0% (24/25)** | `phase_4d2_generation_summary.json`, `aggregate_unanswerable_25` | **Resolved** | Clarified as behavioral model refusal rate (`INSUFFICIENT_EVIDENCE` emitted on 24/25 unanswerable questions; 1 attempted answer `U016`). Not labeled as verified correct abstention, as human validation remains pending. |
-| **Benchmark Generation Latency (Median)** | Median P50: 107.57 s | **Median P50: 103.90 s (Mean: 115.75 s, P95: 153.53 s)** | `phase_4d2_generation_summary.json` (`aggregate_all_75`), `phase_4d2_generation_results.jsonl` | **Resolved** | The 107.57s value was an inadvertent transcription confusion with the single-hop median (107.36s). Direct re-computation from all 75 per-question records confirms Median P50 = 103.90s, Mean = 115.75s, P95 = 153.53s. Mean total pipeline latency is 116.02s. |
+| **Complete Evidence Set Retrieval** | 0.8400 described loosely as evidence retrieval | **Overall Answerable CES@10: 0.8400 (42/50); Multi-Chunk CES@10: 0.6000 (12/20)** | `hybrid_rrf_retrieval_v1.json`, `retrieval_ablation_results.json` | **Resolved** | The 84% figure applies across all 50 answerable questions (including 30 single-hop questions with 100% CES). For multi-chunk synthesis alone, CES@10 is 60.0% (12/20). Explicitly labeled with denominators. |
+| **Citation Validity Claims** | "Zero hallucinated papers or hashes across 75 questions" | **Level 1 Citation Validity: 91.89% (68/74 citations)** | `grounded_generation_summary.json`, `citation_failure_audit.json` | **Resolved** | Removed blanket claim of "zero hallucinated citations". Exactly 6 citations (8.11%) failed Level 1 validation: 4 document-index swaps (`F002`, `M010`), 1 arXiv typo (`M008`), and 1 prefix error (`U016`). Clarified that Level 1 validity is syntactic and does not prove semantic claim entailment. |
+| **Unanswerable Abstention Rate** | "96.0% correct abstention rate" | **Observed unanswerable-question abstention rate: 96.0% (24/25)** | `grounded_generation_summary.json`, `aggregate_unanswerable_25` | **Resolved** | Clarified as behavioral model refusal rate (`INSUFFICIENT_EVIDENCE` emitted on 24/25 unanswerable questions; 1 attempted answer `U016`). Not labeled as verified correct abstention, as human validation remains pending. |
+| **Benchmark Generation Latency (Median)** | Median P50: 107.57 s | **Median P50: 103.90 s (Mean: 115.75 s, P95: 153.53 s)** | `grounded_generation_summary.json` (`aggregate_all_75`), `grounded_generation_results.jsonl` | **Resolved** | The 107.57s value was an inadvertent transcription confusion with the single-hop median (107.36s). Direct re-computation from all 75 per-question records confirms Median P50 = 103.90s, Mean = 115.75s, P95 = 153.53s. Mean total pipeline latency is 116.02s. |
 | **BM25 Single-Hop Recall** | Stated broadly as "achieving 100% recall on single-hop queries" | **Single-Hop Recall@5: 0.9667 (96.67%); Single-Hop Recall@10: 1.0000 (100.0%)** | `bm25_retrieval_v1.json` (`single_hop_factual`) | **Resolved** | Clarified top-$k$ cutoffs. BM25 achieves 100% recall at $k=10$, but 96.67% at $k=5$, 90.0% at $k=3$, and 76.67% at $k=1$. Hybrid RRF achieves 100.0% at both $k=5$ and $k=10$. |
-| **Retrieval Pipeline Latency** | Reported as ~195 ms (Phase 3D) vs ~251 ms (Phase 3B) | **Phase 3D P50 Median: 188.58 ms (Mean: 195.62 ms); Phase 3B Warm Mean: 251.3 ms** | `hybrid_rrf_retrieval_v1.json`, `phase_3d_ablation_results.json` | **Resolved** | Documented both measurements. Phase 3B measured unoptimized initial end-to-end warm query latency. Phase 3D measured optimized component latency during systematic ablation profiling. Both values documented with their source. |
-| **Cross-Encoder Scoring Signal** | Cross-encoder scores described as "probabilities" or "scores" | **Unbounded Cross-Encoder Logits (Top-1 Mean: 3.568 on answerable vs -1.545 on unanswerable)** | `phase_3e_reliability_results.json` | **Resolved** | Clarified that `cross-encoder/ms-marco-MiniLM-L-6-v2` produces raw classification logits, not calibrated probabilities. High logits indicate lexical-semantic matching but do not guarantee factual answerability. |
-| **Human Review Status** | Marked pending | **NOT COMPLETED (Pending Manual Validation)** | `PHASE_5_HUMAN_REVIEW.md` | **Resolved** | Confirmed that all 20 representative questions remain pending manual human validation. No automated score is presented as human ground truth. |
+| **Retrieval Pipeline Latency** | Reported as ~195 ms (Retrieval Ablation) vs ~251 ms (Hybrid RRF Evaluation) | **Retrieval Ablation P50 Median: 188.58 ms (Mean: 195.62 ms); Hybrid RRF Evaluation Warm Mean: 251.3 ms** | `hybrid_rrf_retrieval_v1.json`, `retrieval_ablation_results.json` | **Resolved** | Documented both measurements. Hybrid RRF Evaluation measured unoptimized initial end-to-end warm query latency. Retrieval Ablation measured optimized component latency during systematic ablation profiling. Both values documented with their source. |
+| **Cross-Encoder Scoring Signal** | Cross-encoder scores described as "probabilities" or "scores" | **Unbounded Cross-Encoder Logits (Top-1 Mean: 3.568 on answerable vs -1.545 on unanswerable)** | `reliability_evaluation_results.json` | **Resolved** | Clarified that `cross-encoder/ms-marco-MiniLM-L-6-v2` produces raw classification logits, not calibrated probabilities. High logits indicate lexical-semantic matching but do not guarantee factual answerability. |
+| **Human Review Status** | Marked pending | **NOT COMPLETED (Pending Manual Validation)** | `HUMAN_REVIEW_REPORT.md` | **Resolved** | Confirmed that all 20 representative questions remain pending manual human validation. No automated score is presented as human ground truth. |
 
 ---
 
@@ -45,7 +45,7 @@
 
 ---
 
-## Part 2: Phase 5B: Consolidated Human Review Tracker (20 Representative Questions)
+## Part 2: Human Review Tracking: Consolidated Human Review Tracker (20 Representative Questions)
 
 **Evaluation Protocol:** Controlled 20-Question Representative Sample Audit  
 **Review Status:** ALL JUDGMENTS PENDING (Manual Human Review Required)  
@@ -110,7 +110,7 @@
 - **Evaluation Focus:** Precision of abstention, resilience against seductive distractors, and verification that model does not invent facts when evidence is absent.
 
 ### 3. Human Evaluation Instructions & Rubric Summary
-Reviewers must score each question according to the [PHASE_5_HUMAN_REVIEW.md](PHASE_5_HUMAN_REVIEW.md):
+Reviewers must score each question according to the [HUMAN_REVIEW_REPORT.md](HUMAN_REVIEW_REPORT.md):
 1. **Correctness:** `correct` | `partially_correct` | `incorrect` | `unanswerable_handled_correctly`
 2. **Completeness:** `complete` | `partial` | `missing_aspect` | `not_applicable`
 3. **Evidence Support:** `fully_supported` | `partially_supported` | `unsupported_claim` | `not_applicable`
@@ -121,9 +121,9 @@ Reviewers must score each question according to the [PHASE_5_HUMAN_REVIEW.md](PH
 
 ---
 
-## Part 3: Phase 5A: Human Review Guide & Citation Failure Audit
+## Part 3: Human Review Setup: Human Review Guide & Citation Failure Audit
 
-**Phase:** 5A (Human Review Protocol & Batch 1 Preparation)  
+**Stage:** Human Review Protocol & Batch 1 Preparation  
 **Scope:** Evaluation Benchmark Questions F001–F010  
 **Status:** READY FOR REVIEW (All judgments initialized to `pending`)
 
@@ -131,9 +131,9 @@ Reviewers must score each question according to the [PHASE_5_HUMAN_REVIEW.md](PH
 
 ### 1. Objective & Purpose
 
-The objective of Phase 5 is to establish **independent, scientifically rigorous human evaluation** of ScholarRAG's end-to-end generation quality. While Phase 4 verified system execution, context budgeting, token limits, and syntactic citation parsing (Level 1 existence and Level 2 lexical overlap), automated metrics cannot establish factual truth or semantic claim entailment.
+The objective of Human Review is to establish **independent, scientifically rigorous human evaluation** of ScholarRAG's end-to-end generation quality. While Grounded Generation verified system execution, context budgeting, token limits, and syntactic citation parsing (Level 1 existence and Level 2 lexical overlap), automated metrics cannot establish factual truth or semantic claim entailment.
 
-Phase 5 introduces a structured human review process where human experts evaluate:
+Human Review introduces a structured human review process where human experts evaluate:
 1. Whether answers are factually correct and complete with respect to scientific truth.
 2. Whether the generated claims are strictly entailed by the retrieved source context.
 3. Whether citations point to the exact sentences containing the evidence.
@@ -180,7 +180,7 @@ Each question must be evaluated across the following standard schema:
 
 ### 4. Benchmark Citation Failure Audit (6 Failures Analyzed)
 
-During the full 75-question Phase 4D.2 benchmark, 74 citations were emitted across 39 answering responses. 68 citations (91.89%) passed Level 1 validation. Exactly 6 citations across 5 questions failed Level 1 existence validation.
+During the full 75-question Full Generation Benchmark benchmark, 74 citations were emitted across 39 answering responses. 68 citations (91.89%) passed Level 1 validation. Exactly 6 citations across 5 questions failed Level 1 existence validation.
 
 Here is the exhaustive audit of all six citation failure events:
 
@@ -210,34 +210,34 @@ Reviewers should open [review_batches/REVIEW_BATCHES.md](review_batches/REVIEW_B
 2. Verify each factual statement against the provided **Source Excerpts**.
 3. Inspect whether each bracketed citation maps to the correct source passage.
 4. Record your findings in the Review Rubric Table for that question.
-5. Update [evaluation/results/phase_5a_review_progress.json](evaluation/results/phase_5a_review_progress.json) upon completing the review.
+5. Update [evaluation/results/human_review_progress.json](evaluation/results/human_review_progress.json) upon completing the review.
 
 
 ---
 
-## Part 4: Phase 5A.1: Review Packet Integrity Reconciliation
+## Part 4: Review Integrity Audit: Review Packet Integrity Reconciliation
 
 **Audit Date:** 2026-11-15  
 **Auditor:** Senior ML Engineer & RAG Evaluation Researcher  
 **Status:** Audit Complete — Zero Underlying Data Defects Confirmed; 2 Conversational Presentation Discrepancies Resolved  
 **Deliverables:**
-- Audit Data: [evaluation/results/phase_5a1_integrity_audit.json](evaluation/results/phase_5a1_integrity_audit.json)
+- Audit Data: [evaluation/results/review_integrity_audit.json](evaluation/results/review_integrity_audit.json)
 - Batch 1 Review Packet: [review_batches/REVIEW_BATCHES.md](review_batches/REVIEW_BATCHES.md)
-- Review Progress Ledger: [evaluation/results/phase_5a_review_progress.json](evaluation/results/phase_5a_review_progress.json)
+- Review Progress Ledger: [evaluation/results/human_review_progress.json](evaluation/results/human_review_progress.json)
 
 ---
 
 ### 1. Executive Summary
 
-Prior to recording any human evaluation judgments for Phase 5A Batch 1 (`F001`–`F010`), a rigorous forensic integrity reconciliation was conducted across the frozen benchmark, evaluation logs, generation records, and review packets.
+Prior to recording any human evaluation judgments for Human Review Setup Batch 1 (`F001`–`F010`), a rigorous forensic integrity reconciliation was conducted across the frozen benchmark, evaluation logs, generation records, and review packets.
 
 This audit addressed two specific concerns:
 1. **F001 Question Identity Discrepancy:** Clarifying whether `F001` is a LoRA (PEFT) question or a MathAttack question, and determining the exact source of the discrepancy.
 2. **M010 Citation Mapping Reconciliation:** Verifying the exact context construction, doc indices, and budget trimming status for the two invalid citations emitted for `M010`.
 
 #### Key Conclusions
-- **F001 Identity is 100% LoRA:** The frozen benchmark (`scholarrag_eval_v1.json` and `.jsonl`), Phase 4D.1 pilot, Phase 4D.2 generation results, and the Phase 5A review packet (`review_batches/REVIEW_BATCHES.md`) are completely unanimous: `F001` queries Parameter-Efficient Fine-Tuning (PEFT) and LoRA based on paper `arXiv:2611.14397`. The string "MathAttack" does not exist anywhere in the corpus, benchmark, or written review packets. It originated solely as a hallucination in the conversational summary table of the assistant's previous chat response.
-- **M010 Citation Failures are Internal Context Swaps:** Both invalid citations for `M010` referenced chunks that were **fully included in the generation context** (at `Doc 5` and `Doc 2`), and were **not** omitted due to the context budget. The original Phase 4D.2 validator correctly classified both as chunk ID mismatches against the cited document indices. A conversational summary error in the Phase 5A narrative previously misreported their positions as `Doc 6` and `Doc 7`.
+- **F001 Identity is 100% LoRA:** The frozen benchmark (`scholarrag_eval_v1.json` and `.jsonl`), Citation Regression Fix pilot, Full Generation Benchmark generation results, and the Human Review Setup review packet (`review_batches/REVIEW_BATCHES.md`) are completely unanimous: `F001` queries Parameter-Efficient Fine-Tuning (PEFT) and LoRA based on paper `arXiv:2611.14397`. The string "MathAttack" does not exist anywhere in the corpus, benchmark, or written review packets. It originated solely as a hallucination in the conversational summary table of the assistant's previous chat response.
+- **M010 Citation Failures are Internal Context Swaps:** Both invalid citations for `M010` referenced chunks that were **fully included in the generation context** (at `Doc 5` and `Doc 2`), and were **not** omitted due to the context budget. The original Full Generation Benchmark validator correctly classified both as chunk ID mismatches against the cited document indices. A conversational summary error in the Human Review Setup narrative previously misreported their positions as `Doc 6` and `Doc 7`.
 - **Review Packet Integrity is Perfect:** An automated comparison of all 10 questions (`F001`–`F010`) against the frozen benchmark revealed **0 discrepancies**. Verbatim question texts, expected answers, gold chunk IDs, generated responses, citations, and source papers match the frozen benchmark with 100% fidelity.
 - **Zero Modifications Required:** Because `review_batches/REVIEW_BATCHES.md` was generated directly by programmatic extraction scripts and contains zero mapping errors, the packet remains unmodified. All human judgment rubric fields remain `pending`.
 
@@ -253,12 +253,12 @@ Every artifact in the ScholarRAG lineage was audited for `F001`:
 | :--- | :--- | :--- | :---: | :---: |
 | **Frozen Benchmark (JSON)** | `evaluation/dataset/scholarrag_eval_v1.json` | Parameter-Efficient Fine-Tuning (PEFT) & LoRA | `2611.14397` | **Canonical** |
 | **Frozen Benchmark (JSONL)** | `evaluation/dataset/scholarrag_eval_v1.jsonl` | Parameter-Efficient Fine-Tuning (PEFT) & LoRA | `2611.14397` | **Matches** |
-| **Phase 4D.1 Pilot Results** | `evaluation/results/phase_4d1_pilot_results.jsonl` | Parameter-Efficient Fine-Tuning (PEFT) & LoRA | `2611.14397` | **Matches** |
-| **Phase 4D.2 Generation Record** | `evaluation/results/phase_4d2_generation_results.jsonl` | Parameter-Efficient Fine-Tuning (PEFT) & LoRA | `2611.14397` | **Matches** |
-| **Phase 5A Extracted Data** | `evaluation/results/phase_5a_batch_01_extracted.json` | Parameter-Efficient Fine-Tuning (PEFT) & LoRA | `2611.14397` | **Matches** |
-| **Phase 5A Progress Ledger** | `evaluation/results/phase_5a_review_progress.json` | Parameter-Efficient Fine-Tuning (PEFT) & LoRA | `2611.14397` | **Matches** |
-| **Phase 5A Review Packet** | `review_batches/REVIEW_BATCHES.md` | Parameter-Efficient Fine-Tuning (PEFT) & LoRA | `2611.14397` | **Matches** |
-| **Assistant Chat Turn (Phase 5A)** | Chat presentation response (Section 2 summary table) | "Target domain / benchmark for MathAttack" | *(None)* | **Hallucination** |
+| **Citation Regression Fix Pilot Results** | `evaluation/results/citation_regression_pilot_results.jsonl` | Parameter-Efficient Fine-Tuning (PEFT) & LoRA | `2611.14397` | **Matches** |
+| **Full Generation Benchmark Generation Record** | `evaluation/results/grounded_generation_results.jsonl` | Parameter-Efficient Fine-Tuning (PEFT) & LoRA | `2611.14397` | **Matches** |
+| **Human Review Setup Extracted Data** | `evaluation/results/review_batch_01_extracted.json` | Parameter-Efficient Fine-Tuning (PEFT) & LoRA | `2611.14397` | **Matches** |
+| **Human Review Setup Progress Ledger** | `evaluation/results/human_review_progress.json` | Parameter-Efficient Fine-Tuning (PEFT) & LoRA | `2611.14397` | **Matches** |
+| **Human Review Setup Review Packet** | `review_batches/REVIEW_BATCHES.md` | Parameter-Efficient Fine-Tuning (PEFT) & LoRA | `2611.14397` | **Matches** |
+| **Assistant Chat Turn (Human Review Setup)** | Chat presentation response (Section 2 summary table) | "Target domain / benchmark for MathAttack" | *(None)* | **Hallucination** |
 
 #### 2.2 Canonical F001 Specification
 - **Question ID:** `F001`
@@ -268,12 +268,12 @@ Every artifact in the ScholarRAG lineage was audited for `F001`:
 - **Expected Answer:** *"LoRA is a parameter-efficient fine-tuning method for large neural networks that achieves strong task adaptation with minimal trainable parameters and low optimization cost."*
 - **Relevant Paper ID:** `2611.14397` (*A Margin Perspective on LoRA: Robustness to Catastrophic Forgetting and Adapter Merging (MaLoRA)*)
 - **Relevant Chunk IDs:** `["2611.14397#c1_be58ee527444f3a2"]`
-- **Generated Answer in Phase 4D.2:** *"Low-Rank Adaptation (LoRA) is a method for parameter-efficient fine-tuning of large neural networks, as described in [Doc 1 | ID: 2611.14397#c1_be58ee527444f3a2]. It achieves strong task adaptation with minimal trainable parameters and low optimization cost..."*
+- **Generated Answer in Full Generation Benchmark:** *"Low-Rank Adaptation (LoRA) is a method for parameter-efficient fine-tuning of large neural networks, as described in [Doc 1 | ID: 2611.14397#c1_be58ee527444f3a2]. It achieves strong task adaptation with minimal trainable parameters and low optimization cost..."*
 
 #### 2.3 Origin of the MathAttack Discrepancy
 Transcript inspection confirms that:
 1. Neither the word "MathAttack" nor any related security benchmark exists in the 30-paper corpus, the 75 benchmark questions, the Qdrant index payloads, or any evaluation artifact on disk.
-2. In the previous turn (Phase 5A final response), the assistant synthesized an inline Markdown overview table to summarize Batch 1 for the user. During this conversational text generation, the assistant hallucinated the descriptive text `Target domain / benchmark for MathAttack` into row 1 of that conversational table.
+2. In the previous turn (Human Review Setup final response), the assistant synthesized an inline Markdown overview table to summarize Batch 1 for the user. During this conversational text generation, the assistant hallucinated the descriptive text `Target domain / benchmark for MathAttack` into row 1 of that conversational table.
 3. Critically, the generated review packet on disk ([review_batches/REVIEW_BATCHES.md](review_batches/REVIEW_BATCHES.md)) was generated via Python scripts reading directly from the frozen benchmark and contains the exact, unaltered LoRA question, gold answer, and evidence chunks.
 
 ---
@@ -315,7 +315,7 @@ The model emitted four citation markers for `M010`. Two passed validation (`[Doc
   Chunk ID mismatch: [Doc 3] is '2611.14459#c13_8d1e2ab97ad51e5e', but citation specified '2611.14459#c14_aef2e75c65f8ed2e'.
   ```
   *(Correctly classified)*
-- **Conversational Audit Note:** In the Phase 5A narrative, the assistant stated this chunk was "in context as Doc 6". That was a conversational reporting error; its true position in context was `Doc 5`.
+- **Conversational Audit Note:** In the Human Review Setup narrative, the assistant stated this chunk was "in context as Doc 6". That was a conversational reporting error; its true position in context was `Doc 5`.
 
 ##### Citation Failure 2:
 - **Emitted String:** `[Doc 1 | ID: 2611.14421#c4_e4fd44873ce94cda]`
@@ -329,7 +329,7 @@ The model emitted four citation markers for `M010`. Two passed validation (`[Doc
   Chunk ID mismatch: [Doc 1] is '2611.14421#c1_66491bb334a92fb6', but citation specified '2611.14421#c4_e4fd44873ce94cda'.
   ```
   *(Correctly classified)*
-- **Conversational Audit Note:** In the Phase 5A narrative, the assistant stated this chunk was "in context as Doc 7". That was impossible because the context budget capped the context at 6 documents. The chunk was actually `Doc 2`.
+- **Conversational Audit Note:** In the Human Review Setup narrative, the assistant stated this chunk was "in context as Doc 7". That was impossible because the context budget capped the context at 6 documents. The chunk was actually `Doc 2`.
 
 #### 3.3 Takeaways on Generator Behavior for M010
 Both citations represent genuine **Doc Index Swaps** by the generator during token emission:
@@ -385,10 +385,10 @@ All human judgment rubric fields across all 10 questions remain strictly set to:
 
 - [x] Frozen benchmark `evaluation/dataset/scholarrag_eval_v1.json` unchanged.
 - [x] Frozen benchmark `evaluation/dataset/scholarrag_eval_v1.jsonl` unchanged.
-- [x] Phase 4D.2 generation results `evaluation/results/phase_4d2_generation_results.jsonl` unchanged.
-- [x] Phase 4D.2 generation summary `evaluation/results/phase_4d2_generation_summary.json` unchanged.
-- [x] Phase 4D.2 human-review CSV `evaluation/results/phase_4d2_human_review.csv` unchanged.
-- [x] Phase 5A citation failure audit `evaluation/results/phase_5a_citation_failure_audit.json` unchanged.
+- [x] Full Generation Benchmark generation results `evaluation/results/grounded_generation_results.jsonl` unchanged.
+- [x] Full Generation Benchmark generation summary `evaluation/results/grounded_generation_summary.json` unchanged.
+- [x] Full Generation Benchmark human-review CSV `evaluation/results/grounded_generation_human_review.csv` unchanged.
+- [x] Human Review Setup citation failure audit `evaluation/results/citation_failure_audit.json` unchanged.
 - [x] Zero automated correctness judgments recorded; all fields remain `pending`.
 - [x] Git repository state completely preserved (no staging, committing, branch changes, or resets).
 

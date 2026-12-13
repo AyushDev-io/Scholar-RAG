@@ -1,4 +1,4 @@
-"""Unit and regression tests for CrossEncoderReranker (Phase 3C)."""
+"""Unit and regression tests for CrossEncoderReranker."""
 from retrieval.hybrid_retriever import HybridRetrievedChunk, HybridRetriever
 from retrieval.cross_encoder_reranker import CrossEncoderReranker
 

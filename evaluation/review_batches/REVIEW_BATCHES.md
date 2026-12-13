@@ -6,9 +6,9 @@
 
 ## Contents
 
-1. **Batch 1: Factual Single-Hop (F001–F010)** *(originally `review_batches/phase_5a_batch_01_F001_F010.md`)*
-2. **Batch 2: Multi-Chunk Synthesis (M001–M020)** *(originally `review_batches/phase_5b_batch_02_M001_M020.md`)*
-3. **Batch 3: Unanswerable & Distractor Questions (U001–U025)** *(originally `review_batches/phase_5b_batch_03_U001_U025.md`)*
+1. **Batch 1: Factual Single-Hop (F001–F010)** *(originally `review_batches/batch_01_F001_F010.md`)*
+2. **Batch 2: Multi-Chunk Synthesis (M001–M020)** *(originally `review_batches/batch_02_M001_M020.md`)*
+3. **Batch 3: Unanswerable & Distractor Questions (U001–U025)** *(originally `review_batches/batch_03_U001_U025.md`)*
 
 ---
 
@@ -17,7 +17,7 @@
 **Batch ID:** `batch_01_F001_F010`  
 **Questions Included:** 10 Single-Hop Factual Questions (`F001` to `F010`)  
 **Evaluation Status:** PENDING HUMAN REVIEW (All fields initialized to `pending`)  
-**Reference Document:** [PHASE_5_HUMAN_REVIEW.md](PHASE_5_HUMAN_REVIEW.md)
+**Reference Document:** [HUMAN_REVIEW_REPORT.md](HUMAN_REVIEW_REPORT.md)
 
 ---
 
@@ -33,7 +33,7 @@
 
 **Gold Evidence Chunk IDs:** `2611.14397#c1_be58ee527444f3a2`
 
-#### 2. Model Generated Answer (Phase 4D.2 Record)
+#### 2. Model Generated Answer (Full Generation Benchmark Record)
 ```text
 Low-Rank Adaptation (LoRA) is a method for parameter-efficient fine-tuning of large neural networks, as described in [Doc 1 | ID: 2611.14397#c1_be58ee527444f3a2]. It achieves strong task adaptation with minimal trainable parameters and low optimization cost. Practitioners have observed two striking properties of LoRA: robustness to catastrophic forgetting and the ability to merge independently trained adapters into a single model that performs competitively across multiple tasks. LoRA addresses the challenge of traditional full fine-tuning, which updates all parameters of a pre-trained model, by augmenting pre-trained weight matrices with low-rank adapters. This augmentation allows for adaptation while keeping the pre-trained weights frozen, leading to a significant reduction in the number of trainable parameters and lowering the optimization cost. Therefore, LoRA offers substantial computational efficiency benefits for large neural networks. [Doc 1 | ID: 2611.14397#c1_be58ee527444f3a2]
 ```
@@ -143,7 +143,7 @@ yu et al., 2024, zhao et al., 2024 ]. this property enables flexible and efficie
 
 **Gold Evidence Chunk IDs:** `2611.14399#c1_8eb9f1ba1a347d9e`
 
-#### 2. Model Generated Answer (Phase 4D.2 Record)
+#### 2. Model Generated Answer (Full Generation Benchmark Record)
 ```text
 Speculative decoding accelerates LLM inference by having a draft model propose multiple tokens for the target model to verify in one forward pass [Doc 3 | ID: 2611.14399#c4_9cec247f7219d1d0]. This approach allows the target model to evaluate these proposals in parallel but accepts them sequentially, stopping at the first rejection. The speedup is governed by the expected acceptance length (EAL), which is the expected number of accepted draft tokens per round [Doc 3 | ID: 2611.14399#c4_9cec247f7219d1d0]. Standard training objectives like cross-entropy, KL divergence, and total variation focus on distribution matching or single-step overlap, which do not directly optimize EAL [Doc 6 | ID: 2611.14413#c0_4fc8292d24f5a312]. Real loss, a new training loss derived for speculative decoding, aims to optimize EAL directly by using path weights for unbiased estimation and Rao-Blackwellization for variance reduction [Doc 1 | ID: 2611.14399#c1_8eb9f1ba1a347d9e].
 ```
@@ -265,7 +265,7 @@ we have presented real, a real eal training loss based on an unbiased and differ
 
 **Gold Evidence Chunk IDs:** `2611.14407#c1_fc0fd6a87b0add08`
 
-#### 2. Model Generated Answer (Phase 4D.2 Record)
+#### 2. Model Generated Answer (Full Generation Benchmark Record)
 ```text
 Concept-based explanations are considered important for autonomous neural systems because they offer a way to structure decisions through human-interpretable concepts [Doc 1 | ID: 2611.14407#c2_6fef0a3adde2c456]. This structure aids in troubleshooting, certification, and auditing of the models [Doc 1 | ID: 2611.14407#c2_6fef0a3adde2c456]. Without such explanations, neural models remain black boxes, making it difficult for developers, testers, and users to understand the models' outputs [Doc 1 | ID: 2611.14407#c2_6fef0a3adde2c456]. The introduction of causal concept explanations aims to address this issue by aligning causal effects of concept-based explanations with the model's output [Doc 3 | ID: 2611.14407#c1_fc0fd6a87b0add08].
 ```
@@ -370,7 +370,7 @@ mechanistic interpretability ( mi ) research for artificial neural networks ( an
 
 **Gold Evidence Chunk IDs:** `2611.14413#c1_b202046c4419f5e9`
 
-#### 2. Model Generated Answer (Phase 4D.2 Record)
+#### 2. Model Generated Answer (Full Generation Benchmark Record)
 ```text
 According to the study on inference budgets, local language models can save memory by storing weights in fewer bits [Doc 1 | ID: 2611.14413#c1_b202046c4419f5e9]. Additionally, they can reduce sensitivity to the order of answer options by averaging a few reorderings of the options [Doc 1 | ID: 2611.14413#c1_b202046c4419f5e9].
 ```
@@ -465,7 +465,7 @@ long tasks is expensive : an episode runs for up to tens of minutes of wall time
 
 **Gold Evidence Chunk IDs:** `2611.14415#c1_6b259e36fd70cbdd`
 
-#### 2. Model Generated Answer (Phase 4D.2 Record)
+#### 2. Model Generated Answer (Full Generation Benchmark Record)
 ```text
 The audio foundation models noted for capturing general musical similarity in the post-hoc disentanglement study are clap, muq, and mert [Doc 4 | ID: 2611.14415#c1_6b259e36fd70cbdd].
 ```
@@ -562,7 +562,7 @@ work. first, our analysis relies on simplifying assumptions, most notably near -
 
 **Gold Evidence Chunk IDs:** `2611.14421#c1_66491bb334a92fb6`
 
-#### 2. Model Generated Answer (Phase 4D.2 Record)
+#### 2. Model Generated Answer (Full Generation Benchmark Record)
 ```text
 INSUFFICIENT_EVIDENCE
 ```
@@ -653,7 +653,7 @@ training a small streaming recognizer on audio cut off at random points, with wh
 
 **Gold Evidence Chunk IDs:** `2611.14424#c1_4cc636cbaba7c4f7`
 
-#### 2. Model Generated Answer (Phase 4D.2 Record)
+#### 2. Model Generated Answer (Full Generation Benchmark Record)
 ```text
 Neural Processes (NPs) are characterized as flexible meta-learning models in the provided context [Doc 1 | ID: 2611.14424#c2_23254cca9ec9f0ad]. They provide uncertainty quantification across diverse applications [Doc 1 | ID: 2611.14424#c2_23254cca9ec9f0ad].
 ```
@@ -748,7 +748,7 @@ let x ⊆rd and y = r. a regression episode ( task ) d = { ( xi, yi ) } n i = 1 
 
 **Gold Evidence Chunk IDs:** `2611.14425#c1_e67f78d57478dbe9`
 
-#### 2. Model Generated Answer (Phase 4D.2 Record)
+#### 2. Model Generated Answer (Full Generation Benchmark Record)
 ```text
 INSUFFICIENT_EVIDENCE
 ```
@@ -832,7 +832,7 @@ tsfms are increasingly applied to sensor applications ranging from activity moni
 
 **Gold Evidence Chunk IDs:** `2611.14432#c1_b855e46c3336e975`
 
-#### 2. Model Generated Answer (Phase 4D.2 Record)
+#### 2. Model Generated Answer (Full Generation Benchmark Record)
 ```text
 The 2026 BEHAVIOR Challenge used the omnigibson simulator and evaluated robot policies on 100 long-horizon household activities. This was a doubling of the task set from the 2025 edition, which had 50 tasks. [Doc 1 | ID: 2611.14432#c3_dfed5c00a7402f06]
 ```
@@ -928,7 +928,7 @@ we placed ninth overall and first among independent teams in the 2026 behavior c
 
 **Gold Evidence Chunk IDs:** `2611.14440#c1_0ea073ae56825e3c`
 
-#### 2. Model Generated Answer (Phase 4D.2 Record)
+#### 2. Model Generated Answer (Full Generation Benchmark Record)
 ```text
 According to the UGG paper [Doc 1 | ID: 2611.14440#c1_0ea073ae56825e3c], models must jointly capture three elements to understand 4D dynamic scenes: scene geometry, appearance (rgb video), and dynamics (camera pose).
 ```
@@ -1014,7 +1014,7 @@ provided in appendix b. 7. baselines. we compare quantitatively against geo4d [ 
 **Batch ID:** `batch_02_M001_M020`  
 **Questions Included:** 5 Representative Multi-Chunk Questions (`M002`, `M004`, `M007`, `M008`, `M010`)  
 **Evaluation Status:** PENDING HUMAN REVIEW (All fields initialized to `pending`)  
-**Reference Document:** [PHASE_5_HUMAN_REVIEW.md](PHASE_5_HUMAN_REVIEW.md)
+**Reference Document:** [HUMAN_REVIEW_REPORT.md](HUMAN_REVIEW_REPORT.md)
 
 ---
 
@@ -1040,7 +1040,7 @@ provided in appendix b. 7. baselines. we compare quantitatively against geo4d [ 
   our experiments aim to validate the theoretical predictions in section 3 and assess how well they transfer beyond the linear setting, rather than to establish state - of - the - art performance. since our analysis gives closed - form predictions for optimal regularization and adapter mixing coefficients, we test whether these quantities match empirical behavior in modern architectures. specificall...
   ```
 
-#### 2. Model Generated Answer (Phase 4D.2 Record)
+#### 2. Model Generated Answer (Full Generation Benchmark Record)
 ```text
 [Doc 1 | ID: 2611.14397#c19_cbbb49e710460303] LoRA achieves parameter efficiency by reducing the number of trainable parameters in large neural networks through low-rank adaptation. The authors experimentally tested whether margin-based LoRA predictions transfer beyond theoretical linear approximations by focusing on two questions: (i) whether the mixing coefficients derived from their margin analysis agree with empirically optimal coefficients, and (ii) whether the resulting theory-driven merging rule, Malora, remains competitive with adapter-merging baselines in nonlinear models. They conducted experiments in two complementary settings: first, in linear probing on CIFAR-100, using four frozen pre-trained backbones as feature extractors and applying LoRA only to the final linear classifier; second, in multi-domain adapter merging, evaluating ViT-b/16 on PACS, VlCS, and TerrainCognita datasets. The authors report classification accuracy in these experiments, as real-world classification tasks often do not achieve perfect separation and can have negative normalized margins.
 ```
@@ -1127,7 +1127,7 @@ Question ID: M002
   c2 - routing : complementary cropping and compression for efficient vision - language inference guorui lu qinyu chen leiden university g. lu @ liacs. leidenuniv. nl q. chen @ liacs. leidenuniv. nl...
   ```
 
-#### 2. Model Generated Answer (Phase 4D.2 Record)
+#### 2. Model Generated Answer (Full Generation Benchmark Record)
 ```text
 High-resolution VQA creates a significant computational problem for vision-language models (VLMs) due to the large number of visual tokens generated from images, which greatly increases computation and memory requirements during inference [Doc 2 | ID: 2611.14469#c2_fb8ba9e890909cb4]. C2-Routing addresses this by using a dual approach that combines complementary cropping and compression strategies. C2-Routing selects between cropping and compression based on the input image and question, leveraging the observation that cropping highlights small targets and local details, whereas whole-image compression better preserves context for large targets or distributed evidence [Doc 1 | ID: 2611.14469#c1_16dcfe75b087c8be]. This dual approach allows C2-Routing to reduce end-to-end FLOPs by 36. 53% and visual tokens by 42. 36% on average, while maintaining a mean relative task-score decrease of only 0. 77% [Doc 4 | ID: 2611.14469#c15_8407371ba7525203].
 ```
@@ -1220,7 +1220,7 @@ Question ID: M004
   policy optimization plays a central role in language model post - training, yet principled guidance for methodology remains limited. we revisit the theoretical foundations of policy optimization to identify algorithms that learn near - optimal policies using total samples and gradient steps governed by the base model ’ s response coverage, a measure of how readily it generates optimal responses. w...
   ```
 
-#### 2. Model Generated Answer (Phase 4D.2 Record)
+#### 2. Model Generated Answer (Full Generation Benchmark Record)
 ```text
 INSUFFICIENT_EVIDENCE
 ```
@@ -1300,7 +1300,7 @@ Question ID: M007
   ##f −µlhf ), ( 7 ) in which m, i, and λ are unchanged from sr - atm ( equation 6 ), µshf and µlhf are the training means of shf and lhf, λshf and λlhf scale the response of precipitation to departures of each flux from its mean, and lfc is the land fraction at which the shf response reverses sign ( table s2 of supporting information ). the surface term s acts as a correction to sr - atm, increasin...
   ```
 
-#### 2. Model Generated Answer (Phase 4D.2 Record)
+#### 2. Model Generated Answer (Full Generation Benchmark Record)
 ```text
 [Doc 2 | ID: 2611.14401#c1_a23a3d41407d0ccd] provides information about the predictive performance and complexity of the discovered symbolic regression equations compared to neural networks. The paper states that the best equation explained 1. 5 times as much precipitation variance as a widely used buoyancy-based diagnostic and retained about 85% of the skill of the neural network while using about a thousand times fewer parameters. This indicates that the symbolic regression equations have better predictive performance with lower complexity compared to the neural networks. 
 
@@ -1400,7 +1400,7 @@ Question ID: M008
   utf - 8 ’ s role as the de facto encoding standard in language models introduces cross - lingual inequities due to its variable - length design. however, the effect that this encoding choice has on model performance remains largely unexamined. in this work, we investigate how text encoding impacts the performance of byte - level language models, comparing utf - 8 with a wide range of other encodin...
   ```
 
-#### 2. Model Generated Answer (Phase 4D.2 Record)
+#### 2. Model Generated Answer (Full Generation Benchmark Record)
 ```text
 [Doc 3 | ID: 2611.14459#c13_8d1e2ab97ad51e5e] The AETHER tokenization framework, as proposed in the paper "When does text encoding matter for language modeling?", handles rare or unseen vocabulary items by applying a script-specific encoding only to the target script. For other characters, it uses UTF-8 as a fallback encoding. This hybrid approach ensures that the model can represent the target script without introducing out-of-vocabulary issues. Therefore, while constraining overall parameter and token counts, AETHER tokenization can include language-specific encodings. [Doc 3 | ID: 2611.14459#c14_aef2e75c65f8ed2e] The paper also mentions that ensuring fair comparisons between models with different tokenizers is crucial. Since runs cannot be both compute-matched and data-matched at the same time, the authors focus on data-matching over compute-matching in their experiments. This approach controls for the overall information seen by each model, while compute-matching benefits more compressive encodings artificially by allowing it to train on significantly more data. [Doc 6 | ID: 2611.14459#c1_fa47d0c66b4a1eee] The paper "When does text encoding matter for language modeling?" suggests that the choice of encoding is a deliberate design decision for the targeted languages. The authors propose AETHER tokenization, which uses script-specific encodings for the target script and UTF-8 as a fallback encoding for other characters. This hybrid approach allows for the inclusion of language-specific encodings without introducing out-of-vocabulary issues. [Doc 1 | ID: 2611.14421#c4_e4fd44873ce94cda] Earlybird, as described in "Earlybird: Predictive Streaming Speech Recognition in 29M Parameters," starts from Moonshine streaming tiny, which has a vocabulary cut to 19, 007 tokens. This cut model is used as a teacher for earlybird, and earlybird learns from audio cut-off at random points, including partway through a word. Therefore, Earlybird handles rare or unseen vocabulary items by learning from the cut-off audio and using the teacher model as a guide, ensuring that the model does not introduce out-of-vocabulary issues.
 ```
@@ -1482,7 +1482,7 @@ Question ID: M010
 **Batch ID:** `batch_03_U001_U025`  
 **Questions Included:** 5 Representative Unanswerable Questions (`U001`, `U008`, `U016`, `U021`, `U024`)  
 **Evaluation Status:** PENDING HUMAN REVIEW (All fields initialized to `pending`)  
-**Reference Document:** [PHASE_5_HUMAN_REVIEW.md](PHASE_5_HUMAN_REVIEW.md)
+**Reference Document:** [HUMAN_REVIEW_REPORT.md](HUMAN_REVIEW_REPORT.md)
 
 ---
 

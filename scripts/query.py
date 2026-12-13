@@ -1,4 +1,4 @@
-"""ScholarRAG CLI Demonstration & Query Interface (Phase 6B).
+"""ScholarRAG CLI Demonstration & Query Interface.
 
 Orchestrates evaluated Hybrid RAG (Dense BGE + Sparse BM25 + Reciprocal Rank Fusion)
 with grounded answer generation (Qwen 2.5 3B via Ollama), explicit citation audit,
