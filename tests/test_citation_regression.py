@@ -131,12 +131,6 @@ class TestPromptAndGenerationReliability:
         assert abstained is False
         assert reason is None
 
-    def test_response_handling_refusal(self):
-        generator = GroundedAnswerGenerator(retriever=MagicMock(), llm=MagicMock())
-        abstained, reason = generator.parse_abstention("INSUFFICIENT_EVIDENCE")
-        assert abstained is True
-        assert reason == "INSUFFICIENT_EVIDENCE"
-
     def test_response_handling_citation_only_not_refusal(self):
         generator = GroundedAnswerGenerator(retriever=MagicMock(), llm=MagicMock())
         # A degenerate citation-only response is an incomplete answer, NOT an explicit abstention

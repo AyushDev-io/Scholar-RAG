@@ -21,7 +21,7 @@ Key quantitative findings include:
 - **Generation & Grounding:** Across 75 end-to-end questions on local CPU (`qwen2.5:3b`), the model achieved 100% execution completion (75/75), answered 39 questions, and abstained on 36 questions with `INSUFFICIENT_EVIDENCE`. All 39 answered questions contained citations (100% citation-bearing rate).
 - **Citation Fidelity:** Out of 74 emitted citations, **91.89% (68/74)** achieved Level 1 citation validity (valid canonical regex format, document index within context bounds, and chunk ID matching the cited document index). Exactly 6 citations (8.11%) across 5 questions failed Level 1 validation due to document-index swaps (`F002`, `M010`) or transcription formatting errors (`F020`, `M008`, `U016`). Level 1 validity is a syntactic and contextual alignment check; it does not prove semantic claim entailment.
 - **Abstention Behavior:** The observed unanswerable-question abstention rate was **96.0% (24/25)**, with exactly 1 unanswerable question (`U016`) receiving an attempted answer. On answerable questions, the model exhibited conservative behavior, abstaining on 4/30 single-hop questions (13.3%) and 8/20 multi-chunk questions (40.0%).
-- **Human Review Integrity:** Human validation across 20 representative questions is tracked in `HUMAN_REVIEW_REPORT.md`. All human rubric fields remain strictly pending manual review; automated metrics are never conflated with human correctness.
+- **Human Review Integrity:** Human validation across 20 representative questions is tracked in `evaluation/review_batches/REVIEW_BATCHES.md`. All human rubric fields remain strictly pending manual review; automated metrics are never conflated with human correctness.
 
 ---
 
@@ -211,7 +211,7 @@ A stratified representative sample of 20 questions was prepared in Human Review 
 - **10 Single-Hop Questions:** `F001`–`F010` ([review_batches/REVIEW_BATCHES.md](review_batches/REVIEW_BATCHES.md))
 - **5 Multi-Chunk Questions:** `M002`, `M004`, `M007`, `M008`, `M010` ([review_batches/REVIEW_BATCHES.md](review_batches/REVIEW_BATCHES.md))
 - **5 Unanswerable Questions:** `U001`, `U008`, `U016`, `U021`, `U024` ([review_batches/REVIEW_BATCHES.md](review_batches/REVIEW_BATCHES.md))
-- **Consolidated Tracking Ledger:** [HUMAN_REVIEW_REPORT.md](HUMAN_REVIEW_REPORT.md)
+- **Review Packet:** [review_batches/REVIEW_BATCHES.md](review_batches/REVIEW_BATCHES.md)
 
 All fields (`Correctness`, `Completeness`, `Evidence Support`, `Citation Quality`, `Abstention Appropriateness`) remain initialized to `pending`.
 
@@ -572,8 +572,7 @@ tests\test_text_cleaner.py ......                                        [100%]
 
 In accordance with strict portfolio integrity rules:
 - **No Fabricated Placeholders**: No mock image files or synthetic screenshots were fabricated.
-- **Capture Guide Available**: Complete terminal capture instructions (including terminal fonts, themes, framing, and commands) are documented in [`docs/assets/SCREENSHOT_CAPTURE_GUIDE.md`](docs/assets/SCREENSHOT_CAPTURE_GUIDE.md).
-- **README Representation**: Section 7 of `README.md` features authentic terminal text output blocks from genuine query runs.
+- **CLI Walkthroughs**: Complete demonstration commands and expected outputs are documented in [`docs/DEMO_GUIDE.md`](../docs/DEMO_GUIDE.md).
 - **Physical PNG Files**: 4 PNG screenshots (`cli_query_demo.png`, `grounded_answer_citation.png`, `retrieved_passages.png`, `unanswerable_abstention.png`) await manual capture on a GUI display.
 
 ---
@@ -601,8 +600,8 @@ In accordance with strict portfolio integrity rules:
 ### 12. Remaining Manual Tasks
 
 The repository is technically complete. The only remaining tasks are visual and human grading steps:
-1. **Manual Screenshot Capture**: Open Windows Terminal / iTerm2, run the 4 commands in `docs/assets/SCREENSHOT_CAPTURE_GUIDE.md`, capture PNG screenshots, and place them into `docs/assets/`.
-2. **Manual Human Evaluation**: Complete the manual correctness scoring in `evaluation/review_batches/` according to the criteria in `HUMAN_REVIEW_REPORT.md` and record judgments in `HUMAN_REVIEW_REPORT.md`.
+1. **Manual Screenshot Capture**: Run the demonstration commands in `docs/DEMO_GUIDE.md` if capturing terminal screenshots for presentation.
+2. **Manual Human Evaluation**: Complete the manual correctness scoring in `evaluation/review_batches/REVIEW_BATCHES.md`.
 3. **Intentional Git Commit**: When satisfied, perform a clean, intentional git commit of the portfolio repository.
 
 ---

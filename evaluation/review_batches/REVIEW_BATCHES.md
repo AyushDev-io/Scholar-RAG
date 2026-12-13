@@ -17,7 +17,7 @@
 **Batch ID:** `batch_01_F001_F010`  
 **Questions Included:** 10 Single-Hop Factual Questions (`F001` to `F010`)  
 **Evaluation Status:** PENDING HUMAN REVIEW (All fields initialized to `pending`)  
-**Reference Document:** [HUMAN_REVIEW_REPORT.md](HUMAN_REVIEW_REPORT.md)
+**Reference Document:** [FINAL_PROJECT_EVALUATION_REPORT.md](../FINAL_PROJECT_EVALUATION_REPORT.md#10-human-review--pending-manual-validation)
 
 ---
 
@@ -1014,7 +1014,7 @@ provided in appendix b. 7. baselines. we compare quantitatively against geo4d [ 
 **Batch ID:** `batch_02_M001_M020`  
 **Questions Included:** 5 Representative Multi-Chunk Questions (`M002`, `M004`, `M007`, `M008`, `M010`)  
 **Evaluation Status:** PENDING HUMAN REVIEW (All fields initialized to `pending`)  
-**Reference Document:** [HUMAN_REVIEW_REPORT.md](HUMAN_REVIEW_REPORT.md)
+**Reference Document:** [FINAL_PROJECT_EVALUATION_REPORT.md](../FINAL_PROJECT_EVALUATION_REPORT.md#10-human-review--pending-manual-validation)
 
 ---
 
@@ -1482,7 +1482,7 @@ Question ID: M010
 **Batch ID:** `batch_03_U001_U025`  
 **Questions Included:** 5 Representative Unanswerable Questions (`U001`, `U008`, `U016`, `U021`, `U024`)  
 **Evaluation Status:** PENDING HUMAN REVIEW (All fields initialized to `pending`)  
-**Reference Document:** [HUMAN_REVIEW_REPORT.md](HUMAN_REVIEW_REPORT.md)
+**Reference Document:** [FINAL_PROJECT_EVALUATION_REPORT.md](../FINAL_PROJECT_EVALUATION_REPORT.md#10-human-review--pending-manual-validation)
 
 ---
 

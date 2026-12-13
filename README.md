@@ -6,7 +6,7 @@
 [![Qdrant](https://img.shields.io/badge/Vector%20DB-Qdrant%20Persistent-DC382D?logo=qdrant&logoColor=white)](https://qdrant.tech/)
 [![Embeddings](https://img.shields.io/badge/Embeddings-BAAI%2Fbge--base--en--v1.5-blue)](https://huggingface.co/BAAI/bge-base-en-v1.5)
 [![LLM](https://img.shields.io/badge/Local%20LLM-Ollama%20Qwen%202.5%203B-black)](https://ollama.ai/)
-[![Tests](https://img.shields.io/badge/Tests-89%20Passing-brightgreen?logo=pytest&logoColor=white)](https://docs.pytest.org/)
+[![Tests](https://img.shields.io/badge/Tests-86%20Passing-brightgreen?logo=pytest&logoColor=white)](https://docs.pytest.org/)
 
 ScholarRAG is an offline-first Retrieval-Augmented Generation (RAG) system for answering research questions over machine learning papers. It combines hybrid sparse-dense retrieval with local 3B language model generation, enforcing chunk-level inline citations (`[Doc X | ID: <arxiv_id>#<chunk_id>]`) and conservative `INSUFFICIENT_EVIDENCE` abstention on unanswerable queries.
 
@@ -95,7 +95,7 @@ xychart-beta
 | **Sparse Retrieval** | Custom `BM25Okapi` (inverted postings) | In-memory index with scientific tokenization |
 | **Reranker (Opt-In)** | `cross-encoder/ms-marco-MiniLM-L-6-v2` | Second-stage query-chunk scoring |
 | **Local LLM** | Ollama (`qwen2.5:3b`) | Local CPU generation via REST API |
-| **UI & Testing** | Streamlit, Pydantic, PyTest (89 tests) | Web dashboard, schemas, unit/regression suite |
+| **UI & Testing** | Streamlit, Pydantic, PyTest (86 tests) | Web dashboard, schemas, unit/regression suite |
 
 ---
 
@@ -128,11 +128,8 @@ python main.py query -q "What is Low-Rank Adaptation (LoRA) and what efficiency 
 # End-to-end 30-paper pilot (ingest, index, sample query)
 python main.py pilot
 
-# Automated unit/regression tests (89 tests)
+# Automated unit/regression tests (86 tests)
 python -m pytest
-
-# Full 75-question end-to-end benchmark runner
-python tests/run_tests.py
 ```
 
 For sample terminal walkthroughs and UI guides, see [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) and [docs/FRONTEND_GUIDE.md](docs/FRONTEND_GUIDE.md).
@@ -148,20 +145,20 @@ scholar-rag/
 ├── requirements.txt                    # Python dependencies
 ├── configs/                            # Pydantic settings, YAML defaults, structured logging
 ├── data/                               # Local pilot corpus (raw PDFs, metadata, processed JSONLs)
-├── docs/                               # Architecture, CLI demo, frontend, and screenshot guides
+├── docs/                               # Architecture, CLI demo, and frontend guides
 ├── evaluation/                         # Benchmark datasets, reliability runner, results, and reports
 │   ├── dataset/                        # Frozen 75-question benchmark & 15-question calibration set
 │   ├── results/                        # Machine-readable ablation, calibration, and generation JSONs
 │   ├── review_batches/                 # Consolidated 20-question human review packet
 │   ├── retrieval_metrics.py            # Shared retrieval metrics, latency stats, and hybrid pool
 │   ├── evaluate_reliability.py         # Reliability, abstention, and adaptive routing evaluator
-│   └── *.md                            # Final evaluation, corpus, retrieval, generation, review, optimization reports
+│   └── *.md                            # Final evaluation, corpus, and retrieval/reliability reports
 ├── generation/                         # Grounded generator, Ollama client, LLM interface, citation validator
 ├── ingestion/                          # arXiv client, PDF downloader, PyMuPDF parser, cleaner, chunker, pipeline
 ├── retrieval/                          # Embedder, Qdrant store, dense, BM25, RRF hybrid, cross-encoder reranker
 ├── scripts/                            # build_index.py, query.py, run_retrieval_ablation.py
 ├── storage/qdrant/                     # On-disk Qdrant collection (1,924 chunks)
-├── tests/                              # 89 PyTest unit/regression tests + 75-question benchmark runner
+├── tests/                              # 86 PyTest unit and regression tests
 └── ui/                                 # Streamlit styles, health checks, and UI components
 ```
 
@@ -171,18 +168,13 @@ scholar-rag/
 
 - **Pilot Corpus & CPU Latency:** Benchmarked on 30 papers (1,924 chunks). Local `qwen2.5:3b` CPU generation averages `115.75s` (P50 `103.90s`); GPU/GGUF acceleration is needed for low-latency streaming.
 - **Citation Swaps & Stutters:** Small 3B models occasionally transpose `Doc X` indices (`F002`, `M010`) or stutter chunk ID prefixes (`F020`, `M008`); display-layer reconciliation resolves valid index swaps transparently.
-- **Pending Human Validation:** Level 1/2 citation checks and refusal rates are automated; Level 3 semantic entailment is marked `not_evaluated` and human review in [evaluation/HUMAN_REVIEW_REPORT.md](evaluation/HUMAN_REVIEW_REPORT.md) remains pending.
+- **Pending Human Validation:** Level 1/2 citation checks and refusal rates are automated; Level 3 semantic entailment is marked `not_evaluated` and manual human review in [evaluation/review_batches/REVIEW_BATCHES.md](evaluation/review_batches/REVIEW_BATCHES.md) remains pending.
 
 | Document | Purpose |
 | :--- | :--- |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design, data flow, and verification specs |
 | [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) | CLI demonstration walkthroughs and sample outputs |
 | [docs/FRONTEND_GUIDE.md](docs/FRONTEND_GUIDE.md) | Streamlit UI setup, controls, and troubleshooting |
-| [docs/assets/SCREENSHOT_CAPTURE_GUIDE.md](docs/assets/SCREENSHOT_CAPTURE_GUIDE.md) | Instructions for capturing terminal screenshots |
 | [evaluation/FINAL_PROJECT_EVALUATION_REPORT.md](evaluation/FINAL_PROJECT_EVALUATION_REPORT.md) | Full quantitative analysis, bug triage, and handoff |
-| [evaluation/RESUME_RESULTS_SUMMARY.md](evaluation/RESUME_RESULTS_SUMMARY.md) | Concise metrics summary and portfolio bullets |
 | [evaluation/CORPUS_AND_DATASET_REPORT.md](evaluation/CORPUS_AND_DATASET_REPORT.md) | Corpus audit and frozen benchmark construction |
 | [evaluation/RETRIEVAL_AND_RELIABILITY_REPORT.md](evaluation/RETRIEVAL_AND_RELIABILITY_REPORT.md) | 16-config ablation, calibration, and reliability study |
-| [evaluation/GENERATION_EVALUATION_REPORT.md](evaluation/GENERATION_EVALUATION_REPORT.md) | Grounded generation implementation and 75-question eval |
-| [evaluation/HUMAN_REVIEW_REPORT.md](evaluation/HUMAN_REVIEW_REPORT.md) | 20-question human review ledger and metrics audit |
-| [evaluation/OPTIMIZATION_REPORT.md](evaluation/OPTIMIZATION_REPORT.md) | Prompt, refusal parser, and CPU threading optimizations |

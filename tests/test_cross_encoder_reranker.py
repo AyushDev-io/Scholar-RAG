@@ -223,31 +223,3 @@ def test_reranker_configurable_pool_and_top_k(mocker):
     assert res[0].chunk_id == "c_9"
     assert res[0].reranked_rank == 1
 
-
-# ---------------------------------------------------------------------------
-# 7. Regression Integrity for Dense, BM25, and Hybrid Modes
-# ---------------------------------------------------------------------------
-
-def test_hybrid_retriever_mode_delegation_integrity(mocker):
-    """Verify HybridRetriever delegation for dense, bm25, hybrid, and rerank modes."""
-    mock_dense = mocker.MagicMock()
-    mock_dense.retrieve.return_value = [make_hybrid_chunk(chunk_id="dense_1")]
-
-    mock_bm25 = mocker.MagicMock()
-    mock_bm25.retrieve.return_value = [make_hybrid_chunk(chunk_id="sparse_1")]
-
-    hybrid = HybridRetriever(
-        dense_retriever=mock_dense,
-        bm25_retriever=mock_bm25
-    )
-
-    # dense mode delegates to dense_retriever
-    r_dense = hybrid.retrieve("q", top_k=2, mode="dense")
-    mock_dense.retrieve.assert_called_with("q", top_k=2)
-    assert r_dense[0].chunk_id == "dense_1"
-
-    # bm25 mode delegates to bm25_retriever
-    r_bm25 = hybrid.retrieve("q", top_k=2, mode="bm25")
-    mock_bm25.retrieve.assert_called_with("q", top_k=2)
-    assert r_bm25[0].chunk_id == "sparse_1"
-

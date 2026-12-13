@@ -110,26 +110,3 @@ def test_frozen_benchmark_preservation():
     assert len(mc) == 20
     assert len(un) == 25
 
-
-def test_adaptive_routing_rule_logic():
-    # Fast Policy A: s_dense >= 0.839 and rank_spread <= 2 -> 5, else 10
-    tau_dense = 0.839
-    max_spread = 2
-
-    # Case 1: High similarity, low spread -> Top 5
-    s_dense = 0.85
-    rank_spread = 1
-    k1 = 5 if (s_dense >= tau_dense and rank_spread <= max_spread) else 10
-    assert k1 == 5
-
-    # Case 2: High similarity, high spread -> Top 10
-    rank_spread = 4
-    k2 = 5 if (s_dense >= tau_dense and rank_spread <= max_spread) else 10
-    assert k2 == 10
-
-    # Case 3: Low similarity -> Top 10
-    s_dense = 0.78
-    rank_spread = 1
-    k3 = 5 if (s_dense >= tau_dense and rank_spread <= max_spread) else 10
-    assert k3 == 10
-

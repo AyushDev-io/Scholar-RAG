@@ -176,28 +176,6 @@ The following persistent files were produced and verified:
 
 ---
 
-### 7. Preservation & Scientific Integrity Audit
-
-1. **Frozen Dataset Preservation:** [evaluation/dataset/scholarrag_eval_v1.json](evaluation/dataset/scholarrag_eval_v1.json) was not modified in any way.
-2. **Prior Retrieval Baselines Preserved:** Dense Retrieval Audit, Hybrid RRF Evaluation, Cross-Encoder Reranking, Retrieval Ablation, Reliability Evaluation, and Generation Pilot/Citation Regression Fix records are intact and unmodified.
-3. **Attribution & Claim Honesty:** Level 1 existence validation and Level 2 lexical overlap are strictly reported as syntactic and heuristic checks. They are **not** claimed as semantic entailment.
-4. **Human Review Separation:** Factual correctness is marked as `pending` in the review CSV; no automated accuracy claims are made without human judgment.
-5. **Git Status:** Clean working tree with **0 staged changes and 0 commits**.
-
----
-
-### 8. Recommendations for Next Stage (Human Review / Human Review)
-
-1. **Conduct Blind Human Review:**
-   - Execute the human review protocol using [evaluation/results/grounded_generation_human_review.csv](evaluation/results/grounded_generation_human_review.csv) to evaluate factual correctness, completeness, and claim entailment.
-2. **Multi-Chunk Evidence Retrieval Improvement:**
-   - Because 40% of multi-chunk abstentions were driven by partial evidence retrieval (Complete Evidence Set@10 = 45%), Human Review should consider query decomposition or sub-query routing specifically for multi-chunk synthesis queries.
-3. **Citation Formatting Constraint:**
-   - To eliminate the 6 minor ID typos (e.g. `261.` vs `2611.`), consider constraining the generation to select from a small discrete document index menu (e.g. `[Doc 1]`, `[Doc 2]`) and mapping back to canonical IDs deterministically in post-processing.
-
-
----
-
 ## Part 2: Citation Regression Fix: Citation Parsing & Generation Reliability Fix
 
 **Date:** 2026-11-15  
