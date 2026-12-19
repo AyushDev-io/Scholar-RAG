@@ -65,3 +65,14 @@ Thumbs.db
 .coverage
 htmlcov/
 
+# Frontend (Node / Vite / TypeScript)
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# Local agent workspace helpers
+.agent/
+
+
+

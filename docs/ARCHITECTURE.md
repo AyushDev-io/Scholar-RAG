@@ -118,6 +118,6 @@ User Query
 | :--- | :--- | :--- | :--- |
 | **Default Retrieval** | Hybrid RRF ($k=60$, Top-10) | Dense Only / BM25 Only | Hybrid achieves 0.9100 Recall@10 (vs 0.8600 Dense, 0.8500 BM25) and 0.8400 complete evidence set retrieval. |
 | **Reranker Toggle** | Disabled by default (Opt-in) | Cross-Encoder enabled | Cross-encoder adds +2,450 ms CPU latency (+1,350%), making interactive local execution sluggish without proportional recall gain. |
-| **Generation Engine** | Local Ollama `qwen2.5:3b` | Cloud API (OpenAI/Anthropic) | Offline-first privacy and zero operational cost on consumer hardware (16 GB RAM). |
+| **Generation Engine** | Local Ollama `qwen2.5:3b` | Hosted Cloud LLM APIs | Offline-first privacy and zero operational cost on consumer hardware (16 GB RAM). |
 | **Abstention Mechanism** | Generation-level refusal | Retrieval score thresholding | Reliability evaluation proved that retrieval scores have overlapping distributions between answerable and unanswerable queries. |
 

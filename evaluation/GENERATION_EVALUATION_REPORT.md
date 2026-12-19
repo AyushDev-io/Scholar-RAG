@@ -720,7 +720,7 @@ Generation Readiness Audit is a strict, read-only technical audit of ScholarRAG'
    - In `configs/settings.yaml` and `generation/ollama_provider.py`, generation requests do not set Ollama's `num_ctx` parameter.
    - Ollama defaults to `num_ctx = 2048` tokens. In Retrieval Ablation/3E, 10 retrieved chunks average ~3,200 tokens. Without explicitly configuring `num_ctx >= 4096`, **Ollama will silently truncate context passages**, losing multi-chunk evidence.
 5. **Hardware & Model Readiness**:
-   - Ollama is verified to be installed on PATH (`C:\Users\AYUSH\AppData\Local\Programs\Ollama\ollama.EXE`).
+   - Ollama is verified to be installed on PATH (`<LOCAL_OLLAMA_BIN>`).
    - The local Ollama daemon is running and reachable at `http://localhost:11434`.
    - The target model **`qwen2.5:3b` (1.80 GB)** is **already downloaded and locally available**.
    - The host machine has 6 physical / 12 logical CPU cores and 15.33 GB RAM, sufficient for local 3B model execution.
@@ -848,7 +848,7 @@ Reliability Evaluation demonstrated that **retrieval scores alone cannot prevent
 We audited the local runtime environment:
 
 #### 7.1 Ollama & Model Status
-- **Ollama CLI Binary:** Located at `C:\Users\AYUSH\AppData\Local\Programs\Ollama\ollama.EXE` (verified on PATH).
+- **Ollama CLI Binary:** Verified on PATH (`<LOCAL_OLLAMA_BIN>`).
 - **Daemon Connectivity:** `http://localhost:11434/api/tags` responds with HTTP 200.
 - **Available Models:**
   - `qwen2.5:3b` (Size: 1.80 GB, 3.09B parameters, Q4_K_M quantization).
