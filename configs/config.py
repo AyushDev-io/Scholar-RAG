@@ -83,6 +83,7 @@ class LLMConfig(BaseModel):
     provider: str = "ollama"
     base_url: str = "http://localhost:11434"
     model: str = "qwen2.5:3b"
+    api_key: Optional[str] = None
     temperature: float = 0.1
     max_tokens: int = 1024
     context_window: int = 4096
@@ -126,6 +127,14 @@ class Settings(BaseSettings):
         if yaml_path.exists():
             with open(yaml_path, "r", encoding="utf-8") as f:
                 data = yaml.safe_load(f) or {}
+            env_overrides = cls()
+            for section_name in env_overrides.model_fields_set:
+                section_val = getattr(env_overrides, section_name)
+                if isinstance(section_val, BaseModel) and isinstance(data.get(section_name), dict):
+                    for field_name in section_val.model_fields_set:
+                        data[section_name][field_name] = getattr(section_val, field_name)
+                elif isinstance(section_val, BaseModel) and section_name not in data:
+                    data[section_name] = section_val.model_dump()
             return cls(**data)
         return cls()
 

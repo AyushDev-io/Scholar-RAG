@@ -47,8 +47,9 @@ from configs.config import get_settings
 from configs.logger import setup_logger
 from generation.citation_validator import CitationSummary, CitationValidator
 from generation.grounded_answer_generator import GroundedAnswerGenerator
-from generation.llm_interface import LLMResponse
+from generation.llm_interface import LLMInterface, LLMResponse
 from generation.ollama_provider import OllamaProvider
+from generation.openai_compatible_provider import create_llm_provider, resolve_llm_config
 from retrieval.cross_encoder_reranker import CrossEncoderReranker
 from retrieval.dense_retriever import RetrievedChunk
 from retrieval.hybrid_retriever import (
@@ -247,11 +248,11 @@ class _ObservableReranker:
 
 
 class _ObservableLLMProvider:
-    """Proxy around OllamaProvider emitting real preparing/generating stage events."""
+    """Proxy around an LLMInterface emitting real preparing/generating stage events."""
 
     def __init__(
         self,
-        base_llm: OllamaProvider,
+        base_llm: LLMInterface,
         on_stage: Optional[Callable[[str], None]] = None,
     ) -> None:
         self._base = base_llm
@@ -267,6 +268,7 @@ class _ObservableLLMProvider:
         if self._on_stage:
             self._on_stage("preparing_evidence")
             self._on_stage("generating_response")
+        timeout_s = getattr(self._base, "timeout_seconds", 60)
         try:
             return self._base.generate(
                 prompt=prompt,
@@ -277,14 +279,14 @@ class _ObservableLLMProvider:
         except RequestsTimeout as exc:
             raise BackendStageError(
                 code="generation_timeout",
-                message=f"LLM generation timed out after {self._base.timeout_seconds}s.",
+                message=f"LLM generation timed out after {timeout_s}s.",
                 status_code=504,
                 detail=str(exc) if _is_debug_mode() else None,
             ) from exc
         except RequestsConnectionError as exc:
             raise BackendStageError(
                 code="ollama_offline",
-                message="Cannot reach the local Ollama generation service.",
+                message="Cannot reach the configured LLM generation service.",
                 status_code=503,
                 detail=str(exc) if _is_debug_mode() else None,
             ) from exc
@@ -395,14 +397,75 @@ def check_qdrant_status() -> QdrantStatusResponse:
         )
 
 
+def check_remote_llm_status(timeout: float = 3.0) -> OllamaStatusResponse:
+    """Checks remote OpenAI-compatible LLM provider API key and endpoint reachability."""
+    resolved = resolve_llm_config()
+    if not resolved.api_key:
+        return OllamaStatusResponse(
+            available=False,
+            model_available=False,
+            model_name=resolved.model,
+            models_installed=[],
+            message=f"{resolved.display_name} API key missing",
+        )
+
+    try:
+        resp = requests.get(
+            f"{resolved.base_url}/models",
+            headers={"Authorization": f"Bearer {resolved.api_key}"},
+            timeout=timeout,
+        )
+        if resp.status_code != 200:
+            return OllamaStatusResponse(
+                available=False,
+                model_available=False,
+                model_name=resolved.model,
+                models_installed=[],
+                message=f"{resolved.display_name} HTTP {resp.status_code}",
+            )
+        models = [
+            str(m.get("id", ""))
+            for m in resp.json().get("data", [])
+            if m.get("id")
+        ]
+        target = resolved.model
+        model_found = (
+            not models
+            or any(
+                m == target or m.endswith(f"/{target}") or m.startswith(f"{target}:")
+                for m in models
+            )
+        )
+        return OllamaStatusResponse(
+            available=True,
+            model_available=model_found,
+            model_name=target,
+            models_installed=models[:20],
+            message=f"{resolved.display_name} online ({target} {'ready' if model_found else 'missing'})",
+        )
+    except Exception:
+        return OllamaStatusResponse(
+            available=False,
+            model_available=False,
+            model_name=resolved.model,
+            models_installed=[],
+            message=f"{resolved.display_name} service unreachable",
+        )
+
+
 def get_health_status() -> HealthResponse:
-    """Aggregates Ollama and Qdrant service readiness."""
-    ollama = check_ollama_status()
+    """Aggregates active LLM provider and Qdrant service readiness."""
+    resolved = resolve_llm_config()
+    llm_status = (
+        check_ollama_status()
+        if resolved.provider == "ollama"
+        else check_remote_llm_status()
+    )
     qdrant = check_qdrant_status()
-    is_ok = ollama.available and ollama.model_available and qdrant.available
+    is_ok = llm_status.available and llm_status.model_available and qdrant.available
     return HealthResponse(
         status="ok" if is_ok else "degraded",
-        ollama=ollama,
+        ollama=llm_status,
         qdrant=qdrant,
     )
 
@@ -447,19 +510,30 @@ def _serialize_chunk(
 
 
 def _ensure_query_prerequisites() -> None:
-    """Verifies Ollama, target model, and Qdrant are ready before running a query."""
+    """Verifies active LLM provider, target model, and Qdrant are ready before running a query."""
     health = get_health_status()
+    resolved = resolve_llm_config()
     if not health.ollama.available:
+        msg = (
+            "Ollama service is offline. Ensure Ollama is running and retry."
+            if resolved.provider == "ollama"
+            else f"{resolved.display_name} LLM service is unavailable ({health.ollama.message})."
+        )
         raise BackendStageError(
             code="ollama_offline",
-            message="Ollama service is offline. Ensure Ollama is running and retry.",
+            message=msg,
             status_code=503,
             detail=health.ollama.message if _is_debug_mode() else None,
         )
     if not health.ollama.model_available:
+        msg = (
+            f"Required model '{health.ollama.model_name}' is not installed in Ollama."
+            if resolved.provider == "ollama"
+            else f"Configured model '{health.ollama.model_name}' was not found on {resolved.display_name}."
+        )
         raise BackendStageError(
             code="model_missing",
-            message=f"Required model '{health.ollama.model_name}' is not installed in Ollama.",
+            message=msg,
             status_code=503,
             detail=health.ollama.message if _is_debug_mode() else None,
         )
@@ -506,7 +580,18 @@ def execute_rag_query(
             detail=str(exc) if _is_debug_mode() else None,
         ) from exc
 
-    observable_llm = _ObservableLLMProvider(OllamaProvider(), on_stage=on_stage)
+    try:
+        llm_provider = create_llm_provider(settings)
+    except Exception as exc:
+        logger.error(f"LLM provider initialization error: {exc}", exc_info=True)
+        raise BackendStageError(
+            code="ollama_offline",
+            message="Failed to initialize configured LLM provider.",
+            status_code=503,
+            detail=str(exc) if _is_debug_mode() else None,
+        ) from exc
+
+    observable_llm = _ObservableLLMProvider(llm_provider, on_stage=on_stage)
     observable_validator = _ObservableValidator(CitationValidator(), on_stage=on_stage)
 
     generator = GroundedAnswerGenerator(
@@ -562,7 +647,7 @@ def execute_rag_query(
             dense_model=settings.embedding.model_name,
             sparse_algorithm="BM25Okapi",
             reranker_model=settings.reranker.model_name if req.enable_rerank else None,
-            llm_model=settings.llm.model,
+            llm_model=resolve_llm_config(settings).model,
             dense_candidates=[
                 _serialize_chunk(c, rank=idx)
                 for idx, c in enumerate(observable_retriever.dense_results, 1)
@@ -794,14 +879,15 @@ def load_system_overview() -> OverviewResponse:
 def load_settings_summary() -> SettingsResponse:
     """Returns sanitized backend model and retrieval defaults from configs/settings.yaml."""
     settings = get_settings()
+    resolved_llm = resolve_llm_config(settings)
     return SettingsResponse(
         llm={
-            "provider": settings.llm.provider,
-            "model": settings.llm.model,
-            "temperature": settings.llm.temperature,
-            "max_tokens": settings.llm.max_tokens,
-            "context_window": settings.llm.context_window,
-            "timeout_seconds": settings.llm.timeout_seconds,
+            "provider": resolved_llm.provider,
+            "model": resolved_llm.model,
+            "temperature": resolved_llm.temperature,
+            "max_tokens": resolved_llm.max_tokens,
+            "context_window": resolved_llm.context_window,
+            "timeout_seconds": resolved_llm.timeout_seconds,
         },
         embedding={
             "model_name": settings.embedding.model_name,

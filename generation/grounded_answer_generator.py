@@ -11,7 +11,7 @@ from retrieval.dense_retriever import RetrievedChunk
 from retrieval.hybrid_retriever import HybridRetriever, get_hybrid_retriever
 from retrieval.cross_encoder_reranker import CrossEncoderReranker
 from generation.llm_interface import LLMInterface
-from generation.ollama_provider import OllamaProvider
+from generation.openai_compatible_provider import create_llm_provider
 from generation.citation_validator import CitationValidator, CitationSummary
 
 logger = setup_logger("grounded_answer_generator")
@@ -110,7 +110,7 @@ class GroundedAnswerGenerator:
     ):
         self.retriever = retriever or get_hybrid_retriever()
         self.reranker = reranker
-        self.llm = llm or OllamaProvider()
+        self.llm = llm or create_llm_provider()
         self.validator = validator or CitationValidator()
         self.top_k = top_k
         self.max_context_tokens = max_context_tokens
