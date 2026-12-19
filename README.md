@@ -104,6 +104,44 @@ For detailed data models and prompt specifications, see [docs/ARCHITECTURE.md](d
 +-------------------+-----------------------------------------------------------+-------------------+
 ```
 
+### Web Interface Snapshots
+
+All screenshots below were captured directly from the live local ScholarRAG React + TypeScript UI connected to the Starlette API (`storage/qdrant/` with `1,924` indexed chunks and local Ollama `qwen2.5:3b`).
+
+#### Home / New Research Query (Dark Theme)
+![ScholarRAG Home Workspace](docs/assets/home-dark.png)
+*Minimal landing workspace with active retrieval parameter summary (`Top-10 · Hybrid RRF · 3,200 tok`), collapsible sidebar, empty Evidence Explorer, and `scholarrag_eval_v1` benchmark prompt cards.*
+
+#### Research Answer Workspace & Evidence Explorer
+![ScholarRAG Answer Workspace](docs/assets/answer-workspace.png)
+*Grounded answer for `F001` (LoRA) displaying verified clickable inline citations (`Doc 1`, `Doc 2`), `Citations verified` status, and synchronized right-hand Evidence Explorer with Hybrid RRF scores and Source Preview.*
+
+#### Retrieval Inspector (5-Stage Pipeline Transparency)
+![ScholarRAG Retrieval Inspector](docs/assets/retrieval-inspector.png)
+*Interactive pipeline inspector exposing per-candidate Dense cosine (`0.8514`), Sparse BM25 (`26.04`), and Hybrid RRF (`0.032787`) ranks and scores alongside `Highlight in Evidence Panel` navigation.*
+
+#### Paper Library (30-Paper arXiv Corpus)
+![ScholarRAG Paper Library](docs/assets/paper-library.png)
+*Read-only academic corpus browser with search across titles, authors, arXiv IDs, and abstracts, primary-category filter pills, and indexed/body chunk breakdowns.*
+
+#### System Overview & Benchmark Ablation Dashboard
+![ScholarRAG System Overview](docs/assets/system-overview.png)
+*Offline benchmark dashboard clearly distinguishing `scholarrag_eval_v1_frozen` corpus composition (`30` single-hop, `20` multi-chunk, `25` unanswerable) and Retrieval Evaluation (`Recall@10: 91%`, `MRR: 0.7473`, `Complete@10: 84%`).*
+
+<details>
+<summary><strong>Additional Screenshots: 16-Config Ablation Table &amp; Settings (Dark / Light Themes)</strong></summary>
+
+##### Retrieval Ablation Study (16 Evaluated Configurations)
+![ScholarRAG Ablation Table](docs/assets/system-overview-ablation.png)
+
+##### Settings — Dark Theme
+![ScholarRAG Settings Dark](docs/assets/settings-dark.png)
+
+##### Settings — Light Theme
+![ScholarRAG Settings Light](docs/assets/settings-light.png)
+
+</details>
+
 ### Live CLI & Verification Output Snapshots
 
 Captured directly from executing ScholarRAG against the local Qdrant store (`1,924` chunks) and Ollama (`qwen2.5:3b`):
@@ -137,8 +175,6 @@ Captured directly from executing ScholarRAG against the local Qdrant store (`1,9
 ```
 
 </details>
-
-*(To add raster UI screenshots to a release, place PNG captures in `docs/assets/` and reference them here.)*
 
 ---
 
@@ -281,7 +317,7 @@ Scholar-RAG/
 ├── .env.example                        # Environment overrides for settings, CORS, rate limiting, debug
 ├── configs/                            # Pydantic settings, YAML defaults, structured logging
 ├── data/                               # Local pilot corpus (raw PDFs, metadata, processed JSONLs)
-├── docs/                               # Architecture and CLI demo guides
+├── docs/                               # Architecture, CLI demo guides, and UI screenshots (`assets/`)
 ├── evaluation/                         # Benchmark datasets, reliability runner, results, and reports
 │   ├── dataset/                        # Frozen 75-question benchmark & 15-question calibration set
 │   ├── results/                        # Machine-readable ablation, calibration, and generation JSONs
