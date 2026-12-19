@@ -8,41 +8,7 @@ This document details the architectural design, component interactions, data mod
 
 ScholarRAG processes academic machine learning papers through a decoupled, multi-stage pipeline designed for verifiable evidence retrieval and grounded generation:
 
-```mermaid
-flowchart TD
-    subgraph Ingestion ["1. Corpus Ingestion & Indexing"]
-        PDF["arXiv PDF Papers (30 Papers)"] --> Parser["PyMuPDF Section Parser"]
-        Parser --> Cleaner["Text Cleaner & Math Normalizer"]
-        Cleaner --> Chunker["Recursive Chunker (512 tokens / 64 overlap)"]
-        Chunker --> BGE["BGE Embedder (bge-base-en-v1.5)"]
-        Chunker --> BM25_Idx["BM25 Lexical Tokenizer"]
-        BGE --> Qdrant[("Persistent Qdrant DB (1,924 Chunks)")]
-        BM25_Idx --> BM25_Store[("BM25 Inverted Index")]
-    end
-
-    subgraph Retrieval ["2. Hybrid Retrieval & Reranking"]
-        Query["User Query"] --> DenseRet["Dense Search (Cosine Sim, Top-20)"]
-        Query --> SparseRet["BM25 Search (BM25Okapi, Top-20)"]
-        Qdrant -.-> DenseRet
-        BM25_Store -.-> SparseRet
-        DenseRet --> RRF["Reciprocal Rank Fusion (k=60)"]
-        SparseRet --> RRF
-        RRF --> TopK["Candidate Pool (Top-10 Chunks)"]
-        TopK -.->|"Optional (+2.45s CPU)"| CE["Cross-Encoder Reranker (ms-marco-MiniLM-L-6-v2)"]
-    end
-
-    subgraph Generation ["3. Grounded Generation & Verification"]
-        TopK --> Budgeter["Context Budgeter (4096 Tokens)"]
-        Budgeter --> PromptEngine["Prompt Formatter [Doc X | ID: <arxiv>#<hash>]"]
-        PromptEngine --> Ollama["Local LLM (Qwen 2.5 3B via Ollama)"]
-        Ollama --> Output{"Model Output"}
-        Output -->|"Refusal Token"| Refusal["INSUFFICIENT_EVIDENCE"]
-        Output -->|"Substantive Answer"| Validator["Citation Validator Engine"]
-        Validator --> L1["Level 1: Regex & Doc-ID Alignment"]
-        Validator --> L2["Level 2: Lexical Overlap (Token Overlap >= 0.15)"]
-        Validator --> Answer["Verified Evidence-Grounded Answer"]
-    end
-```
+![ScholarRAG End-to-End System Architecture](assets/system-architecture.png)
 
 ---
 

@@ -17,43 +17,7 @@ ScholarRAG is an offline-first, full-stack Retrieval-Augmented Generation (RAG) 
 
 ScholarRAG separates offline ingestion, hybrid retrieval, grounded generation/verification, and the Starlette + React web layer:
 
-```mermaid
-flowchart LR
-    subgraph Ingestion["Offline Ingestion & Indexing"]
-        direction TB
-        PDF["arXiv PDFs (30 Papers)"] --> Parse["PDFParser (PyMuPDF + Cleaner)"]
-        Parse --> Chunk["TokenChunker (512 size / 64 overlap)"]
-        Chunk --> Embed["BGEEmbedder (bge-base-en-v1.5, 768d)"]
-        Embed --> Qdrant[("Qdrant Local Store (1,924 Chunks)")]
-        Qdrant --> BM25Idx["In-Memory BM25 Index (Excludes References)"]
-    end
-
-    subgraph Query["Online Query, Generation & Verification"]
-        direction TB
-        Q["User Query"] --> Dense["Dense Search (Top-20)"]
-        Q --> Sparse["BM25 Search (Top-20)"]
-        Dense --> RRF["Reciprocal Rank Fusion (k=60, Top-K)"]
-        Sparse --> RRF
-        RRF --> Rerank["Optional Cross-Encoder Reranker"]
-        Rerank --> Budget["Context Budgeter (3,200 Token Cap)"]
-        Budget --> LLM["Local Qwen 2.5 3B (Ollama, 4,096 ctx)"]
-        LLM --> Gate{"Output Type"}
-        Gate -->|"Unanswerable"| Refusal["INSUFFICIENT_EVIDENCE"]
-        Gate -->|"Answer"| Val["Citation Validator (Level 1 & Level 2)"]
-        Val --> Recon["Display-Layer Index Reconciler"]
-    end
-
-    subgraph Web["Public Web Layer (Starlette ASGI + React SPA)"]
-        direction TB
-        API["api/server.py (/api/query/stream SSE, /api/papers, /api/overview)"]
-        UI["React + Vite + Tailwind + shadcn/ui Workspace"]
-        API <--> UI
-    end
-
-    Qdrant -.-> Dense
-    BM25Idx -.-> Sparse
-    Query <--> API
-```
+![ScholarRAG End-to-End System Architecture](docs/assets/system-architecture.png)
 
 ### Core Subsystems
 
