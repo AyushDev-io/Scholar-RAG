@@ -50,7 +50,11 @@ class StorageConfig(BaseModel):
 
 
 class EmbeddingConfig(BaseModel):
+    provider: str = "local"  # "local" | "cloudflare"
     model_name: str = "BAAI/bge-base-en-v1.5"
+    cf_model: str = "@cf/baai/bge-base-en-v1.5"
+    account_id: Optional[str] = None
+    api_token: Optional[str] = None
     dimension: int = 768
     batch_size: int = 32
     normalize_embeddings: bool = True

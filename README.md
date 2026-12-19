@@ -7,7 +7,7 @@
 [![Qdrant](https://img.shields.io/badge/Vector%20DB-Qdrant%20Persistent-DC382D?logo=qdrant&logoColor=white)](https://qdrant.tech/)
 [![Embeddings](https://img.shields.io/badge/Embeddings-BAAI%2Fbge--base--en--v1.5-blue)](https://huggingface.co/BAAI/bge-base-en-v1.5)
 [![LLM](https://img.shields.io/badge/Local%20LLM-Ollama%20Qwen%202.5%203B-black)](https://ollama.ai/)
-[![Tests](https://img.shields.io/badge/Tests-98%20Passing-brightgreen?logo=pytest&logoColor=white)](https://docs.pytest.org/)
+[![Tests](https://img.shields.io/badge/Tests-101%20Passing-brightgreen?logo=pytest&logoColor=white)](https://docs.pytest.org/)
 
 ScholarRAG is an offline-first, full-stack Retrieval-Augmented Generation (RAG) research assistant over machine learning papers. It pairs a **Hybrid Sparse-Dense Retrieval** pipeline (`BAAI/bge-base-en-v1.5` + `BM25Okapi` via Reciprocal Rank Fusion) and local **Qwen 2.5 3B** generation (`Ollama`) with a **React + TypeScript + Tailwind + shadcn/ui** three-region research workspace, deterministic citation validation (`[Doc X | ID: <arxiv_id>#<chunk_id>]`), and conservative `INSUFFICIENT_EVIDENCE` abstention.
 
@@ -174,7 +174,7 @@ xychart-beta
 | **LLM Generation** | Ollama (`qwen2.5:3b`) + Cloud API Fallback | Local CPU generation by default; optional Groq / Gemini / OpenAI-compatible endpoint (`LLM__PROVIDER`) |
 | **API Bridge** | Starlette, Uvicorn, Pydantic v2 | ASGI REST + SSE streaming endpoints, rate limiting, SPA hosting (`api/`) |
 | **Frontend UI** | React 19, TypeScript, Vite, Tailwind CSS v4, shadcn/ui, Lucide | Three-region research workspace, dark/light themes, inspector, library (`frontend/`) |
-| **Testing** | PyTest (98 tests), `tsc -b` | Backend, evaluation, CLI, and API integration suite |
+| **Testing** | PyTest (101 tests), `tsc -b` | Backend, evaluation, CLI, and API integration suite |
 
 ---
 
@@ -226,12 +226,12 @@ cd ..
 python -m uvicorn api.server:app --host 0.0.0.0 --port 8000
 ```
 
-### Container / Hugging Face Spaces (Free 16 GB RAM CPU)
+### Slim Cloud Deployment (Render Free — 512 MB RAM)
 
-[Dockerfile](Dockerfile) builds `frontend/dist/`, installs CPU-only PyTorch, pre-caches `BAAI/bge-base-en-v1.5`, and launches `scripts/hf_entrypoint.py` on port `7860`:
+[render.yaml](render.yaml) + [Dockerfile](Dockerfile) build `frontend/dist/`, install [requirements-cloud.txt](requirements-cloud.txt) (no PyTorch), and launch `scripts/cloud_entrypoint.py` on port `10000`:
 
-- Set `LLM__PROVIDER=groq` (or `gemini` / `openai_compatible`) with `GROQ_API_KEY` (or `GEMINI_API_KEY` / `LLM__API_KEY`) for fast 1–3s cloud responses while keeping local Ollama as the offline default.
-- Set `SCHOLARRAG_HF_DATASET_REPO=<username>/<dataset-repo>` to bootstrap `data/metadata/papers_metadata.jsonl` and `storage/qdrant/` on container startup when not bundled in the image.
+- Set `EMBEDDING__PROVIDER=cloudflare` (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`) for remote `@cf/baai/bge-base-en-v1.5` query embeddings and `LLM__PROVIDER=groq` (`GROQ_API_KEY`, or `gemini` / `openai_compatible`) for 1–3s cloud generation while keeping local PyTorch + Ollama as the offline default.
+- Set `SCHOLARRAG_HF_DATASET_REPO=<username>/<dataset-repo>` to bootstrap `data/metadata/papers_metadata.jsonl` and `storage/qdrant/` on container startup.
 
 ### API Endpoints
 
@@ -288,9 +288,9 @@ Scholar-RAG/
 ├── generation/                         # Grounded generator, Ollama & OpenAI-compatible clients, citation validator
 ├── ingestion/                          # arXiv client, PDF downloader, PyMuPDF parser, cleaner, chunker, pipeline
 ├── retrieval/                          # Embedder, Qdrant store, dense, BM25, RRF hybrid, cross-encoder reranker
-├── scripts/                            # build_index.py, query.py, run_retrieval_ablation.py, hf_entrypoint.py
+├── scripts/                            # build_index.py, query.py, run_retrieval_ablation.py, cloud_entrypoint.py
 ├── storage/qdrant/                     # On-disk Qdrant collection (1,924 chunks)
-├── tests/                              # 98 PyTest unit, regression, and API integration tests
+├── tests/                              # 101 PyTest unit, regression, and API integration tests
 ```
 
 ---

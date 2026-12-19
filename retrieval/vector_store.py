@@ -2,13 +2,15 @@
 import uuid
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 from qdrant_client import QdrantClient
 from qdrant_client.http import models as qmodels
 
 from configs.config import get_settings
 from configs.logger import setup_logger, OperationTimer
-from ingestion.chunker import TextChunk
+
+if TYPE_CHECKING:
+    from ingestion.chunker import TextChunk
 
 logger = setup_logger("vector_store")
 
@@ -28,7 +30,7 @@ class VectorStoreInterface(ABC):
         pass
 
     @abstractmethod
-    def insert_chunks(self, chunks: List[TextChunk], embeddings: List[List[float]]) -> int:
+    def insert_chunks(self, chunks: List["TextChunk"], embeddings: List[List[float]]) -> int:
         pass
 
     @abstractmethod
@@ -105,7 +107,7 @@ class QdrantVectorStore(VectorStoreInterface):
 
     def insert_chunks(
         self,
-        chunks: List[TextChunk],
+        chunks: List["TextChunk"],
         embeddings: List[List[float]],
         batch_size: int = 64
     ) -> int:

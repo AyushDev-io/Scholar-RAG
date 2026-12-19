@@ -1,4 +1,4 @@
-"""Container entrypoint for Hugging Face Spaces / single-service public deployment."""
+"""Container entrypoint for slim cloud deployments (e.g. Render Free)."""
 import os
 import sys
 from pathlib import Path
@@ -12,7 +12,7 @@ if str(PROJECT_ROOT) not in sys.path:
 from configs.config import get_settings
 from configs.logger import setup_logger
 
-logger = setup_logger("hf_entrypoint")
+logger = setup_logger("cloud_entrypoint")
 
 
 def _has_qdrant_data(qdrant_dir: Path) -> bool:
@@ -55,7 +55,7 @@ def _bootstrap_from_hf_dataset() -> None:
 
 def main() -> None:
     _bootstrap_from_hf_dataset()
-    port = int(os.getenv("PORT", "7860"))
+    port = int(os.getenv("PORT", "10000"))
     uvicorn.run("api.server:app", host="0.0.0.0", port=port)
 
 

@@ -1,0 +1,10 @@
+# Slim runtime dependencies for 512 MB cloud tiers (e.g. Render Free)
+# Uses Cloudflare Workers AI (@cf/baai/bge-base-en-v1.5) + Groq/Gemini REST APIs instead of local PyTorch/Ollama
+qdrant-client>=1.8.0
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+pyyaml>=6.0
+requests>=2.31.0
+starlette>=0.37.0
+uvicorn>=0.29.0
+huggingface-hub>=0.23.0

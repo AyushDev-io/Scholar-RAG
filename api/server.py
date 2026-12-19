@@ -474,7 +474,15 @@ def _get_reranker() -> CrossEncoderReranker:
     """Lazily initializes and caches CrossEncoderReranker."""
     global _cached_reranker
     if _cached_reranker is None:
-        _cached_reranker = CrossEncoderReranker(hybrid_retriever=get_hybrid_retriever())
+        try:
+            _cached_reranker = CrossEncoderReranker(hybrid_retriever=get_hybrid_retriever())
+        except (ImportError, ModuleNotFoundError) as exc:
+            raise BackendStageError(
+                code="retrieval_failure",
+                message="Cross-encoder reranking is unavailable in the slim cloud runtime.",
+                status_code=400,
+                detail=str(exc) if _is_debug_mode() else None,
+            ) from exc
     return _cached_reranker
 
 
@@ -890,9 +898,18 @@ def load_settings_summary() -> SettingsResponse:
             "timeout_seconds": resolved_llm.timeout_seconds,
         },
         embedding={
-            "model_name": settings.embedding.model_name,
+            "provider": settings.embedding.provider,
+            "model_name": (
+                settings.embedding.cf_model
+                if settings.embedding.provider.strip().lower() == "cloudflare"
+                else settings.embedding.model_name
+            ),
             "dimension": settings.embedding.dimension,
-            "device": settings.embedding.device,
+            "device": (
+                "cloudflare_api"
+                if settings.embedding.provider.strip().lower() == "cloudflare"
+                else settings.embedding.device
+            ),
         },
         reranker={
             "model_name": settings.reranker.model_name,

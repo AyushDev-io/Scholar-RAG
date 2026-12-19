@@ -2,9 +2,10 @@
 Reranks candidates retrieved by Hybrid RRF using joint query-passage cross-attention.
 """
 import time
-from typing import List, Optional
+from typing import TYPE_CHECKING, List, Optional
 
-from sentence_transformers import CrossEncoder
+if TYPE_CHECKING:
+    from sentence_transformers import CrossEncoder
 
 from configs.config import get_settings
 from configs.logger import setup_logger
@@ -36,7 +37,7 @@ class CrossEncoderReranker:
         candidate_pool_size: Optional[int] = None,
         top_k: Optional[int] = None,
         lazy_load: bool = False,
-        model: Optional[CrossEncoder] = None
+        model: Optional["CrossEncoder"] = None
     ):
         settings = get_settings()
         cfg = getattr(settings, "reranker", None)
@@ -49,7 +50,7 @@ class CrossEncoderReranker:
         self.top_k = top_k or (cfg.top_k if cfg else 10)
         self.hybrid_retriever = hybrid_retriever or get_hybrid_retriever()
 
-        self._model: Optional[CrossEncoder] = model
+        self._model: Optional["CrossEncoder"] = model
         self.load_duration_s: float = 0.0
 
         if not lazy_load and self._model is None:
@@ -59,6 +60,8 @@ class CrossEncoderReranker:
         """Loads and caches the CrossEncoder model on the configured device."""
         if self._model is not None:
             return
+
+        from sentence_transformers import CrossEncoder
 
         start_time = time.perf_counter()
         logger.info(f"Loading CrossEncoder model '{self.model_name}' on device '{self.device}'...")
@@ -71,7 +74,7 @@ class CrossEncoderReranker:
         logger.info(f"CrossEncoder model loaded successfully in {self.load_duration_s:.3f}s")
 
     @property
-    def model(self) -> CrossEncoder:
+    def model(self) -> "CrossEncoder":
         if self._model is None:
             self._load_model()
         return self._model

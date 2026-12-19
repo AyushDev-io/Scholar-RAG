@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: scholar-rag
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: LLM__PROVIDER
+        value: groq
+      - key: EMBEDDING__PROVIDER
+        value: cloudflare
+      - key: SCHOLARRAG_HF_DATASET_REPO
+        value: yushik0/scholarRag-corpus
+      - key: SCHOLARRAG_RATE_LIMIT_RPM
+        value: "30"
+      - key: SCHOLARRAG_DEBUG
+        value: "0"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false
