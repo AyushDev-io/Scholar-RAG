@@ -441,7 +441,11 @@ def check_remote_llm_status(timeout: float = 3.0) -> OllamaStatusResponse:
             model_available=model_found,
             model_name=target,
             models_installed=models[:20],
-            message=f"{resolved.display_name} online ({target} {'ready' if model_found else 'missing'})",
+            message=(
+                f"{resolved.display_name} online ({target} ready)"
+                if model_found
+                else f"{resolved.display_name} online, model '{target}' not found (available: {', '.join(models[:5])})"
+            ),
         )
     except Exception:
         return OllamaStatusResponse(

@@ -31,7 +31,7 @@ class TestProviderResolution:
         resolved = resolve_llm_config(settings)
         assert resolved.provider == "groq"
         assert resolved.base_url == "https://api.groq.com/openai/v1"
-        assert resolved.model == "llama-3.1-8b-instant"
+        assert resolved.model == "openai/gpt-oss-20b"
         assert resolved.api_key == "gsk_test_123"
 
     def test_gemini_preset_respects_explicit_model_override(self, monkeypatch):
@@ -57,7 +57,7 @@ class TestOpenAICompatibleProvider:
     def test_generate_posts_chat_completions(self):
         provider = OpenAICompatibleProvider(
             base_url="https://api.groq.com/openai/v1",
-            model="llama-3.1-8b-instant",
+            model="openai/gpt-oss-20b",
             api_key="gsk_test_123",
             provider_label="Groq",
         )
@@ -76,7 +76,7 @@ class TestOpenAICompatibleProvider:
             res = provider.generate("What is LoRA?", system_prompt="Cite carefully.")
 
         assert "LoRA freezes weights" in res.content
-        assert res.model == "llama-3.1-8b-instant"
+        assert res.model == "openai/gpt-oss-20b"
         assert res.finish_reason == "stop"
         call_kwargs = post_mock.call_args.kwargs
         assert call_kwargs["headers"]["Authorization"] == "Bearer gsk_test_123"
@@ -92,7 +92,7 @@ class TestOpenAICompatibleProvider:
         try:
             mock_models = MagicMock()
             mock_models.status_code = 200
-            mock_models.json.return_value = {"data": [{"id": "llama-3.1-8b-instant"}]}
+            mock_models.json.return_value = {"data": [{"id": "openai/gpt-oss-20b"}]}
 
             with patch("api.server.requests.get", return_value=mock_models), patch(
                 "api.server.check_qdrant_status",
@@ -108,14 +108,14 @@ class TestOpenAICompatibleProvider:
                 health_data = health_resp.json()
                 assert health_data["status"] == "ok"
                 assert health_data["ollama"]["available"] is True
-                assert health_data["ollama"]["model_name"] == "llama-3.1-8b-instant"
+                assert health_data["ollama"]["model_name"] == "openai/gpt-oss-20b"
                 assert "Groq online" in health_data["ollama"]["message"]
 
                 settings_resp = client.get("/api/settings")
                 assert settings_resp.status_code == 200
                 settings_data = settings_resp.json()
                 assert settings_data["llm"]["provider"] == "groq"
-                assert settings_data["llm"]["model"] == "llama-3.1-8b-instant"
+                assert settings_data["llm"]["model"] == "openai/gpt-oss-20b"
                 assert "api_key" not in settings_data["llm"]
         finally:
             monkeypatch.delenv("LLM__PROVIDER", raising=False)

@@ -41,8 +41,8 @@ interface AnswerWorkspaceProps {
 }
 
 const ERROR_TITLE_BY_CODE: Record<string, string> = {
-  ollama_offline: "Ollama service offline",
-  model_missing: "Local model missing in Ollama",
+  ollama_offline: "LLM service unavailable",
+  model_missing: "Configured LLM model unavailable",
   generation_timeout: "Generation request timed out",
   qdrant_unavailable: "Qdrant vector store unavailable",
   retrieval_failure: "Retrieval pipeline error",

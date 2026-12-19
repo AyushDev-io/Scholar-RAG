@@ -30,7 +30,7 @@ PROVIDER_PRESETS: Dict[str, ProviderPreset] = {
     "groq": ProviderPreset(
         display_name="Groq",
         default_base_url="https://api.groq.com/openai/v1",
-        default_model="llama-3.1-8b-instant",
+        default_model="openai/gpt-oss-20b",
         env_key_names=("GROQ_API_KEY",),
     ),
     "gemini": ProviderPreset(
