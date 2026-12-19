@@ -85,24 +85,13 @@ For detailed data models and prompt specifications, see [docs/ARCHITECTURE.md](d
 
 ### Three-Region Workspace Architecture
 
-```text
-+---------------------------------------------------------------------------------------------------+
-| [≡] Home > Research Assistant                                    [● System ready]  [☀/☾]  [Panel] |
-+-------------------+-----------------------------------------------------------+-------------------+
-| ScholarRAG        |  [User] What is Low-Rank Adaptation (LoRA)...             | Evidence (10)     |
-| [+ New Query]     |                                                           | [Sources|Pipe|Det]|
-|                   |  Answer                 [✓ Citations verified] [Copy]     |                   |
-| ▾ Recent Queries  |  LoRA freezes pre-trained weights and injects low-rank    | [1] MaLoRA (0.032)|
-|   • LoRA eff...   |  trainable matrices [Doc 1].                            | [2] ...           |
-| ⚙ Retrieval Insp. |                                                           | ----------------- |
-| 📖 Paper Library  |  L1: 2/2 · L2: 100% · L3: not_evaluated · 190ms / 24s     | Source Preview    |
-| 📊 System Overv.  |                                                           | arXiv:2611.14397  |
-| ⚙ Settings        |  Supporting Evidence                                      | Full chunk text.. |
-| ----------------- |  [1] A Margin Perspective on LoRA...                      | RRF · Dense · BM25|
-| Theme: [Dark/Lt]  |                                                           |                   |
-| 30 Papers · 1,924 |  [ Ask another research question...                [Ask] ]  | Mapped Claims     |
-+-------------------+-----------------------------------------------------------+-------------------+
-```
+![ScholarRAG Three-Region Workspace Architecture](docs/assets/three-region-architecture.png)
+
+| Region | Width / Behavior | Contents |
+| :--- | :--- | :--- |
+| **Left Sidebar** | `~240px`, collapsible | Branding, `+ New research query`, `Recent queries`, screen navigation (`Retrieval inspector`, `Paper library`, `System overview`, `Settings`), `Dark` / `Light` theme switch, and corpus summary (`30 Papers · 1,924 Chunks`). |
+| **Main Workspace** | Flexible (`flex-1`) | Top header bar (breadcrumbs, live `System ready` status, theme & panel toggles) plus the active screen—including live 5-stage SSE progress, structured grounded answer with clickable `Doc X` badges, `Citations verified` indicator, `Copy answer`, and follow-up composer. |
+| **Right Evidence Panel** | `~340px`, collapsible, independent scroll | `Retrieved Sources` (ranked cards, RRF scores, `Cited` badges, `Source Preview` with full passage & `View paper` arXiv link), `Retrieval Pipeline` stage metrics, and `Details` (Level 1/2/3 citation audit & token budget). |
 
 ### Web Interface Snapshots
 
