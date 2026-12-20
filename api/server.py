@@ -3,6 +3,7 @@ import asyncio
 import importlib.util
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -50,7 +51,11 @@ from generation.citation_validator import CitationSummary, CitationValidator
 from generation.grounded_answer_generator import GroundedAnswerGenerator
 from generation.llm_interface import LLMInterface, LLMResponse
 from generation.ollama_provider import OllamaProvider
-from generation.openai_compatible_provider import create_llm_provider, resolve_llm_config
+from generation.openai_compatible_provider import (
+    UpstreamLLMError,
+    create_llm_provider,
+    resolve_llm_config,
+)
 from retrieval.cross_encoder_reranker import CrossEncoderReranker
 from retrieval.dense_retriever import RetrievedChunk
 from retrieval.hybrid_retriever import (
@@ -289,6 +294,14 @@ class _ObservableLLMProvider:
                 code="ollama_offline",
                 message="Cannot reach the configured LLM generation service.",
                 status_code=503,
+                detail=str(exc) if _is_debug_mode() else None,
+            ) from exc
+        except UpstreamLLMError as exc:
+            logger.warning(f"Upstream LLM error ({exc.code}, {exc.status_code}): {exc}")
+            raise BackendStageError(
+                code=exc.code,
+                message=str(exc),
+                status_code=exc.status_code,
                 detail=str(exc) if _is_debug_mode() else None,
             ) from exc
         except Exception as exc:
@@ -564,6 +577,153 @@ def _ensure_query_prerequisites() -> None:
         )
 
 
+_CONVERSATIONAL_EXACT = {
+    "hi",
+    "hello",
+    "hey",
+    "hii",
+    "yo",
+    "hola",
+    "namaste",
+    "good morning",
+    "good afternoon",
+    "good evening",
+    "test",
+    "testing",
+    "ping",
+    "ok",
+    "okay",
+    "thanks",
+    "thank you",
+    "bye",
+    "goodbye",
+}
+
+_CONVERSATIONAL_META_PREFIXES = (
+    "who are you",
+    "what are you",
+    "what is scholarrag",
+    "what can you do",
+    "how do you work",
+    "how does this work",
+    "help",
+    "what papers",
+    "which papers",
+)
+
+_RESEARCH_DOMAIN_TERMS = {
+    "lora",
+    "qlora",
+    "attention",
+    "flashattention",
+    "transformer",
+    "transformers",
+    "vqa",
+    "c2routing",
+    "speculative",
+    "decoding",
+    "diffusion",
+    "rag",
+    "bm25",
+    "qdrant",
+    "bge",
+    "sram",
+    "hopper",
+    "gpu",
+    "token",
+    "tokens",
+    "embedding",
+    "embeddings",
+    "gradient",
+    "finetuning",
+    "quantization",
+    "benchmark",
+    "rlhf",
+    "dpo",
+}
+
+
+def _maybe_build_conversational_response(
+    question: str,
+    req: QueryRequest,
+    on_stage: Optional[Callable[[str], None]] = None,
+) -> Optional[QueryResponse]:
+    """Handles casual greetings and assistant meta/help prompts without wasting LLM/retrieval quota."""
+    normalized = re.sub(r"[^\w\s]", "", question.lower()).strip()
+    if not normalized:
+        return None
+
+    words = normalized.split()
+    has_research_term = any(w in _RESEARCH_DOMAIN_TERMS for w in words)
+    is_exact_greeting = normalized in _CONVERSATIONAL_EXACT
+    is_meta_prompt = (
+        not has_research_term
+        and len(words) <= 8
+        and any(normalized == p or normalized.startswith(f"{p} ") for p in _CONVERSATIONAL_META_PREFIXES)
+    )
+    if not (is_exact_greeting or is_meta_prompt):
+        return None
+
+    settings = get_settings()
+    resolved_llm = resolve_llm_config(settings)
+    if on_stage:
+        on_stage("retrieving_research")
+        on_stage("preparing_evidence")
+        on_stage("generating_response")
+        on_stage("validating_citations")
+
+    if normalized in {"thanks", "thank you", "bye", "goodbye"}:
+        reply = (
+            "You're welcome! Whenever you'd like to explore the 30-paper arXiv ML/NLP corpus, "
+            "just ask a technical question (or open **Paper library** to browse available papers)."
+        )
+    else:
+        reply = (
+            "Hi! I'm **ScholarRAG**, a grounded research assistant over 30 indexed arXiv ML & NLP papers "
+            "(1,924 chunks in Qdrant using Hybrid BGE + BM25 RRF retrieval).\n\n"
+            "Ask any technical question about the corpus—for example:\n"
+            "- *What is Low-Rank Adaptation (LoRA) and what efficiency benefits does it offer?*\n"
+            "- *How does speculative decoding accelerate LLM inference during generation?*\n"
+            "- *What dual approach does C2-Routing use to reduce inference FLOPs?*\n\n"
+            "You can also browse all 30 papers in **Paper library** or test out-of-corpus abstention "
+            "with a question on topics outside the corpus (such as FlashAttention-3 Hopper SRAM tiling)."
+        )
+
+    from generation.grounded_answer_generator import ContextBudgetInfo
+
+    return QueryResponse(
+        question=question,
+        answer=reply,
+        raw_response=reply,
+        abstained=False,
+        refusal_reason=None,
+        retrieved_chunks=[],
+        context_budget=ContextBudgetInfo(
+            total_candidate_chunks=0,
+            included_chunks_count=0,
+            omitted_chunks_count=0,
+            estimated_context_tokens=0,
+            max_context_tokens=req.max_context_tokens,
+        ),
+        citation_summary=CitationSummary(),
+        reconciled_citations=[],
+        latencies=QueryLatencies(),
+        pipeline=PipelineInspection(
+            rrf_k=60,
+            rerank_enabled=False,
+            top_k=req.top_k,
+            max_context_tokens=req.max_context_tokens,
+            auto_expanded=False,
+            effective_top_k=req.top_k,
+            effective_max_context_tokens=req.max_context_tokens,
+            dense_model=settings.embedding.model_name,
+            sparse_algorithm="BM25Okapi",
+            reranker_model=None,
+            llm_model=resolved_llm.model,
+        ),
+    )
+
+
 def execute_rag_query(
     req: QueryRequest,
     on_stage: Optional[Callable[[str], None]] = None,
@@ -579,6 +739,10 @@ def execute_rag_query(
 
     if on_stage:
         on_stage("understanding_question")
+
+    conversational = _maybe_build_conversational_response(question, req, on_stage=on_stage)
+    if conversational is not None:
+        return conversational
 
     _ensure_query_prerequisites()
 
@@ -683,24 +847,29 @@ def execute_rag_query(
             max_context_tokens=expanded_tokens,
             enable_reranker=effective_rerank,
         )
-        expanded_record = expanded_generator.answer_question(
-            question=question,
-            top_k=expanded_k,
-            rerank=effective_rerank,
-            pre_retrieved_chunks=observable_retriever.rrf_results,
-        )
-        if not expanded_record.abstained:
-            expanded_record.retrieval_latency = record.retrieval_latency
-            expanded_record.generation_latency = round(
-                record.generation_latency + expanded_record.generation_latency, 4
+        try:
+            expanded_record = expanded_generator.answer_question(
+                question=question,
+                top_k=expanded_k,
+                rerank=effective_rerank,
+                pre_retrieved_chunks=observable_retriever.rrf_results,
             )
-            expanded_record.total_latency = round(
-                record.total_latency + expanded_record.total_latency, 4
+            if not expanded_record.abstained:
+                expanded_record.retrieval_latency = record.retrieval_latency
+                expanded_record.generation_latency = round(
+                    record.generation_latency + expanded_record.generation_latency, 4
+                )
+                expanded_record.total_latency = round(
+                    record.total_latency + expanded_record.total_latency, 4
+                )
+                record = expanded_record
+                auto_expanded = True
+                effective_top_k = expanded_k
+                effective_max_context_tokens = expanded_tokens
+        except Exception as exc:
+            logger.warning(
+                f"Adaptive expansion fallback failed ({exc}); preserving initial abstention."
             )
-            record = expanded_record
-            auto_expanded = True
-            effective_top_k = expanded_k
-            effective_max_context_tokens = expanded_tokens
 
     if record.abstained and on_stage:
         on_stage("validating_citations")

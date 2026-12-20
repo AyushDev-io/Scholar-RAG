@@ -182,12 +182,25 @@ class CloudflareBGEEmbedder:
 
         for i in range(0, len(texts), self.batch_size):
             batch = texts[i : i + self.batch_size]
-            resp = requests.post(
-                self.endpoint,
-                headers=headers,
-                json={"text": batch},
-                timeout=self.timeout_seconds,
-            )
+            resp = None
+            for attempt in range(2):
+                try:
+                    resp = requests.post(
+                        self.endpoint,
+                        headers=headers,
+                        json={"text": batch},
+                        timeout=self.timeout_seconds,
+                    )
+                    if resp.status_code in (429, 500, 502, 503, 504) and attempt == 0:
+                        time.sleep(1.0)
+                        continue
+                    break
+                except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
+                    if attempt == 0:
+                        time.sleep(1.0)
+                        continue
+                    raise
+            assert resp is not None
             if resp.status_code != 200:
                 raise RuntimeError(
                     f"Cloudflare Workers AI error {resp.status_code}: {resp.text[:300]}"

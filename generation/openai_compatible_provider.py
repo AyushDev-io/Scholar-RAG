@@ -17,6 +17,22 @@ logger = setup_logger("openai_compatible_provider")
 _OLLAMA_DEFAULT_URL = "http://localhost:11434"
 _OLLAMA_DEFAULT_MODEL = "qwen2.5:3b"
 _REASONING_MODEL_MARKERS = ("gpt-oss", "qwen3", "deepseek-r1", "o1", "o3", "o4")
+_GROQ_FALLBACK_CANDIDATES = (
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b",
+    "qwen/qwen3-32b",
+    "llama-3.3-70b-versatile",
+    "openai/gpt-oss-20b",
+)
+
+
+class UpstreamLLMError(RuntimeError):
+    """Structured upstream REST API error preserving HTTP status and error code."""
+
+    def __init__(self, message: str, status_code: int = 500, code: str = "generation_failure"):
+        super().__init__(message)
+        self.status_code = status_code
+        self.code = code
 
 
 def _is_reasoning_model(model_name: str) -> bool:
@@ -198,9 +214,11 @@ class OpenAICompatibleProvider(LLMInterface):
         messages: List[LLMMessage],
         temperature: Optional[float],
         token_limit: int,
+        model_override: Optional[str] = None,
     ) -> Dict[str, Any]:
+        target_model = model_override or self.model
         payload: Dict[str, Any] = {
-            "model": self.model,
+            "model": target_model,
             "messages": [{"role": m.role, "content": m.content} for m in messages],
             "temperature": temperature if temperature is not None else self.default_temperature,
             "max_tokens": token_limit,
@@ -208,11 +226,11 @@ class OpenAICompatibleProvider(LLMInterface):
         }
         # Reasoning models spend max_tokens on internal reasoning before emitting content;
         # keep reasoning_effort low so citations and full answers are never starved.
-        if _is_reasoning_model(self.model):
+        if _is_reasoning_model(target_model):
             payload["reasoning_effort"] = "low"
         return payload
 
-    def _post_chat(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+    def _send_chat_request(self, payload: Dict[str, Any]) -> requests.Response:
         resp = requests.post(
             f"{self.base_url}/chat/completions",
             headers=self._headers(),
@@ -231,11 +249,88 @@ class OpenAICompatibleProvider(LLMInterface):
                 json=fallback_payload,
                 timeout=self.timeout_seconds,
             )
-        if resp.status_code != 200:
-            raise RuntimeError(
-                f"{self.provider_label} API error {resp.status_code}: {resp.text[:400]}"
+        return resp
+
+    def _get_groq_fallback_models(self) -> List[str]:
+        if self.provider_label.lower() != "groq":
+            return []
+        installed = self._fetch_models(timeout=3.0) or []
+        installed_set = set(installed)
+        candidates: List[str] = []
+        for candidate in _GROQ_FALLBACK_CANDIDATES:
+            if candidate != self.model and (not installed_set or candidate in installed_set):
+                candidates.append(candidate)
+        return candidates
+
+    def _raise_for_status_error(self, resp: requests.Response) -> None:
+        detail = resp.text[:400]
+        if resp.status_code == 429:
+            raise UpstreamLLMError(
+                f"{self.provider_label} rate limit reached. Please wait a few seconds and retry.",
+                status_code=429,
+                code="rate_limited",
             )
-        return resp.json()
+        if resp.status_code in (401, 403):
+            raise UpstreamLLMError(
+                f"{self.provider_label} API authentication failed ({resp.status_code}).",
+                status_code=503,
+                code="generation_failure",
+            )
+        raise UpstreamLLMError(
+            f"{self.provider_label} API error {resp.status_code}: {detail}",
+            status_code=503 if resp.status_code >= 500 else 500,
+            code="generation_failure",
+        )
+
+    def _post_chat(
+        self,
+        messages: List[LLMMessage],
+        temperature: Optional[float],
+        token_limit: int,
+    ) -> tuple[Dict[str, Any], str]:
+        payload = self._build_chat_payload(messages, temperature, token_limit)
+        resp = self._send_chat_request(payload)
+        if resp.status_code == 200:
+            return resp.json(), self.model
+
+        # Handle transient rate limits (429) and upstream 5xx with fallback/retry
+        if resp.status_code == 429 or resp.status_code >= 500:
+            logger.warning(
+                f"{self.provider_label} returned HTTP {resp.status_code} for model '{self.model}': {resp.text[:200]}"
+            )
+            # 1. If 429 is due to request+max_tokens size exceeding TPM, trim max_tokens once
+            if resp.status_code == 429 and token_limit > 850:
+                smaller_payload = self._build_chat_payload(messages, temperature, 800)
+                smaller_resp = self._send_chat_request(smaller_payload)
+                if smaller_resp.status_code == 200:
+                    return smaller_resp.json(), self.model
+                resp = smaller_resp
+
+            # 2. On Groq free tier, each model has an independent TPM bucket; try sibling models
+            for alt_model in self._get_groq_fallback_models():
+                alt_payload = self._build_chat_payload(
+                    messages, temperature, token_limit, model_override=alt_model
+                )
+                alt_resp = self._send_chat_request(alt_payload)
+                if alt_resp.status_code == 200:
+                    logger.info(f"Groq fallback model '{alt_model}' succeeded after HTTP {resp.status_code}.")
+                    return alt_resp.json(), alt_model
+
+            # 3. Short backoff retry on the primary model if Retry-After is small
+            retry_after_raw = resp.headers.get("retry-after", "")
+            try:
+                retry_delay = float(retry_after_raw) if retry_after_raw else 2.0
+            except ValueError:
+                retry_delay = 2.0
+            if retry_delay <= 6.0:
+                time.sleep(max(0.5, min(retry_delay, 5.0)))
+                retry_resp = self._send_chat_request(payload)
+                if retry_resp.status_code == 200:
+                    return retry_resp.json(), self.model
+                resp = retry_resp
+
+        self._raise_for_status_error(resp)
+        raise AssertionError("Unreachable")
 
     @staticmethod
     def _extract_visible_content(choice: Dict[str, Any]) -> str:
@@ -252,25 +347,26 @@ class OpenAICompatibleProvider(LLMInterface):
     ) -> LLMResponse:
         """Sends a chat completion request to {base_url}/chat/completions."""
         if not self.api_key:
-            raise RuntimeError(
+            raise UpstreamLLMError(
                 f"{self.provider_label} API key is not configured. "
-                "Set LLM__API_KEY or the provider API key environment variable."
+                "Set LLM__API_KEY or the provider API key environment variable.",
+                status_code=503,
+                code="ollama_offline",
             )
 
         requested_tokens = max_tokens or self.default_max_tokens
         effective_tokens = (
-            max(requested_tokens, 2048) if _is_reasoning_model(self.model) else requested_tokens
+            max(requested_tokens, 1280) if _is_reasoning_model(self.model) else requested_tokens
         )
-        payload = self._build_chat_payload(messages, temperature, effective_tokens)
 
         start_time = time.perf_counter()
         try:
             with OperationTimer(logger, f"{self.provider_label.lower()}_chat"):
-                data = self._post_chat(payload)
+                data, used_model = self._post_chat(messages, temperature, effective_tokens)
 
             choices = data.get("choices") or []
             if not choices:
-                raise RuntimeError(f"{self.provider_label} returned no completion choices.")
+                raise UpstreamLLMError(f"{self.provider_label} returned no completion choices.")
 
             first = choices[0]
             content = self._extract_visible_content(first)
@@ -278,13 +374,12 @@ class OpenAICompatibleProvider(LLMInterface):
 
             # Retry once with a higher token ceiling if reasoning/length starved visible content
             if not content:
-                retry_tokens = max(effective_tokens * 2, 3072)
+                retry_tokens = max(effective_tokens * 2, 2560)
                 logger.warning(
                     f"{self.provider_label} returned empty content (finish_reason={finish_reason}); "
                     f"retrying once with max_tokens={retry_tokens}."
                 )
-                retry_payload = self._build_chat_payload(messages, temperature, retry_tokens)
-                data = self._post_chat(retry_payload)
+                data, used_model = self._post_chat(messages, temperature, retry_tokens)
                 choices = data.get("choices") or []
                 if choices:
                     first = choices[0]
@@ -292,14 +387,14 @@ class OpenAICompatibleProvider(LLMInterface):
                     finish_reason = first.get("finish_reason") or "stop"
 
             if not content:
-                raise RuntimeError(
+                raise UpstreamLLMError(
                     f"{self.provider_label} returned an empty response (finish_reason={finish_reason})."
                 )
 
             latency = time.perf_counter() - start_time
             return LLMResponse(
                 content=content,
-                model=self.model,
+                model=used_model,
                 latency_seconds=round(latency, 4),
                 raw_response=data,
                 finish_reason=finish_reason,

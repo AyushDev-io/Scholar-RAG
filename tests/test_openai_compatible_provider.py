@@ -83,7 +83,7 @@ class TestOpenAICompatibleProvider:
         assert call_kwargs["json"]["messages"][0]["role"] == "system"
         assert call_kwargs["json"]["messages"][1]["role"] == "user"
         assert call_kwargs["json"]["reasoning_effort"] == "low"
-        assert call_kwargs["json"]["max_tokens"] >= 2048
+        assert call_kwargs["json"]["max_tokens"] >= 1280
 
     def test_empty_content_retries_once_with_higher_max_tokens(self):
         provider = OpenAICompatibleProvider(
@@ -153,6 +153,70 @@ class TestOpenAICompatibleProvider:
         assert res.content == "LoRA works [Doc 1 | ID: 2611.14397#c1]."
         assert "reasoning_effort" in post_mock.call_args_list[0].kwargs["json"]
         assert "reasoning_effort" not in post_mock.call_args_list[1].kwargs["json"]
+
+    def test_groq_429_falls_back_to_sibling_model(self):
+        provider = OpenAICompatibleProvider(
+            base_url="https://api.groq.com/openai/v1",
+            model="openai/gpt-oss-20b",
+            api_key="gsk_test_123",
+            provider_label="Groq",
+        )
+        rate_limited = MagicMock()
+        rate_limited.status_code = 429
+        rate_limited.headers = {}
+        rate_limited.text = "Rate limit reached for openai/gpt-oss-20b"
+
+        models_resp = MagicMock()
+        models_resp.status_code = 200
+        models_resp.json.return_value = {
+            "data": [{"id": "openai/gpt-oss-20b"}, {"id": "openai/gpt-oss-120b"}]
+        }
+
+        fallback_ok = MagicMock()
+        fallback_ok.status_code = 200
+        fallback_ok.json.return_value = {
+            "choices": [
+                {
+                    "message": {"content": "Recovered via sibling model [Doc 1 | ID: 2611.14397#c1]."},
+                    "finish_reason": "stop",
+                }
+            ]
+        }
+
+        with patch("generation.openai_compatible_provider.requests.get", return_value=models_resp), patch(
+            "generation.openai_compatible_provider.requests.post",
+            side_effect=[rate_limited, rate_limited, fallback_ok],
+        ):
+            res = provider.generate("What is LoRA?")
+
+        assert "Recovered via sibling model" in res.content
+        assert res.model == "openai/gpt-oss-120b"
+
+    def test_persistent_429_raises_upstream_rate_limit_error(self):
+        import pytest
+        from generation.openai_compatible_provider import UpstreamLLMError
+
+        provider = OpenAICompatibleProvider(
+            base_url="https://api.groq.com/openai/v1",
+            model="openai/gpt-oss-20b",
+            api_key="gsk_test_123",
+            max_tokens=800,
+            provider_label="Groq",
+        )
+        rate_limited = MagicMock()
+        rate_limited.status_code = 429
+        rate_limited.headers = {"retry-after": "10"}
+        rate_limited.text = "Rate limit reached"
+
+        with patch("generation.openai_compatible_provider.requests.get", return_value=MagicMock(status_code=500)), patch(
+            "generation.openai_compatible_provider.requests.post",
+            return_value=rate_limited,
+        ):
+            with pytest.raises(UpstreamLLMError) as exc_info:
+                provider.generate("What is LoRA?")
+
+        assert exc_info.value.status_code == 429
+        assert exc_info.value.code == "rate_limited"
 
     def test_health_and_settings_endpoints_for_remote_provider(self, monkeypatch):
         monkeypatch.setenv("LLM__PROVIDER", "groq")

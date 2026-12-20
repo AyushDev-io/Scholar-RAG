@@ -45,6 +45,7 @@ const ERROR_TITLE_BY_CODE: Record<string, string> = {
   ollama_offline: "LLM service unavailable",
   model_missing: "Configured LLM model unavailable",
   generation_timeout: "Generation request timed out",
+  rate_limited: "LLM rate limit temporarily reached",
   qdrant_unavailable: "Qdrant vector store unavailable",
   retrieval_failure: "Retrieval pipeline error",
   backend_unreachable: "Python API server unreachable",
@@ -85,8 +86,17 @@ export function AnswerWorkspace({
   const swappedCount =
     result?.reconciled_citations.filter((c) => c.status === "RECONCILED_SWAP").length ?? 0;
 
+  const isConversationalReply =
+    Boolean(result) &&
+    !result?.abstained &&
+    (result?.retrieved_chunks.length ?? 0) === 0 &&
+    (result?.citation_summary.total_citations ?? 0) === 0;
+
   const verificationBadge = (() => {
     if (!result || result.abstained) return null;
+    if (isConversationalReply) {
+      return { variant: "neutral" as const, label: "Assistant guide" };
+    }
     const summary = result.citation_summary;
     if (summary.total_citations === 0) {
       return { variant: "warning" as const, label: "No citations emitted" };
@@ -265,6 +275,7 @@ export function AnswerWorkspace({
             )}
 
             {/* Supporting Evidence Summary */}
+            {!isConversationalReply && (
             <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
@@ -353,6 +364,7 @@ export function AnswerWorkspace({
                 )}
               </CardContent>
             </Card>
+            )}
           </>
         )}
 

@@ -422,3 +422,57 @@ class TestPublicDeploymentProtections:
                 assert data["pipeline"]["rerank_enabled"] is False
                 assert "LoRA freezes base weights" in data["answer"]
 
+    def test_conversational_greeting_returns_instant_guide(self):
+        with patch("api.server.get_hybrid_retriever") as mock_ret:
+            resp = client.post("/api/query", json={"question": "hi"})
+            assert resp.status_code == 200
+            data = resp.json()
+            assert data["abstained"] is False
+            assert "ScholarRAG" in data["answer"]
+            assert data["retrieved_chunks"] == []
+            mock_ret.assert_not_called()
+
+    def test_upstream_rate_limit_surfaces_429_code(self):
+        from generation.openai_compatible_provider import UpstreamLLMError
+
+        ok_health = HealthResponse(
+            status="ok",
+            ollama=OllamaStatusResponse(
+                available=True,
+                model_available=True,
+                model_name="openai/gpt-oss-20b",
+                models_installed=["openai/gpt-oss-20b"],
+                message="Groq online",
+            ),
+            qdrant=QdrantStatusResponse(
+                available=True,
+                points_count=1924,
+                collection_name="scholar_papers",
+                message="Qdrant online",
+            ),
+        )
+        chunk = _sample_chunk()
+        mock_retriever = MagicMock()
+        mock_retriever.rrf_k = 60
+        mock_retriever.dense_candidates = 20
+        mock_retriever.sparse_candidates = 20
+        mock_retriever.top_k = 10
+        mock_retriever.dense_retriever.retrieve.return_value = [
+            RetrievedChunk.from_chunk(chunk, similarity_score=0.84)
+        ]
+        mock_retriever.bm25_retriever.retrieve.return_value = [
+            RetrievedChunk.from_chunk(chunk, similarity_score=24.1)
+        ]
+        failing_llm = MagicMock()
+        failing_llm.timeout_seconds = 60
+        failing_llm.generate.side_effect = UpstreamLLMError(
+            "Groq rate limit reached.", status_code=429, code="rate_limited"
+        )
+
+        with patch("api.server.get_health_status", return_value=ok_health), patch(
+            "api.server.get_hybrid_retriever", return_value=mock_retriever
+        ), patch("api.server.OllamaProvider", return_value=failing_llm):
+            resp = client.post("/api/query", json={"question": "What is LoRA?"})
+            assert resp.status_code == 429
+            assert resp.json()["code"] == "rate_limited"
+
