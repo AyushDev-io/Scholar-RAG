@@ -185,7 +185,7 @@ class TestOpenAICompatibleProvider:
 
         with patch("generation.openai_compatible_provider.requests.get", return_value=models_resp), patch(
             "generation.openai_compatible_provider.requests.post",
-            side_effect=[rate_limited, rate_limited, fallback_ok],
+            side_effect=[rate_limited, fallback_ok],
         ):
             res = provider.generate("What is LoRA?")
 
@@ -217,6 +217,47 @@ class TestOpenAICompatibleProvider:
 
         assert exc_info.value.status_code == 429
         assert exc_info.value.code == "rate_limited"
+
+    def test_groq_413_shrinks_prompt_context_and_recovers(self):
+        provider = OpenAICompatibleProvider(
+            base_url="https://api.groq.com/openai/v1",
+            model="openai/gpt-oss-20b",
+            api_key="gsk_test_123",
+            provider_label="Groq",
+        )
+        blocks = "\n\n--------------------\n\n".join(
+            f"[Doc {i} | ID: 2611.14397#c{i}]\n" + ("Detailed passage text. " * 40)
+            for i in range(1, 7)
+        )
+        prompt = f"Context from retrieved papers:\n\n{blocks}\n\n--------------------\n\nQuestion: What is LoRA?"
+
+        too_large = MagicMock()
+        too_large.status_code = 413
+        too_large.headers = {}
+        too_large.text = '{"error":{"code":"rate_limit_exceeded","message":"Request too large"}}'
+
+        ok_resp = MagicMock()
+        ok_resp.status_code = 200
+        ok_resp.json.return_value = {
+            "choices": [
+                {
+                    "message": {"content": "LoRA freezes base weights [Doc 1 | ID: 2611.14397#c1]."},
+                    "finish_reason": "stop",
+                }
+            ]
+        }
+
+        with patch(
+            "generation.openai_compatible_provider.requests.post",
+            side_effect=[too_large, ok_resp],
+        ) as post_mock:
+            res = provider.generate(prompt, system_prompt="Cite carefully.")
+
+        assert "LoRA freezes base weights" in res.content
+        assert post_mock.call_count == 2
+        retried_prompt = post_mock.call_args_list[1].kwargs["json"]["messages"][1]["content"]
+        assert "Question: What is LoRA?" in retried_prompt
+        assert len(retried_prompt) < len(prompt)
 
     def test_health_and_settings_endpoints_for_remote_provider(self, monkeypatch):
         monkeypatch.setenv("LLM__PROVIDER", "groq")

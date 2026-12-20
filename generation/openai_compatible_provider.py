@@ -262,11 +262,50 @@ class OpenAICompatibleProvider(LLMInterface):
                 candidates.append(candidate)
         return candidates
 
+    @staticmethod
+    def _shrink_messages_for_budget(
+        messages: List[LLMMessage], keep_ratio: float = 0.65
+    ) -> List[LLMMessage]:
+        """Trims lower-ranked context blocks from the user prompt to fit strict TPM caps."""
+        shrunk: List[LLMMessage] = []
+        for idx, msg in enumerate(messages):
+            if idx != len(messages) - 1 or msg.role != "user":
+                shrunk.append(msg)
+                continue
+
+            text = msg.content
+            sep = "\n\n--------------------\n\n"
+            q_marker = "\n\nQuestion:"
+            if sep in text and q_marker in text:
+                context_part, question_part = text.split(q_marker, 1)
+                blocks = context_part.split(sep)
+                if len(blocks) > 2:
+                    # Keep the earlier (higher-ranked) blocks and drop trailing blocks
+                    keep_count = max(2, int((len(blocks) - 1) * keep_ratio))
+                    trimmed = sep.join(blocks[:keep_count]) + sep + "Question: " + question_part.lstrip()
+                    shrunk.append(LLMMessage(role=msg.role, content=trimmed))
+                    continue
+
+            max_chars = max(1200, int(len(text) * keep_ratio))
+            if len(text) > max_chars:
+                head = text[: int(max_chars * 0.65)]
+                tail = text[-int(max_chars * 0.35) :]
+                shrunk.append(LLMMessage(role=msg.role, content=f"{head}\n...\n{tail}"))
+            else:
+                shrunk.append(msg)
+        return shrunk
+
+    @staticmethod
+    def _estimate_request_tokens(messages: List[LLMMessage], token_limit: int) -> int:
+        # Scientific text with citations/numbers averages ~3 chars/token conservatively
+        total_chars = sum(len(m.content) for m in messages)
+        return (total_chars // 3) + token_limit + 120
+
     def _raise_for_status_error(self, resp: requests.Response) -> None:
         detail = resp.text[:400]
-        if resp.status_code == 429:
+        if resp.status_code in (413, 429):
             raise UpstreamLLMError(
-                f"{self.provider_label} rate limit reached. Please wait a few seconds and retry.",
+                f"{self.provider_label} token/rate limit reached. Please wait a few seconds or lower context size and retry.",
                 status_code=429,
                 code="rate_limited",
             )
@@ -288,46 +327,70 @@ class OpenAICompatibleProvider(LLMInterface):
         temperature: Optional[float],
         token_limit: int,
     ) -> tuple[Dict[str, Any], str]:
-        payload = self._build_chat_payload(messages, temperature, token_limit)
+        active_messages = messages
+        active_limit = token_limit
+
+        # Proactively stay under Groq free-tier 8,000 TPM ceiling before sending
+        if self.provider_label.lower() == "groq":
+            est = self._estimate_request_tokens(active_messages, active_limit)
+            if est > 7200 and active_limit > 1024:
+                active_limit = 1024
+                est = self._estimate_request_tokens(active_messages, active_limit)
+            if est > 7200:
+                active_messages = self._shrink_messages_for_budget(active_messages, keep_ratio=0.70)
+
+        payload = self._build_chat_payload(active_messages, temperature, active_limit)
         resp = self._send_chat_request(payload)
         if resp.status_code == 200:
             return resp.json(), self.model
 
-        # Handle transient rate limits (429) and upstream 5xx with fallback/retry
-        if resp.status_code == 429 or resp.status_code >= 500:
+        # Handle payload-size / TPM rejections (413), rate limits (429), and upstream 5xx
+        if resp.status_code in (413, 429) or resp.status_code >= 500:
             logger.warning(
                 f"{self.provider_label} returned HTTP {resp.status_code} for model '{self.model}': {resp.text[:200]}"
             )
-            # 1. If 429 is due to request+max_tokens size exceeding TPM, trim max_tokens once
-            if resp.status_code == 429 and token_limit > 850:
-                smaller_payload = self._build_chat_payload(messages, temperature, 800)
-                smaller_resp = self._send_chat_request(smaller_payload)
-                if smaller_resp.status_code == 200:
-                    return smaller_resp.json(), self.model
-                resp = smaller_resp
+            # 1. Shrink prompt context + cap completion tokens on 413 or size-triggered 429
+            is_size_429 = resp.status_code == 429 and "too large" in resp.text.lower()
+            if resp.status_code == 413 or is_size_429:
+                for ratio, cap in ((0.65, 900), (0.45, 768)):
+                    shrunk_msgs = self._shrink_messages_for_budget(active_messages, keep_ratio=ratio)
+                    shrunk_payload = self._build_chat_payload(shrunk_msgs, temperature, min(active_limit, cap))
+                    shrunk_resp = self._send_chat_request(shrunk_payload)
+                    if shrunk_resp.status_code == 200:
+                        return shrunk_resp.json(), self.model
+                    resp = shrunk_resp
+                    if resp.status_code not in (413, 429):
+                        break
 
             # 2. On Groq free tier, each model has an independent TPM bucket; try sibling models
             for alt_model in self._get_groq_fallback_models():
+                alt_msgs = (
+                    self._shrink_messages_for_budget(active_messages, keep_ratio=0.65)
+                    if resp.status_code == 413
+                    else active_messages
+                )
+                alt_limit = min(active_limit, 900) if resp.status_code == 413 else active_limit
                 alt_payload = self._build_chat_payload(
-                    messages, temperature, token_limit, model_override=alt_model
+                    alt_msgs, temperature, alt_limit, model_override=alt_model
                 )
                 alt_resp = self._send_chat_request(alt_payload)
                 if alt_resp.status_code == 200:
                     logger.info(f"Groq fallback model '{alt_model}' succeeded after HTTP {resp.status_code}.")
                     return alt_resp.json(), alt_model
 
-            # 3. Short backoff retry on the primary model if Retry-After is small
-            retry_after_raw = resp.headers.get("retry-after", "")
-            try:
-                retry_delay = float(retry_after_raw) if retry_after_raw else 2.0
-            except ValueError:
-                retry_delay = 2.0
-            if retry_delay <= 6.0:
-                time.sleep(max(0.5, min(retry_delay, 5.0)))
-                retry_resp = self._send_chat_request(payload)
-                if retry_resp.status_code == 200:
-                    return retry_resp.json(), self.model
-                resp = retry_resp
+            # 3. Short backoff retry on the primary model if Retry-After is small (not for pure 413)
+            if resp.status_code != 413:
+                retry_after_raw = resp.headers.get("retry-after", "")
+                try:
+                    retry_delay = float(retry_after_raw) if retry_after_raw else 2.0
+                except ValueError:
+                    retry_delay = 2.0
+                if retry_delay <= 6.0:
+                    time.sleep(max(0.5, min(retry_delay, 5.0)))
+                    retry_resp = self._send_chat_request(payload)
+                    if retry_resp.status_code == 200:
+                        return retry_resp.json(), self.model
+                    resp = retry_resp
 
         self._raise_for_status_error(resp)
         raise AssertionError("Unreachable")

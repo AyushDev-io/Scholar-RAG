@@ -593,6 +593,30 @@ _CONVERSATIONAL_EXACT = {
     "ping",
     "ok",
     "okay",
+    "yes",
+    "no",
+    "nope",
+    "nah",
+    "yeah",
+    "yep",
+    "sure",
+    "maybe",
+    "cool",
+    "nice",
+    "great",
+    "awesome",
+    "good",
+    "fine",
+    "idk",
+    "nothing",
+    "nevermind",
+    "never mind",
+    "huh",
+    "what",
+    "why",
+    "stop",
+    "clear",
+    "reset",
     "thanks",
     "thank you",
     "bye",
@@ -656,12 +680,13 @@ def _maybe_build_conversational_response(
     words = normalized.split()
     has_research_term = any(w in _RESEARCH_DOMAIN_TERMS for w in words)
     is_exact_greeting = normalized in _CONVERSATIONAL_EXACT
+    is_tiny_non_research = not has_research_term and len(normalized) <= 2 and normalized not in {"ai", "ml", "rl", "qa", "kv"}
     is_meta_prompt = (
         not has_research_term
         and len(words) <= 8
         and any(normalized == p or normalized.startswith(f"{p} ") for p in _CONVERSATIONAL_META_PREFIXES)
     )
-    if not (is_exact_greeting or is_meta_prompt):
+    if not (is_exact_greeting or is_tiny_non_research or is_meta_prompt):
         return None
 
     settings = get_settings()

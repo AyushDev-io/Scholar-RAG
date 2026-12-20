@@ -31,8 +31,8 @@ const RETRIEVAL_PRESETS: QueryPreset[] = [
     id: "deep",
     label: "Deep · Top-15",
     top_k: 15,
-    max_context_tokens: 3800,
-    title: "Broader multi-paper synthesis (15 chunks, 3,800 tok)",
+    max_context_tokens: 3400,
+    title: "Broader multi-paper synthesis (15 chunks, 3,400 tok)",
   },
 ];
 

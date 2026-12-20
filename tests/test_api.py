@@ -424,12 +424,13 @@ class TestPublicDeploymentProtections:
 
     def test_conversational_greeting_returns_instant_guide(self):
         with patch("api.server.get_hybrid_retriever") as mock_ret:
-            resp = client.post("/api/query", json={"question": "hi"})
-            assert resp.status_code == 200
-            data = resp.json()
-            assert data["abstained"] is False
-            assert "ScholarRAG" in data["answer"]
-            assert data["retrieved_chunks"] == []
+            for msg in ("hi", "no", "what can you do?"):
+                resp = client.post("/api/query", json={"question": msg})
+                assert resp.status_code == 200
+                data = resp.json()
+                assert data["abstained"] is False
+                assert "ScholarRAG" in data["answer"]
+                assert data["retrieved_chunks"] == []
             mock_ret.assert_not_called()
 
     def test_upstream_rate_limit_surfaces_429_code(self):
