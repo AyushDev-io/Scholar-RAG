@@ -18,7 +18,7 @@ import { CitationText } from "@/components/query/CitationText";
 import { QueryComposer } from "@/components/query/QueryComposer";
 import { StageProgress } from "@/components/query/StageProgress";
 import type { QueryErrorState } from "@/hooks/useResearchSession";
-import { cn } from "@/lib/utils";
+import { cn, formatPaperTitle } from "@/lib/utils";
 import type { QueryResponse, QuerySettingsConfig, QueryStageId } from "@/types/api";
 
 interface AnswerWorkspaceProps {
@@ -38,6 +38,7 @@ interface AnswerWorkspaceProps {
   onSubmitFollowUp: (question: string) => void;
   onCancel: () => void;
   settings: QuerySettingsConfig;
+  onUpdateSettings: (patch: Partial<QuerySettingsConfig>) => void;
 }
 
 const ERROR_TITLE_BY_CODE: Record<string, string> = {
@@ -66,6 +67,7 @@ export function AnswerWorkspace({
   onSubmitFollowUp,
   onCancel,
   settings,
+  onUpdateSettings,
 }: AnswerWorkspaceProps) {
   const [copied, setCopied] = useState(false);
 
@@ -179,6 +181,12 @@ export function AnswerWorkspace({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
+                      {result.pipeline.auto_expanded && (
+                        <Badge variant="accent" className="font-mono text-[10px]">
+                          Auto-expanded to Top-
+                          {result.pipeline.effective_top_k ?? result.retrieved_chunks.length}
+                        </Badge>
+                      )}
                       {verificationBadge && (
                         <Badge variant={verificationBadge.variant}>
                           <CheckCircle2 className="h-3 w-3" />
@@ -315,7 +323,7 @@ export function AnswerWorkspace({
                             </span>
                             <div className="min-w-0">
                               <div className="text-xs font-medium text-[var(--text-primary)] truncate">
-                                {chunk.title}
+                                {formatPaperTitle(chunk.title)}
                               </div>
                               <div className="mt-0.5 font-mono text-[10px] text-[var(--text-secondary)] truncate">
                                 arXiv:{chunk.arxiv_id} · {chunk.chunk_id} · {chunk.section} (pp.{" "}
@@ -366,6 +374,7 @@ export function AnswerWorkspace({
           onCancel={onCancel}
           isLoading={isLoading}
           settings={settings}
+          onUpdateSettings={onUpdateSettings}
           variant="compact"
           rows={2}
           placeholder="Ask another research question..."

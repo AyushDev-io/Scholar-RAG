@@ -1,5 +1,6 @@
 """Lightweight Starlette + Uvicorn HTTP API bridge for ScholarRAG."""
 import asyncio
+import importlib.util
 import json
 import os
 import sys
@@ -474,6 +475,11 @@ def get_health_status() -> HealthResponse:
     )
 
 
+def _is_reranker_supported() -> bool:
+    """Returns True when sentence_transformers is installed for cross-encoder reranking."""
+    return importlib.util.find_spec("sentence_transformers") is not None
+
+
 def _get_reranker() -> CrossEncoderReranker:
     """Lazily initializes and caches CrossEncoderReranker."""
     global _cached_reranker
@@ -576,11 +582,18 @@ def execute_rag_query(
 
     _ensure_query_prerequisites()
 
+    effective_rerank = req.enable_rerank
+    if effective_rerank and not _is_reranker_supported():
+        logger.warning(
+            "Cross-encoder reranking requested in slim cloud runtime; falling back to Hybrid RRF."
+        )
+        effective_rerank = False
+
     settings = get_settings()
     try:
         base_retriever = get_hybrid_retriever()
         observable_retriever = _ObservableHybridRetriever(base_retriever, on_stage=on_stage)
-        observable_reranker = _ObservableReranker(_get_reranker()) if req.enable_rerank else None
+        observable_reranker = _ObservableReranker(_get_reranker()) if effective_rerank else None
     except BackendStageError:
         raise
     except Exception as exc:
@@ -593,7 +606,18 @@ def execute_rag_query(
         ) from exc
 
     try:
-        llm_provider = create_llm_provider(settings)
+        resolved_llm = resolve_llm_config(settings)
+        if resolved_llm.provider == "ollama":
+            llm_provider: LLMInterface = OllamaProvider(
+                base_url=resolved_llm.base_url,
+                model=resolved_llm.model,
+                temperature=resolved_llm.temperature,
+                max_tokens=resolved_llm.max_tokens,
+                timeout_seconds=resolved_llm.timeout_seconds,
+                context_window=resolved_llm.context_window,
+            )
+        else:
+            llm_provider = create_llm_provider(settings)
     except Exception as exc:
         logger.error(f"LLM provider initialization error: {exc}", exc_info=True)
         raise BackendStageError(
@@ -613,14 +637,71 @@ def execute_rag_query(
         validator=observable_validator,  # type: ignore[arg-type]
         top_k=req.top_k,
         max_context_tokens=req.max_context_tokens,
-        enable_reranker=req.enable_rerank,
+        enable_reranker=effective_rerank,
     )
 
-    record = generator.answer_question(
-        question=question,
-        top_k=req.top_k,
-        rerank=req.enable_rerank,
+    try:
+        record = generator.answer_question(
+            question=question,
+            top_k=req.top_k,
+            rerank=effective_rerank,
+        )
+    except BackendStageError:
+        raise
+    except Exception as exc:
+        logger.error(f"Grounded generation pipeline error: {exc}", exc_info=True)
+        raise BackendStageError(
+            code="generation_failure",
+            message="LLM generation failed to produce a valid answer.",
+            status_code=500,
+            detail=str(exc) if _is_debug_mode() else None,
+        ) from exc
+
+    auto_expanded = False
+    effective_top_k = req.top_k
+    effective_max_context_tokens = req.max_context_tokens
+
+    # Adaptive retrieval fallback: if narrow top_k or tight token budget caused abstention
+    # while more fused RRF candidates are already available in memory, retry once wider.
+    needs_wider_k = req.top_k < 10 and len(observable_retriever.rrf_results) > req.top_k
+    needs_more_tokens = (
+        record.context_budget.omitted_chunks_count > 0 and req.max_context_tokens < 4000
     )
+    if req.auto_expand and record.abstained and (needs_wider_k or needs_more_tokens):
+        expanded_k = max(req.top_k, 12)
+        expanded_tokens = max(req.max_context_tokens, 4000)
+        logger.info(
+            f"Adaptive retrieval expanding context from top_k={req.top_k}/tok={req.max_context_tokens} "
+            f"to top_k={expanded_k}/tok={expanded_tokens} after abstention."
+        )
+        expanded_generator = GroundedAnswerGenerator(
+            retriever=observable_retriever,  # type: ignore[arg-type]
+            reranker=observable_reranker,  # type: ignore[arg-type]
+            llm=observable_llm,  # type: ignore[arg-type]
+            validator=observable_validator,  # type: ignore[arg-type]
+            top_k=expanded_k,
+            max_context_tokens=expanded_tokens,
+            enable_reranker=effective_rerank,
+        )
+        expanded_record = expanded_generator.answer_question(
+            question=question,
+            top_k=expanded_k,
+            rerank=effective_rerank,
+            pre_retrieved_chunks=observable_retriever.rrf_results,
+        )
+        if not expanded_record.abstained:
+            expanded_record.retrieval_latency = record.retrieval_latency
+            expanded_record.generation_latency = round(
+                record.generation_latency + expanded_record.generation_latency, 4
+            )
+            expanded_record.total_latency = round(
+                record.total_latency + expanded_record.total_latency, 4
+            )
+            record = expanded_record
+            auto_expanded = True
+            effective_top_k = expanded_k
+            effective_max_context_tokens = expanded_tokens
+
     if record.abstained and on_stage:
         on_stage("validating_citations")
 
@@ -653,9 +734,12 @@ def execute_rag_query(
         ),
         pipeline=PipelineInspection(
             rrf_k=base_retriever.rrf_k,
-            rerank_enabled=req.enable_rerank,
+            rerank_enabled=effective_rerank,
             top_k=req.top_k,
             max_context_tokens=req.max_context_tokens,
+            auto_expanded=auto_expanded,
+            effective_top_k=effective_top_k,
+            effective_max_context_tokens=effective_max_context_tokens,
             dense_model=settings.embedding.model_name,
             sparse_algorithm="BM25Okapi",
             reranker_model=settings.reranker.model_name if req.enable_rerank else None,
@@ -916,6 +1000,7 @@ def load_settings_summary() -> SettingsResponse:
             ),
         },
         reranker={
+            "available": _is_reranker_supported(),
             "model_name": settings.reranker.model_name,
             "candidate_pool_size": settings.reranker.candidate_pool_size,
             "top_k": settings.reranker.top_k,

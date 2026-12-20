@@ -15,7 +15,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { cn, formatPaperTitle } from "@/lib/utils";
 import type { PipelineChunkItem, QueryResponse } from "@/types/api";
 
 type InspectorStage = "dense" | "sparse" | "rrf" | "rerank" | "context";
@@ -383,7 +383,7 @@ function StageResultCard({
           </span>
           <div className="min-w-0">
             <div className="text-xs font-medium text-[var(--text-primary)] truncate">
-              {item.title}
+              {formatPaperTitle(item.title)}
             </div>
             <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
               <span>{item.chunk_id}</span>

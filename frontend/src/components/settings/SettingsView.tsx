@@ -48,6 +48,17 @@ export function SettingsView({
     onUpdateQuerySettings(DEFAULT_QUERY_SETTINGS);
   };
 
+  const rerankAvailable = backendSettings?.reranker.available ?? true;
+  const providerRaw = (backendSettings?.llm.provider ?? "ollama").toLowerCase();
+  const providerLabel =
+    providerRaw === "groq"
+      ? "Groq"
+      : providerRaw === "gemini"
+        ? "Gemini"
+        : providerRaw === "openai_compatible"
+          ? "OpenAI-Compatible"
+          : "Ollama";
+
   return (
     <div className="space-y-5 pb-8">
       <div className="space-y-1">
@@ -153,20 +164,32 @@ export function SettingsView({
           {/* Cross-Encoder Toggle */}
           <div className="flex items-start justify-between gap-4 border-t border-[var(--border)]/60 pt-4">
             <div className="space-y-0.5">
-              <div className="text-sm font-medium text-[var(--text-primary)]">
-                Cross-Encoder Reranker
+              <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-[var(--text-primary)]">
+                <span>Cross-Encoder Reranker</span>
+                {!rerankAvailable && (
+                  <Badge variant="neutral" className="text-[10px]">
+                    Local PyTorch runtime only
+                  </Badge>
+                )}
               </div>
               <p className="text-xs text-[var(--text-secondary)]">
-                Applies{" "}
-                <span className="font-mono">
-                  {backendSettings?.reranker.model_name ??
-                    "cross-encoder/ms-marco-MiniLM-L-6-v2"}
-                </span>{" "}
-                rescoring after RRF fusion. Adds ~2.45s CPU latency per query.
+                {rerankAvailable ? (
+                  <>
+                    Applies{" "}
+                    <span className="font-mono">
+                      {backendSettings?.reranker.model_name ??
+                        "cross-encoder/ms-marco-MiniLM-L-6-v2"}
+                    </span>{" "}
+                    rescoring after RRF fusion. Adds ~2.45s CPU latency per query.
+                  </>
+                ) : (
+                  "Disabled in the slim cloud runtime (PyTorch/sentence-transformers omitted for 512 MB memory footprint); Hybrid RRF is used automatically."
+                )}
               </p>
             </div>
             <Switch
-              checked={querySettings.enable_rerank}
+              checked={rerankAvailable ? querySettings.enable_rerank : false}
+              disabled={!rerankAvailable}
               onCheckedChange={(checked) =>
                 onUpdateQuerySettings({ enable_rerank: Boolean(checked) })
               }
@@ -221,7 +244,7 @@ export function SettingsView({
               value={backendSettings?.llm.model ?? "qwen2.5:3b"}
             />
             <InfoRow
-              label="Ollama Status"
+              label={`${providerLabel} Status`}
               value={health?.ollama.message ?? "Checking..."}
             />
             <InfoRow
@@ -231,7 +254,7 @@ export function SettingsView({
             <InfoRow
               label="Temperature / Max Out"
               value={`${backendSettings?.llm.temperature ?? 0.1} / ${
-                backendSettings?.llm.max_tokens ?? 512
+                backendSettings?.llm.max_tokens ?? 1536
               } tok`}
             />
             <InfoRow
@@ -295,12 +318,12 @@ export function SettingsView({
         </CardHeader>
         <CardContent className="pt-2 space-y-2 text-xs leading-relaxed text-[var(--text-secondary)]">
           <p>
-            ScholarRAG is an offline-first Hybrid Retrieval-Augmented Generation research
-            assistant over a curated 30-paper arXiv ML corpus (1,924 persistent chunks in Qdrant).
-            It combines BGE dense embeddings and in-memory BM25Okapi via Reciprocal Rank Fusion
-            (k=60), generates grounded citations using local Qwen 2.5 3B via Ollama, and performs
-            deterministic Level-1 / Level-2 citation verification plus display-layer index
-            reconciliation.
+            ScholarRAG is a Hybrid Retrieval-Augmented Generation research assistant over a curated
+            30-paper arXiv ML corpus (1,924 persistent chunks in Qdrant). It combines BGE dense
+            embeddings and in-memory BM25Okapi via Reciprocal Rank Fusion (k=60), generates
+            grounded citations (via local Ollama Qwen 2.5 3B or configured cloud REST providers),
+            and performs deterministic Level-1 / Level-2 citation verification plus display-layer
+            index reconciliation.
           </p>
           <div className="flex items-start gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)]/50 p-2.5">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />

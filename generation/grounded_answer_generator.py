@@ -233,15 +233,23 @@ class GroundedAnswerGenerator:
 
         return True, INSUFFICIENT_EVIDENCE_REFUSAL
 
+    def _sanitize_truncated_output(self, raw_text: str, finish_reason: Optional[str]) -> str:
+        """Removes dangling incomplete citation brackets if generation stopped on length."""
+        if finish_reason != "length":
+            return raw_text
+        cleaned = re.sub(r"\s*\[\s*(?:Doc(?:ument)?|ID:)[^\]]*$", "", raw_text, flags=re.IGNORECASE).strip()
+        return cleaned or raw_text
+
     def answer_question(
         self,
         question: str,
         top_k: Optional[int] = None,
-        rerank: Optional[bool] = None
+        rerank: Optional[bool] = None,
+        pre_retrieved_chunks: Optional[List[RetrievedChunk]] = None,
     ) -> GroundedAnswerRecord:
         """
         Executes end-to-end grounded generation pipeline:
-        1. Retrieval: Hybrid RRF top-10.
+        1. Retrieval: Hybrid RRF top-k (or pre-retrieved candidate chunks).
         2. Reranking (optional): Cross-encoder rerank.
         3. Context formatting & budget management.
         4. Generation: LLM call with strict prompt.
@@ -254,7 +262,10 @@ class GroundedAnswerGenerator:
 
         # 1. Retrieval
         ret_start = time.perf_counter()
-        retrieved_chunks = self.retriever.retrieve(query=question, top_k=k)
+        if pre_retrieved_chunks is not None:
+            retrieved_chunks = pre_retrieved_chunks[:k]
+        else:
+            retrieved_chunks = self.retriever.retrieve(query=question, top_k=k)
         ret_latency = time.perf_counter() - ret_start
 
         # 2. Optional Reranking
@@ -286,7 +297,12 @@ class GroundedAnswerGenerator:
         gen_latency = time.perf_counter() - gen_start
         total_latency = time.perf_counter() - start_total
 
-        raw_text = llm_response.content.strip()
+        raw_text = self._sanitize_truncated_output(
+            llm_response.content.strip(),
+            getattr(llm_response, "finish_reason", None),
+        )
+        if not raw_text:
+            raise RuntimeError("LLM returned an empty response.")
 
         # 5. Abstention Parsing
         abstained, refusal_reason = self.parse_abstention(raw_text)

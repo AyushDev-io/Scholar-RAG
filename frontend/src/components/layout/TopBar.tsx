@@ -141,7 +141,7 @@ export function TopBar({
             {health ? (
               <div className="space-y-1 text-xs">
                 <div>
-                  <span className="font-medium">Ollama:</span> {health.ollama.message}
+                  <span className="font-medium">LLM:</span> {health.ollama.message}
                 </div>
                 <div>
                   <span className="font-medium">Qdrant:</span> {health.qdrant.message}

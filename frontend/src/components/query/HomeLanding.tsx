@@ -9,6 +9,7 @@ interface HomeLandingProps {
   onSubmitQuestion: (question: string) => void;
   isLoading: boolean;
   settings: QuerySettingsConfig;
+  onUpdateSettings: (patch: Partial<QuerySettingsConfig>) => void;
   corpusStats: CorpusStats | null;
   suggestedQuestions: SuggestedQuestion[];
 }
@@ -25,6 +26,7 @@ export function HomeLanding({
   onSubmitQuestion,
   isLoading,
   settings,
+  onUpdateSettings,
   corpusStats,
   suggestedQuestions,
 }: HomeLandingProps) {
@@ -56,6 +58,7 @@ export function HomeLanding({
           onSubmit={() => onSubmitQuestion(draftQuestion)}
           isLoading={isLoading}
           settings={settings}
+          onUpdateSettings={onUpdateSettings}
           variant="hero"
           rows={3}
           autoFocus

@@ -1,5 +1,6 @@
 """OpenAI-compatible REST LLM provider (Groq, Gemini OpenAI endpoint, OpenRouter, etc.) and factory."""
 import os
+import re
 import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
@@ -15,6 +16,13 @@ logger = setup_logger("openai_compatible_provider")
 
 _OLLAMA_DEFAULT_URL = "http://localhost:11434"
 _OLLAMA_DEFAULT_MODEL = "qwen2.5:3b"
+_REASONING_MODEL_MARKERS = ("gpt-oss", "qwen3", "deepseek-r1", "o1", "o3", "o4")
+
+
+def _is_reasoning_model(model_name: str) -> bool:
+    """Returns True when model_name is a reasoning model whose CoT counts toward max_tokens."""
+    lower = (model_name or "").strip().lower()
+    return any(marker in lower for marker in _REASONING_MODEL_MARKERS)
 
 
 @dataclass(frozen=True)
@@ -185,6 +193,57 @@ class OpenAICompatibleProvider(LLMInterface):
             for m in models
         )
 
+    def _build_chat_payload(
+        self,
+        messages: List[LLMMessage],
+        temperature: Optional[float],
+        token_limit: int,
+    ) -> Dict[str, Any]:
+        payload: Dict[str, Any] = {
+            "model": self.model,
+            "messages": [{"role": m.role, "content": m.content} for m in messages],
+            "temperature": temperature if temperature is not None else self.default_temperature,
+            "max_tokens": token_limit,
+            "stream": False,
+        }
+        # Reasoning models spend max_tokens on internal reasoning before emitting content;
+        # keep reasoning_effort low so citations and full answers are never starved.
+        if _is_reasoning_model(self.model):
+            payload["reasoning_effort"] = "low"
+        return payload
+
+    def _post_chat(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        resp = requests.post(
+            f"{self.base_url}/chat/completions",
+            headers=self._headers(),
+            json=payload,
+            timeout=self.timeout_seconds,
+        )
+        if (
+            resp.status_code == 400
+            and "reasoning_effort" in payload
+            and "reasoning_effort" in resp.text.lower()
+        ):
+            fallback_payload = {k: v for k, v in payload.items() if k != "reasoning_effort"}
+            resp = requests.post(
+                f"{self.base_url}/chat/completions",
+                headers=self._headers(),
+                json=fallback_payload,
+                timeout=self.timeout_seconds,
+            )
+        if resp.status_code != 200:
+            raise RuntimeError(
+                f"{self.provider_label} API error {resp.status_code}: {resp.text[:400]}"
+            )
+        return resp.json()
+
+    @staticmethod
+    def _extract_visible_content(choice: Dict[str, Any]) -> str:
+        raw = str(choice.get("message", {}).get("content") or "")
+        # Strip inline <think>...</think> blocks if a reasoning provider uses raw format
+        cleaned = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL | re.IGNORECASE)
+        return cleaned.strip()
+
     def chat(
         self,
         messages: List[LLMMessage],
@@ -198,39 +257,46 @@ class OpenAICompatibleProvider(LLMInterface):
                 "Set LLM__API_KEY or the provider API key environment variable."
             )
 
-        payload: Dict[str, Any] = {
-            "model": self.model,
-            "messages": [{"role": m.role, "content": m.content} for m in messages],
-            "temperature": temperature if temperature is not None else self.default_temperature,
-            "max_tokens": max_tokens or self.default_max_tokens,
-            "stream": False,
-        }
+        requested_tokens = max_tokens or self.default_max_tokens
+        effective_tokens = (
+            max(requested_tokens, 2048) if _is_reasoning_model(self.model) else requested_tokens
+        )
+        payload = self._build_chat_payload(messages, temperature, effective_tokens)
 
         start_time = time.perf_counter()
         try:
             with OperationTimer(logger, f"{self.provider_label.lower()}_chat"):
-                resp = requests.post(
-                    f"{self.base_url}/chat/completions",
-                    headers=self._headers(),
-                    json=payload,
-                    timeout=self.timeout_seconds,
-                )
+                data = self._post_chat(payload)
 
-            if resp.status_code != 200:
-                raise RuntimeError(
-                    f"{self.provider_label} API error {resp.status_code}: {resp.text[:400]}"
-                )
-
-            data = resp.json()
-            latency = time.perf_counter() - start_time
             choices = data.get("choices") or []
             if not choices:
                 raise RuntimeError(f"{self.provider_label} returned no completion choices.")
 
             first = choices[0]
-            content = str(first.get("message", {}).get("content", "")).strip()
+            content = self._extract_visible_content(first)
             finish_reason = first.get("finish_reason") or "stop"
 
+            # Retry once with a higher token ceiling if reasoning/length starved visible content
+            if not content:
+                retry_tokens = max(effective_tokens * 2, 3072)
+                logger.warning(
+                    f"{self.provider_label} returned empty content (finish_reason={finish_reason}); "
+                    f"retrying once with max_tokens={retry_tokens}."
+                )
+                retry_payload = self._build_chat_payload(messages, temperature, retry_tokens)
+                data = self._post_chat(retry_payload)
+                choices = data.get("choices") or []
+                if choices:
+                    first = choices[0]
+                    content = self._extract_visible_content(first)
+                    finish_reason = first.get("finish_reason") or "stop"
+
+            if not content:
+                raise RuntimeError(
+                    f"{self.provider_label} returned an empty response (finish_reason={finish_reason})."
+                )
+
+            latency = time.perf_counter() - start_time
             return LLMResponse(
                 content=content,
                 model=self.model,

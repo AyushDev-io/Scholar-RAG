@@ -74,13 +74,20 @@ export function App() {
     }
   }, []);
 
+  const { updateSettings } = session;
+
   useEffect(() => {
     void loadPapers();
     void loadOverview();
     void fetchSettings()
-      .then((res) => setBackendSettings(res))
+      .then((res) => {
+        setBackendSettings(res);
+        if (res.reranker.available === false) {
+          updateSettings({ enable_rerank: false });
+        }
+      })
       .catch(() => {});
-  }, [loadPapers, loadOverview]);
+  }, [loadPapers, loadOverview, updateSettings]);
 
   const handleSubmitFromHome = (question: string) => {
     const trimmed = question.trim();
@@ -150,6 +157,7 @@ export function App() {
             onSubmitQuestion={handleSubmitFromHome}
             isLoading={session.isLoading}
             settings={session.settings}
+            onUpdateSettings={session.updateSettings}
             corpusStats={papersData?.corpus_stats ?? null}
             suggestedQuestions={overviewData?.suggested_questions ?? []}
           />
@@ -177,6 +185,7 @@ export function App() {
             onSubmitFollowUp={handleSubmitFollowUp}
             onCancel={session.cancelActiveQuery}
             settings={session.settings}
+            onUpdateSettings={session.updateSettings}
           />
         )}
 

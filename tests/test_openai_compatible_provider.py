@@ -82,6 +82,77 @@ class TestOpenAICompatibleProvider:
         assert call_kwargs["headers"]["Authorization"] == "Bearer gsk_test_123"
         assert call_kwargs["json"]["messages"][0]["role"] == "system"
         assert call_kwargs["json"]["messages"][1]["role"] == "user"
+        assert call_kwargs["json"]["reasoning_effort"] == "low"
+        assert call_kwargs["json"]["max_tokens"] >= 2048
+
+    def test_empty_content_retries_once_with_higher_max_tokens(self):
+        provider = OpenAICompatibleProvider(
+            base_url="https://api.groq.com/openai/v1",
+            model="openai/gpt-oss-20b",
+            api_key="gsk_test_123",
+            max_tokens=512,
+            provider_label="Groq",
+        )
+        empty_resp = MagicMock()
+        empty_resp.status_code = 200
+        empty_resp.json.return_value = {
+            "choices": [{"message": {"content": ""}, "finish_reason": "length"}]
+        }
+        ok_resp = MagicMock()
+        ok_resp.status_code = 200
+        ok_resp.json.return_value = {
+            "choices": [
+                {
+                    "message": {"content": "Grounded answer [Doc 1 | ID: 2611.14397#c1]."},
+                    "finish_reason": "stop",
+                }
+            ]
+        }
+
+        with patch(
+            "generation.openai_compatible_provider.requests.post",
+            side_effect=[empty_resp, ok_resp],
+        ) as post_mock:
+            res = provider.generate("What is LoRA?")
+
+        assert "Grounded answer" in res.content
+        assert post_mock.call_count == 2
+        assert post_mock.call_args_list[1].kwargs["json"]["max_tokens"] > (
+            post_mock.call_args_list[0].kwargs["json"]["max_tokens"]
+        )
+
+    def test_strips_think_tags_and_falls_back_if_reasoning_effort_rejected(self):
+        provider = OpenAICompatibleProvider(
+            base_url="https://api.example.com/v1",
+            model="deepseek-r1-distill-llama-70b",
+            api_key="test_key",
+            provider_label="Custom",
+        )
+        bad_resp = MagicMock()
+        bad_resp.status_code = 400
+        bad_resp.text = "Unrecognized request argument: reasoning_effort"
+        ok_resp = MagicMock()
+        ok_resp.status_code = 200
+        ok_resp.json.return_value = {
+            "choices": [
+                {
+                    "message": {
+                        "content": "<think>checking context</think>\nLoRA works [Doc 1 | ID: 2611.14397#c1]."
+                    },
+                    "finish_reason": "stop",
+                }
+            ]
+        }
+
+        with patch(
+            "generation.openai_compatible_provider.requests.post",
+            side_effect=[bad_resp, ok_resp],
+        ) as post_mock:
+            res = provider.generate("What is LoRA?")
+
+        assert res.content == "LoRA works [Doc 1 | ID: 2611.14397#c1]."
+        assert "reasoning_effort" in post_mock.call_args_list[0].kwargs["json"]
+        assert "reasoning_effort" not in post_mock.call_args_list[1].kwargs["json"]
 
     def test_health_and_settings_endpoints_for_remote_provider(self, monkeypatch):
         monkeypatch.setenv("LLM__PROVIDER", "groq")

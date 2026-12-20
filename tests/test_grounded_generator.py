@@ -301,6 +301,39 @@ class TestGroundedAnswerGenerator:
         assert record.answer == "INSUFFICIENT_EVIDENCE"
         assert record.citation_summary.total_citations == 0
 
+    def test_empty_llm_response_raises_instead_of_blank_answer(self):
+        import pytest
+
+        mock_retriever = MagicMock()
+        mock_retriever.retrieve.return_value = [create_sample_chunk(chunk_id="chunk_1")]
+        mock_llm = MagicMock()
+        mock_llm.generate.return_value = LLMResponse(
+            content="   ",
+            model="openai/gpt-oss-20b",
+            latency_seconds=0.9,
+            finish_reason="length",
+        )
+
+        generator = GroundedAnswerGenerator(retriever=mock_retriever, llm=mock_llm)
+        with pytest.raises(RuntimeError, match="empty response"):
+            generator.answer_question("What is LoRA?")
+
+    def test_length_truncated_dangling_citation_is_trimmed(self):
+        mock_retriever = MagicMock()
+        mock_retriever.retrieve.return_value = [create_sample_chunk(chunk_id="2611.14399#c1_8eb9")]
+        mock_llm = MagicMock()
+        mock_llm.generate.return_value = LLMResponse(
+            content="Speculative decoding accelerates inference [Doc 1 | ID: 2611.14399#c1_8eb9",
+            model="openai/gpt-oss-20b",
+            latency_seconds=1.0,
+            finish_reason="length",
+        )
+
+        generator = GroundedAnswerGenerator(retriever=mock_retriever, llm=mock_llm)
+        record = generator.answer_question("How does speculative decoding accelerate inference?")
+        assert record.answer == "Speculative decoding accelerates inference"
+        assert "[Doc 1 | ID:" not in record.answer
+
 
 class TestOllamaOptions:
     """Verifies that OllamaProvider includes num_ctx: 4096 in request payloads."""

@@ -14,7 +14,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { cn, formatPaperTitle } from "@/lib/utils";
 import type { CorpusStats, PaperRecord } from "@/types/api";
 
 interface PaperLibraryProps {
@@ -200,7 +200,7 @@ export function PaperLibrary({
                 >
                   <div className="min-w-0 space-y-1.5">
                     <div className="text-sm font-medium leading-snug text-[var(--text-primary)]">
-                      {paper.title}
+                      {formatPaperTitle(paper.title)}
                     </div>
                     <div className="text-xs text-[var(--text-secondary)]">
                       {paper.authors.length > 0 ? paper.authors.join(", ") : "Authors unavailable"}

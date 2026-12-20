@@ -8,8 +8,11 @@
 [![Embeddings](https://img.shields.io/badge/Embeddings-BAAI%2Fbge--base--en--v1.5-blue)](https://huggingface.co/BAAI/bge-base-en-v1.5)
 [![LLM](https://img.shields.io/badge/Local%20LLM-Ollama%20Qwen%202.5%203B-black)](https://ollama.ai/)
 [![Tests](https://img.shields.io/badge/Tests-101%20Passing-brightgreen?logo=pytest&logoColor=white)](https://docs.pytest.org/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7?logo=render&logoColor=white)](https://scholar-rag.onrender.com)
 
 ScholarRAG is an offline-first, full-stack Retrieval-Augmented Generation (RAG) research assistant over machine learning papers. It pairs a **Hybrid Sparse-Dense Retrieval** pipeline (`BAAI/bge-base-en-v1.5` + `BM25Okapi` via Reciprocal Rank Fusion) and local **Qwen 2.5 3B** generation (`Ollama`) with a **React + TypeScript + Tailwind + shadcn/ui** three-region research workspace, deterministic citation validation (`[Doc X | ID: <arxiv_id>#<chunk_id>]`), and conservative `INSUFFICIENT_EVIDENCE` abstention.
+
+**Live Demo:** [https://scholar-rag.onrender.com](https://scholar-rag.onrender.com)
 
 ---
 
@@ -227,6 +230,8 @@ python -m uvicorn api.server:app --host 0.0.0.0 --port 8000
 ```
 
 ### Slim Cloud Deployment (Render Free — 512 MB RAM)
+
+**Live Instance:** [https://scholar-rag.onrender.com](https://scholar-rag.onrender.com)
 
 [render.yaml](render.yaml) + [Dockerfile](Dockerfile) build `frontend/dist/`, install [requirements-cloud.txt](requirements-cloud.txt) (no PyTorch), and launch `scripts/cloud_entrypoint.py` on port `10000`:
 

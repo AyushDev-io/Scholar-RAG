@@ -33,6 +33,7 @@ class QueryRequest(BaseModel):
     top_k: int = Field(default=10, ge=3, le=20)
     enable_rerank: bool = False
     max_context_tokens: int = Field(default=3200, ge=1200, le=4800)
+    auto_expand: bool = True
 
 
 class PipelineChunkItem(BaseModel):
@@ -62,6 +63,9 @@ class PipelineInspection(BaseModel):
     rerank_enabled: bool = False
     top_k: int = 10
     max_context_tokens: int = 3200
+    auto_expanded: bool = False
+    effective_top_k: Optional[int] = None
+    effective_max_context_tokens: Optional[int] = None
     dense_model: str
     sparse_algorithm: str = "BM25Okapi"
     reranker_model: Optional[str] = None

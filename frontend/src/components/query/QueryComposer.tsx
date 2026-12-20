@@ -4,6 +4,38 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { QuerySettingsConfig } from "@/types/api";
 
+interface QueryPreset {
+  id: string;
+  label: string;
+  top_k: number;
+  max_context_tokens: number;
+  title: string;
+}
+
+const RETRIEVAL_PRESETS: QueryPreset[] = [
+  {
+    id: "fast",
+    label: "Fast · Top-5",
+    top_k: 5,
+    max_context_tokens: 2800,
+    title: "Quick focused lookup (5 chunks, 2,800 tok; auto-expands if needed)",
+  },
+  {
+    id: "balanced",
+    label: "Balanced · Top-10",
+    top_k: 10,
+    max_context_tokens: 3200,
+    title: "Recommended default (10 chunks, 3,200 tok)",
+  },
+  {
+    id: "deep",
+    label: "Deep · Top-15",
+    top_k: 15,
+    max_context_tokens: 4400,
+    title: "Broader multi-paper synthesis (15 chunks, 4,400 tok)",
+  },
+];
+
 interface QueryComposerProps {
   value: string;
   onChange: (value: string) => void;
@@ -13,6 +45,7 @@ interface QueryComposerProps {
   placeholder?: string;
   rows?: number;
   settings?: QuerySettingsConfig;
+  onUpdateSettings?: (patch: Partial<QuerySettingsConfig>) => void;
   variant?: "hero" | "compact";
   autoFocus?: boolean;
 }
@@ -26,6 +59,7 @@ export function QueryComposer({
   placeholder = "Ask a research question across 30 indexed ML papers...",
   rows = 3,
   settings,
+  onUpdateSettings,
   variant = "hero",
   autoFocus = false,
 }: QueryComposerProps) {
@@ -37,6 +71,14 @@ export function QueryComposer({
       }
     }
   };
+
+  const activePreset = settings
+    ? RETRIEVAL_PRESETS.find(
+        (p) =>
+          p.top_k === settings.top_k &&
+          p.max_context_tokens === settings.max_context_tokens
+      )
+    : undefined;
 
   return (
     <div
@@ -58,17 +100,61 @@ export function QueryComposer({
       />
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)]/60 pt-2.5">
-        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[var(--text-secondary)]">
-          {settings && (
+        <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[var(--text-secondary)]">
+          {settings && onUpdateSettings ? (
             <>
-              <span>Top-{settings.top_k}</span>
-              <span>·</span>
-              <span>{settings.enable_rerank ? "Cross-Encoder On" : "Hybrid RRF"}</span>
-              <span>·</span>
-              <span>{settings.max_context_tokens.toLocaleString()} tok</span>
+              <div
+                className="inline-flex flex-wrap items-center gap-1"
+                role="group"
+                aria-label="Retrieval depth preset"
+              >
+                {RETRIEVAL_PRESETS.map((preset) => {
+                  const isActive = activePreset?.id === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      disabled={isLoading}
+                      title={preset.title}
+                      onClick={() =>
+                        onUpdateSettings({
+                          top_k: preset.top_k,
+                          max_context_tokens: preset.max_context_tokens,
+                        })
+                      }
+                      className={cn(
+                        "rounded-md border px-2 py-0.5 text-[10px] transition-colors cursor-pointer disabled:opacity-50",
+                        isActive
+                          ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-medium"
+                          : "border-[var(--border)] bg-[var(--bg)]/50 text-[var(--text-secondary)] hover:border-[var(--accent)]/50 hover:text-[var(--text-primary)]"
+                      )}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+              {!activePreset && (
+                <span className="rounded-md border border-[var(--accent)]/40 bg-[var(--accent-soft)]/50 px-1.5 py-0.5 text-[10px] text-[var(--accent)]">
+                  Custom · Top-{settings.top_k} · {settings.max_context_tokens.toLocaleString()} tok
+                </span>
+              )}
+              {settings.enable_rerank && (
+                <span className="text-[10px] text-[var(--accent)]">· Rerank On</span>
+              )}
             </>
+          ) : (
+            settings && (
+              <>
+                <span>Top-{settings.top_k}</span>
+                <span>·</span>
+                <span>{settings.enable_rerank ? "Cross-Encoder On" : "Hybrid RRF"}</span>
+                <span>·</span>
+                <span>{settings.max_context_tokens.toLocaleString()} tok</span>
+              </>
+            )
           )}
-          <span className="hidden sm:inline text-[var(--text-secondary)]/70">
+          <span className="hidden md:inline text-[var(--text-secondary)]/70">
             · Enter to send
           </span>
         </div>

@@ -44,6 +44,7 @@ export interface QuerySettingsConfig {
 
 export interface QueryRequest extends QuerySettingsConfig {
   question: string;
+  auto_expand?: boolean;
 }
 
 export interface PipelineChunkItem {
@@ -130,6 +131,9 @@ export interface PipelineInspection {
   rerank_enabled: boolean;
   top_k: number;
   max_context_tokens: number;
+  auto_expanded?: boolean;
+  effective_top_k?: number | null;
+  effective_max_context_tokens?: number | null;
   dense_model: string;
   sparse_algorithm: string;
   reranker_model: string | null;
@@ -271,11 +275,13 @@ export interface SettingsResponse {
     timeout_seconds: number;
   };
   embedding: {
+    provider?: string;
     model_name: string;
     dimension: number;
     device: string;
   };
   reranker: {
+    available?: boolean;
     model_name: string;
     candidate_pool_size: number;
     top_k: number;

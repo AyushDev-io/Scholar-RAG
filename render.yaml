@@ -8,6 +8,8 @@ services:
     envVars:
       - key: LLM__PROVIDER
         value: groq
+      - key: LLM__MAX_TOKENS
+        value: "2048"
       - key: EMBEDDING__PROVIDER
         value: cloudflare
       - key: SCHOLARRAG_HF_DATASET_REPO

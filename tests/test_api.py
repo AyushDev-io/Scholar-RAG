@@ -314,3 +314,111 @@ class TestPublicDeploymentProtections:
         assert "text/html" in resp.headers.get("content-type", "")
         assert "ScholarRAG" in resp.text
 
+    def test_adaptive_expansion_rescues_narrow_top_k_abstention(self):
+        ok_health = HealthResponse(
+            status="ok",
+            ollama=OllamaStatusResponse(
+                available=True,
+                model_available=True,
+                model_name="qwen2.5:3b",
+                models_installed=["qwen2.5:3b"],
+                message="Ollama online",
+            ),
+            qdrant=QdrantStatusResponse(
+                available=True,
+                points_count=1924,
+                collection_name="scholar_papers",
+                message="Qdrant online",
+            ),
+        )
+        chunks = [_sample_chunk(chunk_id=f"2611.14469#c{i}_abcd") for i in range(12)]
+        mock_retriever = MagicMock()
+        mock_retriever.rrf_k = 60
+        mock_retriever.dense_candidates = 20
+        mock_retriever.sparse_candidates = 20
+        mock_retriever.top_k = 5
+        mock_retriever.dense_retriever.retrieve.return_value = [
+            RetrievedChunk.from_chunk(c, similarity_score=0.8) for c in chunks
+        ]
+        mock_retriever.bm25_retriever.retrieve.return_value = [
+            RetrievedChunk.from_chunk(c, similarity_score=10.0) for c in chunks
+        ]
+
+        fake_llm = MagicMock()
+        fake_llm.timeout_seconds = 60
+        fake_llm.generate.side_effect = [
+            MagicMock(content="INSUFFICIENT_EVIDENCE", finish_reason="stop"),
+            MagicMock(
+                content="C2-Routing uses cropping and compression [Doc 6 | ID: 2611.14469#c5_abcd].",
+                finish_reason="stop",
+            ),
+        ]
+
+        with patch("api.server.get_health_status", return_value=ok_health), patch(
+            "api.server.get_hybrid_retriever", return_value=mock_retriever
+        ), patch("api.server.OllamaProvider", return_value=fake_llm):
+            resp = client.post(
+                "/api/query",
+                json={"question": "How does C2-Routing work?", "top_k": 5, "max_context_tokens": 2400},
+            )
+            assert resp.status_code == 200
+            data = resp.json()
+            assert data["abstained"] is False
+            assert "cropping and compression" in data["answer"]
+            assert data["pipeline"]["auto_expanded"] is True
+            assert data["pipeline"]["effective_top_k"] == 12
+            assert fake_llm.generate.call_count == 2
+
+    def test_slim_cloud_rerank_request_falls_back_to_hybrid_rrf(self):
+        ok_health = HealthResponse(
+            status="ok",
+            ollama=OllamaStatusResponse(
+                available=True,
+                model_available=True,
+                model_name="qwen2.5:3b",
+                models_installed=["qwen2.5:3b"],
+                message="Ollama online",
+            ),
+            qdrant=QdrantStatusResponse(
+                available=True,
+                points_count=1924,
+                collection_name="scholar_papers",
+                message="Qdrant online",
+            ),
+        )
+        chunk = _sample_chunk()
+        mock_retriever = MagicMock()
+        mock_retriever.rrf_k = 60
+        mock_retriever.dense_candidates = 20
+        mock_retriever.sparse_candidates = 20
+        mock_retriever.top_k = 10
+        mock_retriever.dense_retriever.retrieve.return_value = [
+            RetrievedChunk.from_chunk(chunk, similarity_score=0.84)
+        ]
+        mock_retriever.bm25_retriever.retrieve.return_value = [
+            RetrievedChunk.from_chunk(chunk, similarity_score=24.1)
+        ]
+        fake_llm = MagicMock()
+        fake_llm.timeout_seconds = 60
+        fake_llm.generate.return_value = MagicMock(
+            content="LoRA freezes base weights [Doc 1 | ID: 2611.14397#c1_be58ee527444f3a2].",
+            finish_reason="stop",
+        )
+
+        with patch("api.server._is_reranker_supported", return_value=False):
+            settings_resp = client.get("/api/settings")
+            assert settings_resp.status_code == 200
+            assert settings_resp.json()["reranker"]["available"] is False
+
+            with patch("api.server.get_health_status", return_value=ok_health), patch(
+                "api.server.get_hybrid_retriever", return_value=mock_retriever
+            ), patch("api.server.OllamaProvider", return_value=fake_llm):
+                query_resp = client.post(
+                    "/api/query",
+                    json={"question": "What is LoRA?", "enable_rerank": True},
+                )
+                assert query_resp.status_code == 200
+                data = query_resp.json()
+                assert data["pipeline"]["rerank_enabled"] is False
+                assert "LoRA freezes base weights" in data["answer"]
+

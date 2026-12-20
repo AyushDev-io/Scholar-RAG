@@ -12,7 +12,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { cn } from "@/lib/utils";
+import { cn, formatPaperTitle } from "@/lib/utils";
 import type { PipelineChunkItem, QueryResponse } from "@/types/api";
 
 interface EvidencePanelProps {
@@ -155,7 +155,7 @@ export function EvidencePanel({
                             </span>
                             <div className="min-w-0">
                               <div className="text-xs font-medium leading-snug text-[var(--text-primary)] line-clamp-2">
-                                {chunk.title}
+                                {formatPaperTitle(chunk.title)}
                               </div>
                               <div className="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-[var(--text-secondary)]">
                                 <span>Rank #{chunk.rank}</span>
@@ -207,7 +207,7 @@ export function EvidencePanel({
 
                     <div className="space-y-1">
                       <div className="text-xs font-medium leading-snug text-[var(--text-primary)]">
-                        {activeChunk.title}
+                        {formatPaperTitle(activeChunk.title)}
                       </div>
                       {activeChunk.authors.length > 0 && (
                         <div className="text-[11px] text-[var(--text-secondary)]">
